@@ -1,0 +1,2809 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="history">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MY SEJARAH — SMK PGRI 3 Randudongkal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Lora:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+            overflow-x: hidden;
+        }
+        .font-brand {
+            font-family: 'Lora', serif;
+        }
+
+        /* 1. Tema Nuansa Sejarah (Default) */
+        html[data-theme="history"] {
+            --bg-main: #fdf8f0;
+            --bg-gradient: linear-gradient(180deg, #fdf8f0 0%, #f3e5cc 100%);
+            --bg-card: rgba(255, 253, 249, 0.96);
+            --text-main: #431407;
+            --text-muted: #78350f;
+            --brand-color: #1e3a8a;
+            --border-color: #d6bc94;
+            --primary: #9a3412;
+            --primary-hover: #7c2d12;
+            --pill-bg: #f5ebd6;
+            --input-bg: #ffffff;
+        }
+
+        /* 2. Tema Biru Laut */
+        html[data-theme="sky"] {
+            --bg-main: #38bdf8;
+            --bg-gradient: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%);
+            --bg-card: rgba(224, 242, 254, 0.95);
+            --text-main: #0c4a6e;
+            --text-muted: #0369a1;
+            --brand-color: #1e3a8a;
+            --border-color: #7dd3fc;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --pill-bg: #bae6fd;
+            --input-bg: #f0f9ff;
+        }
+
+        /* 3. Tema Pink Manis */
+        html[data-theme="blossom"] {
+            --bg-main: #f472b6;
+            --bg-gradient: linear-gradient(180deg, #f472b6 0%, #ec4899 100%);
+            --bg-card: rgba(252, 231, 243, 0.96);
+            --text-main: #500724;
+            --text-muted: #9d174d;
+            --brand-color: #881337;
+            --border-color: #f9a8d4;
+            --primary: #be185d;
+            --primary-hover: #9d174d;
+            --pill-bg: #fbcfe8;
+            --input-bg: #fff5f9;
+        }
+
+        /* 4. Tema Putih Bersih */
+        html[data-theme="white"] {
+            --bg-main: #f8fafc;
+            --bg-gradient: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --brand-color: #1e3a8a;
+            --border-color: #cbd5e1;
+            --primary: #1e3a8a;
+            --primary-hover: #1e40af;
+            --pill-bg: #f1f5f9;
+            --input-bg: #ffffff;
+        }
+
+        /* 5. Tema Dark Cyber / Malam */
+        html[data-theme="dark"] {
+            --bg-main: #030712;
+            --bg-gradient: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --brand-color: #93c5fd;
+            --border-color: #334155;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --pill-bg: #0f172a;
+            --input-bg: #0f172a;
+        }
+
+        .theme-bg { background: var(--bg-gradient); color: var(--text-main); }
+        .theme-card { background-color: var(--bg-card); border-color: var(--border-color); color: var(--text-main); }
+        .theme-muted { color: var(--text-muted); }
+        .theme-border { border-color: var(--border-color); }
+        .brand-title-color { color: var(--brand-color); }
+        .theme-input { background-color: var(--input-bg); border-color: var(--border-color); color: var(--text-main); }
+        .theme-pill { background-color: var(--pill-bg); color: var(--text-main); border-color: var(--border-color); }
+        .theme-primary-btn { background-color: var(--primary); color: #ffffff; }
+        .theme-primary-btn:hover { background-color: var(--primary-hover); }
+
+        #history-bg-layer { opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+        html[data-theme="history"] #history-bg-layer { opacity: 1; }
+    </style>
+</head>
+<body class="theme-bg min-h-screen flex flex-col justify-between antialiased relative">
+
+    <!-- Ornamen Sejarah Latar Belakang -->
+    <div id="history-bg-layer" class="fixed inset-0 z-0 overflow-hidden">
+        <svg class="w-56 h-56 absolute top-20 -left-14 text-amber-900/[0.08]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="50" cy="50" r="42" stroke-dasharray="3 3"/>
+            <circle cx="50" cy="50" r="28"/>
+            <path d="M50 4 L50 96 M4 50 L96 50"/>
+            <polygon points="50,18 55,45 82,50 55,55 50,82 45,55 18,50 45,45" fill="currentColor" opacity="0.35"/>
+        </svg>
+        <svg class="w-full h-44 absolute bottom-0 left-0 text-amber-950/[0.07]" viewBox="0 0 400 140" preserveAspectRatio="none" fill="currentColor">
+            <path d="M270 140 V112 H255 V95 H268 V78 H278 V60 H286 V42 H292 V22 L298 10 L304 22 V42 H310 V60 H320 V78 H330 V95 H343 V112 H328 V140 Z"/>
+            <path d="M40 140 V118 H30 V104 H42 V88 H52 V70 L58 55 L64 70 V88 H74 V104 H86 V118 H76 V140 Z"/>
+            <path d="M155 140 V120 H145 V108 H158 C158 92 178 92 178 108 H191 V120 H181 V140 Z"/>
+        </svg>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[95] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Modal Dialog Konfirmasi / Input -->
+    <div id="modal-dialog" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <h3 id="dialog-title" class="text-base font-black">Konfirmasi</h3>
+            <p id="dialog-message" class="text-xs theme-muted font-semibold"></p>
+            <input type="text" id="dialog-input" class="hidden theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="window.closeDialog(false)" class="px-4 py-2 rounded-2xl border theme-border text-xs font-bold">Batal</button>
+                <button type="button" onclick="window.closeDialog(true)" class="px-4 py-2 rounded-2xl theme-primary-btn text-xs font-black">Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Buat Kelas Baru (Tombol Header Dashboard Guru) -->
+    <div id="modal-create-class" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b theme-border pb-3">
+                <h3 class="font-black text-base flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Buat Kelas Baru
+                </h3>
+                <button type="button" onclick="window.toggleCreateClassModal(false)" class="theme-input border px-3 py-1 rounded-xl text-xs font-bold">Tutup</button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-extrabold theme-muted mb-1">Jenjang Kelas</label>
+                    <select id="new-class-jenjang" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold">
+                        <option value="X">Kelas X</option>
+                        <option value="XI">Kelas XI</option>
+                        <option value="XII">Kelas XII</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-extrabold theme-muted mb-1">Nama Jurusan / Rombel</label>
+                    <input type="text" id="new-class-name" placeholder="Contoh: AKUNTANSI 1" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold uppercase">
+                </div>
+                <button type="button" onclick="window.addClass()" class="w-full theme-primary-btn font-black py-3 rounded-2xl shadow-md">
+                    + Simpan Kelas Baru
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Siswa ke Kelas Ini -->
+    <div id="modal-add-students" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b theme-border pb-3">
+                <h3 class="font-black text-base flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Siswa ke Kelas Aktif
+                </h3>
+                <button type="button" onclick="window.toggleAddStudentsModal(false)" class="theme-input border px-3 py-1 rounded-xl text-xs font-bold">Tutup</button>
+            </div>
+            <p class="text-xs theme-muted font-semibold">Masukkan daftar nama lengkap siswa (1 baris = 1 siswa). Username dan password awal akan dibuat otomatis.</p>
+            <textarea id="bulk-student-names" rows="5" placeholder="Citra Dewi&#10;CIKA&#10;Ahmad Dahlan" class="theme-input w-full border rounded-2xl p-3.5 text-xs font-bold"></textarea>
+            <button type="button" onclick="window.addStudentsBulk()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-black py-3 rounded-2xl text-xs shadow-md">
+                + Tambahkan ke Daftar Siswa
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Buat Soal / Tugas Baru (Sesuai Desain Gambar) -->
+    <div id="modal-create-tugas" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between border-b theme-border pb-3">
+                <h3 class="font-black text-lg flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i> Buat Soal / Tugas Baru
+                </h3>
+                <button type="button" onclick="window.toggleCreateTugasModal(false)" class="theme-input border px-3 py-1.5 rounded-xl text-xs font-bold">Tutup</button>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block font-extrabold mb-1">Tipe Tugas</label>
+                    <select id="tugas-tipe-select" onchange="window.renderQuizBuilderQuestions()" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold">
+                        <option value="PG">Pilihan Ganda (Auto-AI)</option>
+                        <option value="ESSAY">Essay / Uraian</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-extrabold mb-1">Target Jenjang</label>
+                    <select id="tugas-jenjang-select" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold">
+                        <option value="ALL">Semua Jenjang</option>
+                        <option value="X">Kelas X</option>
+                        <option value="XI">Kelas XI</option>
+                        <option value="XII">Kelas XII</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="text-xs space-y-3">
+                <div>
+                    <label class="block font-extrabold mb-1">Kode Rahasia Ujian Per Kelas</label>
+                    <input type="text" id="tugas-kode-input" placeholder="CONTOH: HIST-XAK1" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold uppercase">
+                </div>
+                <div>
+                    <label class="block font-extrabold mb-1">Judul Tugas / Kuis</label>
+                    <input type="text" id="tugas-judul-input" placeholder="Contoh: Kuis Sejarah Lokal" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold">
+                </div>
+                <div>
+                    <label class="block font-extrabold mb-1">Nama Kolom Nilai (di tab Penilaian & Diversi)</label>
+                    <input type="text" id="tugas-kolom-input" placeholder="Kosongkan = sama dengan judul. Contoh: Kuis 1" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold">
+                    <p class="text-[11px] theme-muted mt-1">Kolom ini otomatis muncul di Penilaian. PG terisi otomatis, essay terisi setelah kamu validasi.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block font-extrabold mb-1">Jumlah Soal</label>
+                    <input type="number" id="tugas-jumlah-input" min="1" max="50" value="1" oninput="window.renderQuizBuilderQuestions()" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold">
+                </div>
+                <div>
+                    <label class="block font-extrabold mb-1">Bobot Tiap Soal</label>
+                    <input type="number" id="tugas-bobot-input" min="1" value="10" oninput="window.updateMaxScoreHint()" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold">
+                </div>
+            </div>
+
+            <div class="text-[11px] theme-muted space-y-0.5">
+                <p>Jumlah soal bebas tanpa batas maksimal. Semua soal berbobot sama.</p>
+                <p id="tugas-max-score-hint" class="font-bold text-red-700">Nilai maksimal: 10 (agar maksimal 100, isi bobot 100)</p>
+            </div>
+
+            <div class="flex flex-wrap gap-6 text-xs font-extrabold border-b theme-border pb-3">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="tugas-acak-soal" checked>
+                    <span>Acak urutan soal</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="tugas-acak-opsi" checked>
+                    <span>Acak pilihan jawaban (PG)</span>
+                </label>
+            </div>
+
+            <div id="quiz-builder-questions-list" class="space-y-4 text-xs"></div>
+
+            <button type="button" onclick="window.publishTugasItem()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-black py-3.5 rounded-2xl text-xs shadow-lg">
+                + Simpan & Terbitkan Tugas / Kuis
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Ganti Semester -->
+    <div id="modal-semester" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b theme-border pb-3">
+                <h3 class="font-black text-base">Ganti Semester & Arsip Data</h3>
+                <button type="button" onclick="window.toggleSemesterModal(false)" class="theme-input border px-3 py-1 rounded-xl text-xs font-bold">Tutup</button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-extrabold theme-muted mb-1">Nama Semester Berjalan</label>
+                    <input type="text" id="sem-old-label" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold">
+                </div>
+                <button type="button" onclick="window.downloadBackupJson()" class="w-full bg-amber-700 hover:bg-amber-600 text-white font-black py-2.5 rounded-2xl">
+                    1. Unduh Arsip Semester (.json)
+                </button>
+                <div>
+                    <label class="block font-extrabold theme-muted mb-1">Nama Semester Baru</label>
+                    <input type="text" id="sem-new-label" placeholder="Contoh: Genap 2026/2027" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold">
+                </div>
+                <label class="flex items-center gap-2 font-bold cursor-pointer">
+                    <input type="checkbox" id="sem-reset-nilai" checked>
+                    <span>Kosongkan nilai & rekap presensi setelah diarsipkan</span>
+                </label>
+                <button type="button" onclick="window.applyNewSemester()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-2xl">
+                    2. Aktifkan Semester Baru
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER GLOBAL -->
+    <header class="theme-card border-b sticky top-0 z-40 shadow-sm backdrop-blur-md relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl theme-primary-btn flex items-center justify-center shadow-md shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L9 6h6l-3-4z"/>
+                        <path d="M7 6h10l-1 4H8L7 6z"/>
+                        <path d="M5 10h14l-1.5 5h-11L5 10z"/>
+                        <path d="M3 15h18v4H3v-4z"/>
+                        <path d="M10 19v-4h4v4"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="font-brand font-extrabold text-lg sm:text-xl leading-none brand-title-color tracking-tight flex items-center gap-2">
+                        <span>MY SEJARAH</span>
+                        <span id="active-semester-badge" class="font-sans text-[10px] theme-pill border px-2 py-0.5 rounded-full font-extrabold">2026/2027</span>
+                    </div>
+                    <p class="text-[11px] theme-muted font-semibold mt-0.5 uppercase tracking-wide">SMK PGRI 3 Randudongkal • Firebase & GitHub Pages</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1.5 theme-pill border rounded-full px-3 py-1.5 text-xs font-extrabold">
+                    <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+                    <select id="theme-selector" onchange="window.changeTheme(this.value)" class="bg-transparent font-extrabold focus:outline-none cursor-pointer">
+                        <option value="history">Nuansa Sejarah</option>
+                        <option value="sky">Biru Laut</option>
+                        <option value="blossom">Pink Manis</option>
+                        <option value="white">Putih Bersih</option>
+                        <option value="dark">Dark Cyber</option>
+                    </select>
+                </div>
+                <button type="button" onclick="window.syncCloudState(true)" class="theme-pill border px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 hover:opacity-85 transition">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>Sinkronkan Firebase</span>
+                </button>
+                <button type="button" id="btn-logout-global" onclick="window.logoutUser()" class="hidden theme-pill border px-3.5 py-1.5 rounded-full text-xs font-extrabold text-red-700 flex items-center gap-1.5 hover:opacity-85 transition">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 relative z-10">
+
+        <!-- VIEW 1: BERANDA LOGIN -->
+        <section id="view-login" class="space-y-6 py-2 sm:py-6">
+            <div class="theme-card border rounded-3xl p-5 sm:p-7 text-center max-w-3xl mx-auto shadow-md">
+                <h1 class="font-brand font-extrabold text-2xl sm:text-4xl brand-title-color">Selamat Datang di MY SEJARAH</h1>
+            </div>
+
+            <!-- Tab Pemilih Cepat HP -->
+            <div class="md:hidden max-w-md mx-auto theme-card border p-1.5 rounded-2xl grid grid-cols-2 gap-1.5">
+                <button type="button" id="mobile-tab-siswa" onclick="window.switchMobilePortal('siswa')" class="py-2.5 rounded-xl text-xs font-black bg-emerald-600 text-white">Login Siswa</button>
+                <button type="button" id="mobile-tab-guru" onclick="window.switchMobilePortal('guru')" class="py-2.5 rounded-xl text-xs font-black theme-muted">Login Guru</button>
+            </div>
+
+            <div class="grid md:grid-cols-12 gap-6 max-w-5xl mx-auto items-start">
+                <!-- Kolom Siswa -->
+                <div id="col-login-siswa" class="md:col-span-7 theme-card border rounded-3xl p-5 sm:p-7 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between border-b theme-border pb-3">
+                        <h2 id="siswa-auth-heading" class="font-brand font-extrabold text-lg sm:text-xl brand-title-color">Login Siswa</h2>
+                        <div class="theme-pill border inline-flex rounded-xl p-1 text-xs font-extrabold">
+                            <button type="button" id="tab-siswa-masuk" onclick="window.setSiswaAuthMode('masuk')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white">Masuk</button>
+                            <button type="button" id="tab-siswa-daftar" onclick="window.setSiswaAuthMode('daftar')" class="px-3 py-1 rounded-lg theme-muted">Daftar</button>
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-extrabold theme-muted mb-1">1. Jenjang</label>
+                            <select id="auth-jenjang" onchange="window.onAuthJenjangChange()" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+                                <option value="">-- Pilih Jenjang --</option>
+                                <option value="X">Kelas X</option>
+                                <option value="XI">Kelas XI</option>
+                                <option value="XII">Kelas XII</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold theme-muted mb-1">2. Kelas</label>
+                            <select id="auth-kelas" onchange="window.onAuthKelasChange()" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+                                <option value="">-- Pilih Kelas --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="wrap-daftar-nama" class="hidden">
+                        <label class="block text-xs font-extrabold theme-muted mb-1">3. Pilih Nama Lengkap Anda</label>
+                        <select id="daftar-nama-select" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+                            <option value="">-- Pilih Nama Siswa --</option>
+                        </select>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-extrabold theme-muted mb-1">Username</label>
+                            <input type="text" id="auth-username" placeholder="Username siswa..." class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold theme-muted mb-1">Password</label>
+                            <input type="password" id="auth-password" placeholder="Password siswa..." class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+                        </div>
+                    </div>
+
+                    <button type="button" id="btn-submit-siswa-auth" onclick="window.handleSiswaAuth()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3.5 rounded-2xl text-xs shadow-lg transition">
+                        Masuk Ruang Belajar Siswa
+                    </button>
+                </div>
+
+                <!-- Kolom Guru -->
+                <div id="col-login-guru" class="hidden md:block md:col-span-5 theme-card border rounded-3xl p-5 sm:p-7 shadow-xl space-y-4">
+                    <div class="border-b theme-border pb-3">
+                        <h2 class="font-brand font-extrabold text-lg sm:text-xl brand-title-color">Login Guru</h2>
+                        <p class="text-xs theme-muted font-semibold mt-1">Kelola kelas, presensi, penilaian & diversi, materi, tugas & kuis, poin & peringkat, serta PIN.</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold theme-muted mb-1">PIN Guru (Default: 123456)</label>
+                        <input type="password" id="auth-pin-guru" placeholder="Masukkan PIN Guru..." class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+                    </div>
+                    <button type="button" onclick="window.handleGuruLogin()" class="w-full theme-primary-btn font-black py-3.5 rounded-2xl text-xs shadow-lg transition">
+                        Masuk Dashboard Guru
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: DASHBOARD GURU / PENGAJAR (SESUAI TAMPILAN GAMBAR) -->
+        <section id="view-guru" class="hidden space-y-5">
+
+            <!-- Banner Header Dashboard Guru / Pengajar -->
+            <div class="theme-card border rounded-3xl p-4 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl theme-pill border flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-6 h-6 brand-title-color"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-black leading-tight">Dashboard Guru / Pengajar</h1>
+                        <p class="text-xs theme-muted font-semibold">SMK PGRI 3 Randudongkal • Pengelola Data Pembelajaran</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.toggleCreateClassModal(true)" class="theme-primary-btn px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>+ Buat Kelas Baru</span>
+                    </button>
+                    <button type="button" onclick="window.logoutUser()" class="theme-pill border px-4 py-2.5 rounded-full text-xs font-black text-red-700 flex items-center gap-1.5 hover:opacity-85 transition">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Baris 7 Tab Kapsul dengan Ikon -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="g-tab-kelas" onclick="window.switchGuruTab('kelas')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 shadow-sm transition theme-primary-btn">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Daftar Siswa & Kelas</span>
+                </button>
+                <button type="button" id="g-tab-absensi" onclick="window.switchGuruTab('absensi')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 border transition theme-pill">
+                    <i data-lucide="calendar" class="w-4 h-4"></i>
+                    <span>Presensi / Absensi</span>
+                </button>
+                <button type="button" id="g-tab-penilaian" onclick="window.switchGuruTab('penilaian')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 border transition theme-pill">
+                    <i data-lucide="award" class="w-4 h-4"></i>
+                    <span>Penilaian & Diversi</span>
+                </button>
+                <button type="button" id="g-tab-materi" onclick="window.switchGuruTab('materi')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 border transition theme-pill">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>Materi Sejarah</span>
+                </button>
+                <button type="button" id="g-tab-tugas" onclick="window.switchGuruTab('tugas')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 border transition theme-pill">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>Tugas & Kuis</span>
+                </button>
+                <button type="button" id="g-tab-poin" onclick="window.switchGuruTab('poin')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 border transition theme-pill">
+                    <i data-lucide="trophy" class="w-4 h-4"></i>
+                    <span>Poin & Peringkat</span>
+                </button>
+                <button type="button" id="g-tab-profil" onclick="window.switchGuruTab('profil')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 border transition theme-pill">
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                    <span>Profil & Keamanan PIN</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: DAFTAR SISWA & KELAS (Sesuai Gambar 5) -->
+            <div id="g-panel-kelas" class="space-y-4">
+                <div class="theme-card border rounded-3xl p-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="text-xs font-black uppercase tracking-wide">PILIH KELAS ACTIVE:</span>
+                        <select id="guru-active-class-1" onchange="window.onGuruClassChange(this.value)" class="theme-input border rounded-2xl px-4 py-2 text-xs font-black min-w-[180px]"></select>
+                        <button type="button" onclick="window.deleteActiveClass()" class="bg-red-500/15 text-red-700 border border-red-500/30 px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 hover:bg-red-500/25 transition">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Hapus Kelas</span>
+                        </button>
+                    </div>
+                    <button type="button" onclick="window.toggleAddStudentsModal(true)" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>+ Tambah Siswa Ke Kelas Ini</span>
+                    </button>
+                </div>
+
+                <div class="theme-card border rounded-3xl p-5 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b theme-border pb-3">
+                        <h3 id="daftar-siswa-heading" class="font-black text-sm">Daftar Siswa (XI-AK-1)</h3>
+                        <span id="daftar-siswa-count-pill" class="theme-input border px-3 py-1 rounded-full text-xs font-black">0 Siswa</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="border-b theme-border theme-muted uppercase text-[11px]">
+                                    <th class="py-3 px-3">NO</th>
+                                    <th class="py-3 px-3">NAMA SISWA</th>
+                                    <th class="py-3 px-3">USERNAME</th>
+                                    <th class="py-3 px-3">PASSWORD</th>
+                                    <th class="py-3 px-3">STATUS AKUN</th>
+                                    <th class="py-3 px-3 text-right">AKSI</th>
+                                </tr>
+                            </thead>
+                            <tbody id="guru-students-tbody" class="divide-y theme-border"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PRESENSI / ABSENSI (Sesuai Gambar 4) -->
+            <div id="g-panel-absensi" class="hidden space-y-4">
+                <div class="theme-card border rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+                    <div class="space-y-1 max-w-xl">
+                        <h3 class="font-black text-sm flex items-center gap-2">
+                            <i data-lucide="calendar" class="w-4 h-4"></i>
+                            <span>Rekap & Input Presensi Siswa per Pertemuan</span>
+                        </h3>
+                        <p class="text-xs theme-muted font-semibold">
+                            Satu pertemuan = satu kolom (satu tanggal). Status: Hadir, Izin, Sakit, Alpa, atau Bolos. Perubahan baru tersimpan setelah menekan "Simpan Perubahan".
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:items-end gap-2">
+                        <select id="guru-active-class-2" onchange="window.onGuruClassChange(this.value)" class="theme-input border rounded-2xl px-4 py-2 text-xs font-black min-w-[180px]"></select>
+                        <button type="button" onclick="window.addAttendanceMeeting()" class="theme-primary-btn px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 shadow-sm">
+                            <span>+ Tambah Pertemuan</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="theme-card border rounded-3xl p-5 shadow-sm space-y-4">
+                    <div id="absensi-matrix-container" class="overflow-x-auto text-xs"></div>
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t theme-border">
+                        <span id="absensi-dirty-status" class="text-xs font-black text-amber-700">Semua perubahan tersimpan</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="window.discardAttendanceChanges()" class="theme-input border px-4 py-2 rounded-2xl text-xs font-black">Batalkan Perubahan</button>
+                            <button type="button" onclick="window.saveAttendanceChanges()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-5 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 shadow-sm">
+                                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                                <span>Simpan Perubahan</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: PENILAIAN & DIVERSI (Sesuai Gambar 1) -->
+            <div id="g-panel-penilaian" class="hidden space-y-4">
+                <div class="theme-card border rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+                    <div class="space-y-1 max-w-lg">
+                        <h3 class="font-black text-sm flex items-center gap-2">
+                            <i data-lucide="calculator" class="w-4 h-4"></i>
+                            <span>Tabel Penilaian & Diversi Nilai Siswa</span>
+                        </h3>
+                        <p class="text-xs theme-muted font-semibold">
+                            Input nilai langsung per siswa pada kolom tugas yang dapat Anda tambah atau hapus secara mandiri.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:items-end gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="guru-active-class-3" onchange="window.onGuruClassChange(this.value)" class="theme-input border rounded-2xl px-4 py-2 text-xs font-black min-w-[170px]"></select>
+                            <button type="button" onclick="window.addGradeColumn()" class="theme-primary-btn px-4 py-2 rounded-full text-xs font-black flex items-center gap-1.5 shadow-sm">
+                                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                                <span>+ Tambah Kolom Tugas</span>
+                            </button>
+                            <button type="button" onclick="window.exportGradesExcel()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-full text-xs font-black flex items-center gap-1.5 shadow-sm">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Ekspor Excel</span>
+                            </button>
+                        </div>
+                        <button type="button" onclick="window.saveAllGrades()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-full text-xs font-black flex items-center gap-1.5 shadow-sm">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                            <span>Simpan Semua Nilai</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="theme-card border rounded-3xl p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b theme-border pb-3">
+                        <h4 class="font-black text-xs uppercase tracking-wide">REKAPITULASI NILAI TUGAS, UTS, UAS, & DIVERSI</h4>
+                        <span class="text-[11px] font-bold text-red-700">*Nilai otomatis masuk dari kuis & dapat diisi langsung</span>
+                    </div>
+                    <div id="penilaian-table-container" class="overflow-x-auto text-xs"></div>
+                </div>
+            </div>
+
+            <!-- TAB 4: MATERI SEJARAH -->
+            <div id="g-panel-materi" class="hidden grid lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-5 theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
+                    <h3 class="font-black text-sm border-b theme-border pb-2">Unggah Materi Pelajaran</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="materi-bab-select" class="theme-input border rounded-2xl px-3 py-2 text-xs font-bold">
+                            <option value="BAB 1">BAB 1</option>
+                            <option value="BAB 2">BAB 2</option>
+                            <option value="BAB 3">BAB 3</option>
+                            <option value="BAB 4">BAB 4</option>
+                            <option value="BAB 5">BAB 5</option>
+                        </select>
+                        <select id="materi-jenjang-select" class="theme-input border rounded-2xl px-3 py-2 text-xs font-bold">
+                            <option value="ALL">Semua Jenjang</option>
+                            <option value="X">Kelas X</option>
+                            <option value="XI">Kelas XI</option>
+                            <option value="XII">Kelas XII</option>
+                        </select>
+                    </div>
+                    <input type="text" id="materi-title-input" placeholder="Judul Materi Sejarah..." class="theme-input w-full border rounded-2xl px-3 py-2.5 text-xs font-bold">
+                    <textarea id="materi-desc-input" rows="3" placeholder="Ringkasan materi..." class="theme-input w-full border rounded-2xl p-3 text-xs font-bold"></textarea>
+                    <input type="url" id="materi-link-input" placeholder="Link Materi / Video (Opsional)..." class="theme-input w-full border rounded-2xl px-3 py-2 text-xs font-bold">
+                    <button type="button" onclick="window.addMateriItem()" class="w-full theme-primary-btn font-black py-2.5 rounded-2xl text-xs">+ Terbitkan Materi</button>
+                </div>
+                <div id="guru-materi-list" class="lg:col-span-7 space-y-3"></div>
+            </div>
+
+            <!-- TAB 5: TUGAS & KUIS (Sesuai Gambar 3) -->
+            <div id="g-panel-tugas" class="hidden space-y-4">
+                <div class="theme-card border rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                    <div>
+                        <h3 class="font-black text-sm flex items-center gap-2">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                            <span>Manajemen Tugas & Kuis</span>
+                        </h3>
+                        <p class="text-xs theme-muted font-semibold">Buat soal pilihan ganda, essay, dan kode rahasia ujian per kelas.</p>
+                    </div>
+                    <button type="button" onclick="window.toggleCreateTugasModal(true)" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>+ Buat Soal / Tugas Baru</span>
+                    </button>
+                </div>
+                <div id="guru-tugas-list" class="space-y-3"></div>
+            </div>
+
+            <!-- TAB 6: POIN & PERINGKAT (Sesuai Gambar 2 — Tanpa Game Tanya-Jawab Sederhana) -->
+            <div id="g-panel-poin" class="hidden space-y-4">
+                <div class="theme-card border rounded-3xl p-5 space-y-4 shadow-sm">
+                    <h3 class="font-black text-xs uppercase tracking-wide flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-4 h-4"></i>
+                        <span>PENGATURAN GAME</span>
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="theme-input border rounded-2xl p-4 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="text-[11px] font-black uppercase theme-muted">KELAS X</div>
+                                <div class="text-xs font-black">Level terbuka untuk siswa</div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="window.adjustUnlockedLevel('X', -1)" class="w-8 h-8 rounded-full theme-pill border font-black">-</button>
+                                <span id="level-open-X" class="font-black text-sm">1 / 8</span>
+                                <button type="button" onclick="window.adjustUnlockedLevel('X', 1)" class="w-8 h-8 rounded-full theme-pill border font-black">+</button>
+                            </div>
+                        </div>
+                        <div class="theme-input border rounded-2xl p-4 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="text-[11px] font-black uppercase theme-muted">KELAS XI</div>
+                                <div class="text-xs font-black">Level terbuka untuk siswa</div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="window.adjustUnlockedLevel('XI', -1)" class="w-8 h-8 rounded-full theme-pill border font-black">-</button>
+                                <span id="level-open-XI" class="font-black text-sm">1 / 9</span>
+                                <button type="button" onclick="window.adjustUnlockedLevel('XI', 1)" class="w-8 h-8 rounded-full theme-pill border font-black">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <label class="flex items-center gap-2 text-xs font-extrabold cursor-pointer">
+                        <input type="checkbox" id="toggle-top10-siswa" checked>
+                        <span>Tampilkan Top 10 di halaman siswa</span>
+                    </label>
+                    <p class="text-[11px] theme-muted font-semibold">
+                        Level hanya bisa dimainkan siswa sesuai urutan dan sampai batas level yang kamu buka. Poin keaktifan diisi lewat tombol +1 di kolom Diversi pada tab Penilaian.
+                    </p>
+                </div>
+
+                <div class="theme-card border rounded-3xl p-5 space-y-4 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-black text-xs uppercase tracking-wide flex items-center gap-2">
+                            <i data-lucide="trophy" class="w-4 h-4"></i>
+                            <span>PERINGKAT JENJANG</span>
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <select id="poin-jenjang-select" onchange="window.renderPoinGuru()" class="theme-input border rounded-2xl px-3.5 py-1.5 text-xs font-black">
+                                <option value="X">Kelas X</option>
+                                <option value="XI">Kelas XI</option>
+                            </select>
+                            <button type="button" onclick="window.renderPoinGuru()" class="theme-input border px-3.5 py-1.5 rounded-2xl text-xs font-black">Muat Ulang</button>
+                        </div>
+                    </div>
+
+                    <div id="poin-ranking-container" class="overflow-x-auto text-xs"></div>
+
+                    <div class="space-y-2 pt-2">
+                        <div class="text-[11px] font-black uppercase theme-muted">SISWA YANG SUDAH LULUS TIAP LEVEL</div>
+                        <div id="level-completion-grid" class="grid sm:grid-cols-3 gap-2.5 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 7: PROFIL & KEAMANAN PIN -->
+            <div id="g-panel-profil" class="hidden theme-card border rounded-3xl p-5 max-w-xl space-y-4 shadow-sm">
+                <h3 class="font-black text-sm border-b theme-border pb-2">Profil, Keamanan PIN & Koneksi Firebase</h3>
+                <div>
+                    <label class="block text-xs font-extrabold theme-muted mb-1">Firebase Realtime Database URL (GitHub Pages)</label>
+                    <input type="url" id="firebase-db-url-input" placeholder="https://nama-proyek-default-rtdb.firebaseio.com" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold theme-muted mb-1">Path Node Database (Opsional)</label>
+                    <input type="text" id="firebase-db-path-input" placeholder="my_sejarah_pgri3" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+                </div>
+                <button type="button" onclick="window.saveFirebaseSettings()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-black px-4 py-2.5 rounded-2xl text-xs">
+                    Simpan Koneksi Firebase
+                </button>
+                <div class="pt-2 border-t theme-border">
+                    <label class="block text-xs font-extrabold theme-muted mb-1">PIN Guru Baru</label>
+                    <input type="text" id="new-guru-pin-input" placeholder="Masukkan PIN baru..." class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="window.updateGuruPin()" class="theme-primary-btn font-black px-4 py-2.5 rounded-2xl text-xs">Simpan PIN</button>
+                    <button type="button" onclick="window.downloadBackupJson()" class="theme-input border font-black px-4 py-2.5 rounded-2xl text-xs">Unduh Cadangan (.json)</button>
+                    <button type="button" onclick="window.toggleSemesterModal(true)" class="bg-amber-700 text-white font-black px-4 py-2.5 rounded-2xl text-xs">Ganti Semester</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: DASHBOARD SISWA -->
+        <section id="view-siswa" class="hidden space-y-5">
+            <!-- Kartu Profil Siswa -->
+            <div class="theme-card border rounded-3xl p-5 sm:px-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-full border-[3px] border-amber-500 theme-pill flex items-center justify-center font-black text-xs shrink-0">
+                        SISWA
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="siswa-nama-header" class="text-lg sm:text-xl font-black uppercase">CIKA</h2>
+                            <span id="siswa-badge-pill" class="theme-pill border px-2.5 py-0.5 rounded-full text-[11px] font-extrabold flex items-center gap-1">
+                                <i data-lucide="scroll-text" class="w-3 h-3"></i>
+                                <span>Sejarawan Muda</span>
+                            </span>
+                        </div>
+                        <p id="siswa-kelas-header" class="text-xs theme-muted font-bold">XI AKUNTANSI 1</p>
+                        <p class="text-xs font-extrabold flex items-center gap-1.5">
+                            <i data-lucide="trophy" class="w-3.5 h-3.5 brand-title-color"></i>
+                            <span>Poin: <span id="siswa-poin-header">0</span> • Peringkat <span id="siswa-rank-header">#1</span></span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="window.openEditProfilModal()" class="theme-input border px-3.5 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 hover:opacity-85 transition">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>Edit Profil & Badge</span>
+                    </button>
+                    <button type="button" onclick="window.openEditAkunModal()" class="theme-input border px-3.5 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 hover:opacity-85 transition">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                        <span>Ubah Akun</span>
+                    </button>
+                    <button type="button" onclick="window.logoutUser()" class="bg-red-500/15 text-red-700 border border-red-500/30 px-3.5 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 hover:bg-red-500/25 transition">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Baris 4 Tab Navigasi Siswa -->
+            <div class="flex flex-wrap items-center gap-2 border-b theme-border pb-3">
+                <button type="button" id="s-tab-materi" onclick="window.switchSiswaTab('materi')" class="px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-2 theme-primary-btn">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>Materi Pelajaran</span>
+                </button>
+                <button type="button" id="s-tab-tugas" onclick="window.switchSiswaTab('tugas')" class="px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-2 border theme-pill">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>Tugas & Kuis</span>
+                </button>
+                <button type="button" id="s-tab-game" onclick="window.switchSiswaTab('game')" class="px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-2 border theme-pill">
+                    <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+                    <span>Game Sejarah</span>
+                </button>
+                <button type="button" id="s-tab-info" onclick="window.switchSiswaTab('info')" class="px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-2 border theme-pill">
+                    <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                    <span>Info Saya</span>
+                </button>
+            </div>
+
+            <!-- Siswa Tab 1: Materi Pelajaran -->
+            <div id="s-panel-materi" class="space-y-4">
+                <div id="siswa-bab-pills" class="flex flex-wrap gap-2"></div>
+                <div id="siswa-materi-grid" class="grid sm:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Siswa Tab 2: Tugas & Kuis -->
+            <div id="s-panel-tugas" class="space-y-4 hidden">
+                <div id="siswa-tugas-list" class="space-y-3"></div>
+                <div id="siswa-quiz-runner" class="hidden theme-card border rounded-3xl p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b theme-border pb-3">
+                        <h3 id="runner-quiz-title" class="font-black text-base">Kuis</h3>
+                        <span class="text-xs font-black text-red-700 bg-red-500/15 px-3 py-1 rounded-full">Pelanggaran: <span id="runner-violations">0</span>/3</span>
+                    </div>
+                    <div id="runner-questions-box" class="space-y-3"></div>
+                    <button type="button" onclick="window.submitSiswaQuiz()" class="w-full bg-emerald-600 text-white font-black py-3 rounded-2xl text-xs">Kumpulkan Jawaban</button>
+                </div>
+            </div>
+
+            <!-- Siswa Tab 3: Game Sejarah (Sesuai Gambar 1, 2, dan 3) -->
+            <div id="s-panel-game" class="hidden space-y-4">
+                <!-- Kartu POINMU & Peringkat Kelas -->
+                <div class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <div class="text-[11px] font-black uppercase theme-muted">POINMU</div>
+                            <div id="game-total-points-big" class="text-3xl font-black leading-tight mt-0.5">0</div>
+                        </div>
+                        <div class="text-right">
+                            <div id="game-rank-jenjang-label" class="text-[11px] font-black uppercase theme-muted">PERINGKAT KELAS XI</div>
+                            <div class="text-xl font-black mt-0.5"><span id="game-rank-pos">#1</span> <span class="text-xs font-bold theme-muted">dari <span id="game-rank-total">2</span></span></div>
+                        </div>
+                    </div>
+                    <div id="game-points-breakdown" class="flex flex-wrap gap-2 text-xs font-extrabold"></div>
+                </div>
+
+                <!-- Kartu KLAIM POIN -->
+                <div class="theme-card border rounded-3xl p-5 space-y-2.5 shadow-sm">
+                    <h3 class="text-xs font-black uppercase flex items-center gap-1.5">
+                        <i data-lucide="gift" class="w-4 h-4"></i>
+                        <span>KLAIM POIN</span>
+                    </h3>
+                    <button type="button" onclick="window.claimDailyGamePoint()" class="w-full theme-primary-btn font-black py-3 rounded-2xl text-xs shadow-sm transition">
+                        Klaim Poin Hari Ini (+1)
+                    </button>
+                    <p class="text-[11px] theme-muted font-semibold">
+                        Maksimal 3 poin klaim harian per minggu. Poin dari tugas, kehadiran, dan keaktifan masuk otomatis.
+                    </p>
+                </div>
+
+                <!-- Kartu TANTANGAN LEVEL -->
+                <div class="theme-card border rounded-3xl p-5 space-y-4 shadow-sm">
+                    <div class="space-y-1">
+                        <h3 class="text-xs font-black uppercase flex items-center gap-1.5">
+                            <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+                            <span>TANTANGAN LEVEL</span>
+                        </h3>
+                        <p class="text-xs theme-muted font-semibold">
+                            Jawab 10 soal acak dan harus benar semua untuk lulus. Poin hanya diberikan saat pertama kali lulus (10 poin per level, 20 untuk level penutup). Progres: <strong id="game-level-progress-text">0 / 9</strong>
+                        </p>
+                    </div>
+
+                    <!-- Arena Mengerjakan 10 Soal Acak Level (Muncul saat tombol Mulai diklik) -->
+                    <div id="game-level-arena" class="hidden theme-input border-2 rounded-3xl p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b theme-border pb-3">
+                            <div>
+                                <span id="arena-level-badge" class="text-[10px] font-black theme-pill border px-2.5 py-0.5 rounded-full">LEVEL 1</span>
+                                <h4 id="arena-level-title" class="font-black text-sm mt-1">Bab 1</h4>
+                            </div>
+                            <button type="button" onclick="window.closeLevelArena()" class="theme-card border px-3 py-1.5 rounded-xl text-xs font-black">Tutup Arena</button>
+                        </div>
+                        <div id="arena-questions-container" class="space-y-3 text-xs"></div>
+                        <button type="button" onclick="window.submitLevelChallenge()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-black py-3 rounded-2xl text-xs shadow-md">
+                            Periksa Semua Jawaban (Wajib Benar 10/10)
+                        </button>
+                    </div>
+
+                    <div id="siswa-game-levels-box" class="grid md:grid-cols-2 gap-3 text-xs"></div>
+                </div>
+
+                <!-- Kartu TOP 10 PER JENJANG -->
+                <div id="siswa-top10-card" class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
+                    <h3 id="siswa-top10-heading" class="text-xs font-black uppercase flex items-center gap-1.5">
+                        <i data-lucide="trophy" class="w-4 h-4"></i>
+                        <span>TOP 10 KELAS XI</span>
+                    </h3>
+                    <div id="siswa-top10-list" class="space-y-2 text-xs"></div>
+                </div>
+            </div>
+
+            <!-- Siswa Tab 4: Info Saya (Sesuai Gambar 4) -->
+            <div id="s-panel-info" class="hidden space-y-4">
+                <div class="theme-card border rounded-3xl p-6 text-center space-y-1.5 shadow-sm">
+                    <div class="text-[11px] font-black uppercase theme-muted">STATUS NILAI</div>
+                    <div id="info-tuntas-val" class="text-2xl sm:text-3xl font-black tracking-tight">BELUM ADA NILAI</div>
+                    <p id="info-tuntas-sub" class="text-xs theme-muted font-semibold">Belum ada nilai yang masuk. Kerjakan tugas dan kuis supaya nilaimu terisi.</p>
+                </div>
+
+                <div class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
+                    <h3 class="text-xs font-black uppercase flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                        <span>TUGAS DAN KUIS</span>
+                    </h3>
+                    <p id="info-tugas-summary" class="text-xs font-bold text-amber-800">Ada 1 tugas atau kuis yang belum kamu kumpulkan:</p>
+                    <div id="info-pending-tugas-list" class="space-y-2 text-xs"></div>
+                    <button type="button" onclick="window.switchSiswaTab('tugas')" class="theme-primary-btn px-4 py-2.5 rounded-2xl text-xs font-black">
+                        Buka Tugas dan Kuis
+                    </button>
+                </div>
+
+                <div class="theme-card border rounded-3xl p-5 space-y-2 shadow-sm">
+                    <h3 class="text-xs font-black uppercase flex items-center gap-1.5">
+                        <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                        <span>KEHADIRAN</span>
+                    </h3>
+                    <p id="info-hadir-val" class="text-xs theme-muted font-semibold">Belum ada data kehadiran.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER TAHUN 2027 -->
+    <footer class="relative z-10 py-4 px-4 text-center text-xs font-bold theme-muted">
+        © 2027 MY SEJARAH - SMK PGRI 3 Randudongkal. All rights reserved.
+    </footer>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const state = {
+                semesterLabel: 'Ganjil 2026/2027',
+                guruPin: '123456',
+                kkm: 70,
+                currentClassId: 'XI-AK-1',
+                selectedBab: 'BAB 1',
+                classes: [
+                    { id: 'XI-AK-1', jenjang: 'XI', name: 'XI AKUNTANSI 1' },
+                    { id: 'X-AK-1', jenjang: 'X', name: 'X AKUNTANSI 1' }
+                ],
+                students: {
+                    'XI-AK-1': [
+                        { name: 'Citra Dewi', username: 'citra', password: '123', registered: true },
+                        { name: 'CIKA', username: 'cika', password: 'cika', registered: true }
+                    ],
+                    'X-AK-1': [
+                        { name: 'Ahmad Dahlan', username: 'ahmad', password: '123', registered: true },
+                        { name: 'Budi Santoso', username: 'budi', password: '123', registered: false }
+                    ]
+                },
+                meetings: [
+                    { id: 'm1', date: '2026-11-21', jp: 2 }
+                ],
+                attendance: {
+                    'XI-AK-1_m1_citra': 'Hadir',
+                    'XI-AK-1_m1_cika': 'Hadir'
+                },
+                gradeColumns: ['TUGAS 1', 'KUIS LATIHAN 1 - KERAJAAN MAJAPAHIT'],
+                grades: {},
+                materi: [
+                    { id: 1, bab: 'BAB 1', jenjang: 'ALL', title: 'Konsep Berpikir Sejarah', desc: 'Kronologis, diakronik, sinkronik, dan kausalitas.', link: '' }
+                ],
+                tugas: [
+                    {
+                        id: 101,
+                        title: 'Kuis Latihan 1 - Kerajaan Majapahit',
+                        colName: 'KUIS LATIHAN 1 - KERAJAAN MAJAPAHIT',
+                        passcode: 'HIST101',
+                        jenjang: 'ALL',
+                        type: 'PG',
+                        weight: 100,
+                        questions: [
+                            { q: 'Siapakah raja terkenal dari Kerajaan Majapahit?', options: ['Hayam Wuruk', 'Ken Arok', 'Kertanegara', 'Airlangga'], answer: 'A' }
+                        ]
+                    }
+                ],
+                submissions: {},
+                gameConfig: {
+                    unlockedX: 1,
+                    maxX: 8,
+                    unlockedXI: 1,
+                    maxXI: 9,
+                    showTop10: true,
+                    levelsX: [
+                        { level: 1, title: 'Bab 1: Konsep Dasar Ilmu Sejarah', isFinal: false },
+                        { level: 2, title: 'Bab 2: Penelitian dan Penulisan Sejarah', isFinal: false },
+                        { level: 3, title: 'Bab 3: Asal-Usul Nenek Moyang dan Jalur Rempah', isFinal: false },
+                        { level: 4, title: 'Bab 4: Masa Praaksara di Nusantara', isFinal: false },
+                        { level: 5, title: 'Bab 5: Kerajaan Hindu-Buddha di Nusantara', isFinal: false },
+                        { level: 6, title: 'Bab 6: Kerajaan Islam di Nusantara', isFinal: false },
+                        { level: 7, title: 'Bab 7: Akulturasi Budaya Nusantara', isFinal: false },
+                        { level: 8, title: 'Level Penutup: Campuran Bab 1 sampai 7', isFinal: true }
+                    ],
+                    levelsXI: [
+                        { level: 1, title: 'Bab 1: Masuknya Bangsa Barat ke Indonesia', isFinal: false },
+                        { level: 2, title: 'Bab 2A: Perlawanan terhadap Belanda', isFinal: false },
+                        { level: 3, title: 'Bab 2B: Pergerakan Nasional', isFinal: false },
+                        { level: 4, title: 'Bab 3: Pendudukan Jepang', isFinal: false },
+                        { level: 5, title: 'Bab 4: Indonesia Merdeka dan Pembentukan NKRI', isFinal: false },
+                        { level: 6, title: 'Bab 5: Mempertahankan Kemerdekaan', isFinal: false },
+                        { level: 7, title: 'Bab 6A: Orde Lama', isFinal: false },
+                        { level: 8, title: 'Bab 6B: Orde Baru dan Reformasi', isFinal: false },
+                        { level: 9, title: 'Level Penutup: Campuran Bab 1 sampai 6', isFinal: true }
+                    ]
+                },
+                gameProgress: {},
+                dailyClaimed: {},
+                studentBadges: {},
+                activeSession: null
+            };
+
+            let draftAttendance = null;
+            let attendanceDirty = false;
+            let siswaAuthMode = 'masuk';
+            let activeQuizObj = null;
+            let quizViolations = 0;
+            let dialogCb = null;
+            let cloudSaveTimer = null;
+            let isApplyingRemoteState = false;
+
+            const STORAGE_KEY = 'MY_SEJARAH_STATE_V1';
+            const FIREBASE_CFG_KEY = 'MY_SEJARAH_FIREBASE_CFG_V1';
+
+            let firebaseConfig = {
+                databaseUrl: '',
+                rootPath: 'my_sejarah_pgri3'
+            };
+
+            function loadFirebaseConfig() {
+                try {
+                    const raw = localStorage.getItem(FIREBASE_CFG_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            firebaseConfig.databaseUrl = String(parsed.databaseUrl || '').trim().replace(/\/+$/, '');
+                            firebaseConfig.rootPath = String(parsed.rootPath || 'my_sejarah_pgri3').trim().replace(/^\/+|\/+$/g, '') || 'my_sejarah_pgri3';
+                        }
+                    }
+                } catch (e) {}
+
+                const urlInp = document.getElementById('firebase-db-url-input');
+                const pathInp = document.getElementById('firebase-db-path-input');
+                if (urlInp) urlInp.value = firebaseConfig.databaseUrl;
+                if (pathInp) pathInp.value = firebaseConfig.rootPath;
+            }
+
+            function getFirebaseRestUrl() {
+                if (!firebaseConfig.databaseUrl) return '';
+                return `${firebaseConfig.databaseUrl}/${firebaseConfig.rootPath}/state.json`;
+            }
+
+            window.saveFirebaseSettings = async () => {
+                const rawUrl = (document.getElementById('firebase-db-url-input')?.value || '').trim().replace(/\/+$/, '');
+                const rawPath = (document.getElementById('firebase-db-path-input')?.value || 'my_sejarah_pgri3').trim().replace(/^\/+|\/+$/g, '');
+                firebaseConfig.databaseUrl = rawUrl;
+                firebaseConfig.rootPath = rawPath || 'my_sejarah_pgri3';
+                try {
+                    localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(firebaseConfig));
+                } catch (e) {}
+
+                if (!firebaseConfig.databaseUrl) {
+                    return window.showToast('URL Firebase dikosongkan. Menggunakan penyimpanan lokal.');
+                }
+                await pushCloudState(true);
+            };
+
+            function saveLocalState() {
+                try {
+                    const snapshot = JSON.stringify({
+                        semesterLabel: state.semesterLabel,
+                        guruPin: state.guruPin,
+                        kkm: state.kkm,
+                        currentClassId: state.currentClassId,
+                        selectedBab: state.selectedBab,
+                        classes: state.classes,
+                        students: state.students,
+                        meetings: state.meetings,
+                        attendance: state.attendance,
+                        gradeColumns: state.gradeColumns,
+                        grades: state.grades,
+                        materi: state.materi,
+                        tugas: state.tugas,
+                        submissions: state.submissions,
+                        gameConfig: state.gameConfig,
+                        gameProgress: state.gameProgress,
+                        dailyClaimed: state.dailyClaimed,
+                        studentBadges: state.studentBadges,
+                        theme: document.documentElement.getAttribute('data-theme') || 'history'
+                    });
+                    localStorage.setItem(STORAGE_KEY, snapshot);
+                } catch (e) {}
+            }
+
+            function loadLocalState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return;
+                    const parsed = JSON.parse(raw);
+                    applyExternalState(parsed);
+                } catch (e) {}
+            }
+
+            function applyExternalState(data) {
+                if (!data || typeof data !== 'object') return;
+                isApplyingRemoteState = true;
+                try {
+                    if (data.semesterLabel) state.semesterLabel = String(data.semesterLabel);
+                    if (data.guruPin) state.guruPin = String(data.guruPin);
+                    if (typeof data.kkm === 'number' && data.kkm > 0) state.kkm = data.kkm;
+                    if (data.currentClassId) state.currentClassId = String(data.currentClassId);
+                    if (data.selectedBab) state.selectedBab = String(data.selectedBab);
+                    if (Array.isArray(data.classes) && data.classes.length > 0) state.classes = data.classes;
+                    if (data.students && typeof data.students === 'object') state.students = data.students;
+                    if (Array.isArray(data.meetings) && data.meetings.length > 0) state.meetings = data.meetings;
+                    if (data.attendance && typeof data.attendance === 'object') state.attendance = data.attendance;
+                    if (Array.isArray(data.gradeColumns) && data.gradeColumns.length > 0) state.gradeColumns = data.gradeColumns;
+                    if (data.grades && typeof data.grades === 'object') state.grades = data.grades;
+                    if (Array.isArray(data.materi)) state.materi = data.materi;
+                    if (Array.isArray(data.tugas)) state.tugas = data.tugas;
+                    if (data.submissions && typeof data.submissions === 'object') state.submissions = data.submissions;
+                    if (data.gameConfig && typeof data.gameConfig === 'object') {
+                        state.gameConfig = {
+                            ...state.gameConfig,
+                            ...data.gameConfig,
+                            levelsX: Array.isArray(data.gameConfig.levelsX) && data.gameConfig.levelsX.length > 0 ? data.gameConfig.levelsX : state.gameConfig.levelsX,
+                            levelsXI: Array.isArray(data.gameConfig.levelsXI) && data.gameConfig.levelsXI.length > 0 ? data.gameConfig.levelsXI : state.gameConfig.levelsXI
+                        };
+                    }
+                    if (data.gameProgress && typeof data.gameProgress === 'object') state.gameProgress = data.gameProgress;
+                    if (data.dailyClaimed && typeof data.dailyClaimed === 'object') state.dailyClaimed = data.dailyClaimed;
+                    if (data.studentBadges && typeof data.studentBadges === 'object') state.studentBadges = data.studentBadges;
+                    if (data.theme) window.changeTheme(String(data.theme), false);
+
+                    draftAttendance = JSON.parse(JSON.stringify(state.attendance));
+                    attendanceDirty = false;
+                    const badge = document.getElementById('active-semester-badge');
+                    if (badge) badge.textContent = state.semesterLabel;
+                } finally {
+                    isApplyingRemoteState = false;
+                }
+            }
+
+            function persistAll(syncCloud = true) {
+                saveLocalState();
+                if (syncCloud && !isApplyingRemoteState) {
+                    clearTimeout(cloudSaveTimer);
+                    cloudSaveTimer = setTimeout(() => {
+                        pushCloudState(false);
+                    }, 350);
+                }
+            }
+
+            async function pushCloudState(notify) {
+                const restUrl = getFirebaseRestUrl();
+                if (!restUrl) {
+                    if (notify) {
+                        window.showToast('Atur URL Firebase Realtime Database di tab Profil & Keamanan PIN (atau gunakan data lokal).');
+                    }
+                    return;
+                }
+                try {
+                    const res = await fetch(restUrl, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            semesterLabel: state.semesterLabel,
+                            guruPin: state.guruPin,
+                            kkm: state.kkm,
+                            currentClassId: state.currentClassId,
+                            selectedBab: state.selectedBab,
+                            classes: state.classes,
+                            students: state.students,
+                            meetings: state.meetings,
+                            attendance: state.attendance,
+                            gradeColumns: state.gradeColumns,
+                            grades: state.grades,
+                            materi: state.materi,
+                            tugas: state.tugas,
+                            submissions: state.submissions,
+                            gameConfig: state.gameConfig,
+                            gameProgress: state.gameProgress,
+                            dailyClaimed: state.dailyClaimed,
+                            studentBadges: state.studentBadges,
+                            theme: document.documentElement.getAttribute('data-theme') || 'history',
+                            updatedAt: Date.now()
+                        })
+                    });
+                    if (res.ok && notify) {
+                        window.showToast('Data tersinkronisasi ke Firebase Realtime Database.');
+                    } else if (!res.ok && notify) {
+                        window.showToast('Gagal menyimpan ke Firebase. Periksa URL & aturan Database.');
+                    }
+                } catch (e) {
+                    if (notify) {
+                        window.showToast('Koneksi Firebase gagal. Tersimpan di penyimpanan lokal.');
+                    }
+                }
+            }
+
+            window.showToast = (msg) => {
+                const wrap = document.getElementById('toast-container');
+                if (!wrap) return;
+                const el = document.createElement('div');
+                el.className = 'theme-card border-2 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold';
+                el.textContent = msg;
+                wrap.appendChild(el);
+                setTimeout(() => el.remove(), 3200);
+            };
+
+            window.changeTheme = (val, shouldPersist = true) => {
+                document.documentElement.setAttribute('data-theme', val);
+                const sel = document.getElementById('theme-selector');
+                if (sel) sel.value = val;
+                if (shouldPersist) persistAll(true);
+            };
+
+            window.changeTheme = (val) => {
+                document.documentElement.setAttribute('data-theme', val);
+                const sel = document.getElementById('theme-selector');
+                if (sel) sel.value = val;
+            };
+
+            window.openDialog = (title, message, withInput, cb) => {
+                document.getElementById('dialog-title').textContent = title;
+                document.getElementById('dialog-message').textContent = message;
+                const inp = document.getElementById('dialog-input');
+                inp.value = '';
+                inp.classList.toggle('hidden', !withInput);
+                dialogCb = cb;
+                document.getElementById('modal-dialog').classList.remove('hidden');
+            };
+
+            window.closeDialog = (ok) => {
+                const inp = document.getElementById('dialog-input');
+                const val = inp ? inp.value.trim() : '';
+                document.getElementById('modal-dialog').classList.add('hidden');
+                const cb = dialogCb;
+                dialogCb = null;
+                if (ok && typeof cb === 'function') cb(val);
+            };
+
+            window.toggleCreateClassModal = (show) => {
+                document.getElementById('modal-create-class')?.classList.toggle('hidden', !show);
+            };
+
+            window.toggleAddStudentsModal = (show) => {
+                document.getElementById('modal-add-students')?.classList.toggle('hidden', !show);
+            };
+
+            window.toggleCreateTugasModal = (show) => {
+                const modal = document.getElementById('modal-create-tugas');
+                if (!modal) return;
+                modal.classList.toggle('hidden', !show);
+                if (show) {
+                    window.renderQuizBuilderQuestions();
+                    window.updateMaxScoreHint();
+                }
+            };
+
+            window.toggleSemesterModal = (show) => {
+                document.getElementById('sem-old-label').value = state.semesterLabel;
+                document.getElementById('modal-semester')?.classList.toggle('hidden', !show);
+            };
+
+            window.switchMobilePortal = (role) => {
+                const sCol = document.getElementById('col-login-siswa');
+                const gCol = document.getElementById('col-login-guru');
+                const sBtn = document.getElementById('mobile-tab-siswa');
+                const gBtn = document.getElementById('mobile-tab-guru');
+                if (role === 'siswa') {
+                    sCol.classList.remove('hidden');
+                    gCol.classList.add('hidden');
+                    sBtn.className = 'py-2.5 rounded-xl text-xs font-black bg-emerald-600 text-white';
+                    gBtn.className = 'py-2.5 rounded-xl text-xs font-black theme-muted';
+                } else {
+                    gCol.classList.remove('hidden');
+                    sCol.classList.add('hidden');
+                    gBtn.className = 'py-2.5 rounded-xl text-xs font-black theme-primary-btn';
+                    sBtn.className = 'py-2.5 rounded-xl text-xs font-black theme-muted';
+                }
+            };
+
+            window.setSiswaAuthMode = (mode) => {
+                siswaAuthMode = mode;
+                const isDaftar = mode === 'daftar';
+                document.getElementById('siswa-auth-heading').textContent = isDaftar ? 'Daftar Siswa' : 'Login Siswa';
+                document.getElementById('wrap-daftar-nama').classList.toggle('hidden', !isDaftar);
+                document.getElementById('btn-submit-siswa-auth').textContent = isDaftar ? 'Daftar Akun Siswa' : 'Masuk Ruang Belajar Siswa';
+                document.getElementById('tab-siswa-masuk').className = isDaftar ? 'px-3 py-1 rounded-lg theme-muted' : 'px-3 py-1 rounded-lg bg-emerald-600 text-white';
+                document.getElementById('tab-siswa-daftar').className = isDaftar ? 'px-3 py-1 rounded-lg bg-emerald-700 text-white' : 'px-3 py-1 rounded-lg theme-muted';
+            };
+
+            window.onAuthJenjangChange = () => {
+                const j = document.getElementById('auth-jenjang').value;
+                const kSel = document.getElementById('auth-kelas');
+                kSel.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+                state.classes.filter((c) => !j || c.jenjang === j).forEach((c) => {
+                    kSel.innerHTML += `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`;
+                });
+                window.onAuthKelasChange();
+            };
+
+            window.onAuthKelasChange = () => {
+                const cid = document.getElementById('auth-kelas').value;
+                const nSel = document.getElementById('daftar-nama-select');
+                nSel.innerHTML = '<option value="">-- Pilih Nama Siswa --</option>';
+                (state.students[cid] || []).forEach((s, idx) => {
+                    nSel.innerHTML += `<option value="${idx}">${escapeHtml(s.name)}</option>`;
+                });
+            };
+
+            window.handleSiswaAuth = () => {
+                const cid = document.getElementById('auth-kelas').value;
+                const uname = (document.getElementById('auth-username').value || '').trim().toLowerCase();
+                const pass = (document.getElementById('auth-password').value || '').trim();
+                const list = state.students[cid] || [];
+
+                if (!cid || !uname || !pass) return window.showToast('Lengkapi kelas, username, dan password.');
+
+                if (siswaAuthMode === 'daftar') {
+                    const idxVal = document.getElementById('daftar-nama-select').value;
+                    if (idxVal === '') return window.showToast('Pilih nama lengkap Anda.');
+                    const target = list[Number(idxVal)];
+                    if (!target) return window.showToast('Data siswa tidak ditemukan.');
+
+                    // Cegah username ganda di kelas yang sama
+                    const duplicate = list.some((item, idx) => idx !== Number(idxVal) && item.username.toLowerCase() === uname);
+                    if (duplicate) return window.showToast('Username sudah dipakai siswa lain di kelas ini.');
+
+                    target.username = uname;
+                    target.password = pass;
+                    target.registered = true;
+                    persistAll(true);
+                    window.onAuthKelasChange();
+                    document.getElementById('auth-password').value = '';
+                    window.setSiswaAuthMode('masuk');
+                    return window.showToast(`Akun ${target.name} terdaftar! Silakan masuk.`);
+                }
+
+                const found = list.find((s) => (s.username || '').trim().toLowerCase() === uname && s.password === pass);
+                if (!found) return window.showToast('Username atau password salah.');
+
+                state.activeSession = { role: 'siswa', cid, username: found.username, name: found.name };
+                if (!state.gameProgress[found.username]) {
+                    state.gameProgress[found.username] = { passedLevel: 0, gamePts: 0, loginPts: 1, bonusPts: 0 };
+                    persistAll(true);
+                }
+                showSection('view-siswa');
+                renderSiswaDashboard();
+                window.showToast(`Selamat datang, ${found.name}!`);
+            };
+
+            window.handleGuruLogin = () => {
+                const pin = (document.getElementById('auth-pin-guru').value || '').trim();
+                if (pin !== state.guruPin) return window.showToast('PIN Guru salah.');
+                state.activeSession = { role: 'guru' };
+                showSection('view-guru');
+                window.switchGuruTab('kelas');
+                window.showToast('Masuk Dashboard Guru / Pengajar.');
+            };
+
+            window.logoutUser = () => {
+                state.activeSession = null;
+                showSection('view-login');
+            };
+
+            function showSection(id) {
+                ['view-login', 'view-guru', 'view-siswa'].forEach((v) => {
+                    document.getElementById(v)?.classList.toggle('hidden', v !== id);
+                });
+                document.getElementById('btn-logout-global')?.classList.toggle('hidden', id === 'view-login');
+                lucide.createIcons();
+            }
+
+            // Sinkronisasi dropdown kelas di semua tab guru
+            function syncClassDropdowns() {
+                if (!state.classes.some((c) => c.id === state.currentClassId) && state.classes[0]) {
+                    state.currentClassId = state.classes[0].id;
+                }
+                const opts = state.classes.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+                ['guru-active-class-1', 'guru-active-class-2', 'guru-active-class-3'].forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.innerHTML = opts;
+                        el.value = state.currentClassId;
+                    }
+                });
+            }
+
+            window.onGuruClassChange = (cid) => {
+                state.currentClassId = cid;
+                syncClassDropdowns();
+                renderGuruKelasTab();
+                renderGuruAbsensiTab();
+                renderGuruPenilaianTab();
+                lucide.createIcons();
+            };
+
+            // Navigasi 7 Tab Guru
+            window.switchGuruTab = (tab) => {
+                const tabs = ['kelas', 'absensi', 'penilaian', 'materi', 'tugas', 'poin', 'profil'];
+                tabs.forEach((t) => {
+                    document.getElementById(`g-panel-${t}`)?.classList.toggle('hidden', t !== tab);
+                    const btn = document.getElementById(`g-tab-${t}`);
+                    if (btn) {
+                        btn.className = t === tab
+                            ? 'px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 shadow-sm transition theme-primary-btn'
+                            : 'px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 border transition theme-pill';
+                    }
+                });
+                syncClassDropdowns();
+                if (tab === 'kelas') renderGuruKelasTab();
+                if (tab === 'absensi') renderGuruAbsensiTab();
+                if (tab === 'penilaian') renderGuruPenilaianTab();
+                if (tab === 'materi') renderGuruMateriTab();
+                if (tab === 'tugas') renderGuruTugasTab();
+                if (tab === 'poin') window.renderPoinGuru();
+                lucide.createIcons();
+            };
+
+            // TAB 1: Daftar Siswa & Kelas
+            function renderGuruKelasTab() {
+                syncClassDropdowns();
+                const list = state.students[state.currentClassId] || [];
+                document.getElementById('daftar-siswa-heading').textContent = `Daftar Siswa (${state.currentClassId})`;
+                document.getElementById('daftar-siswa-count-pill').textContent = `${list.length} Siswa`;
+
+                const tbody = document.getElementById('guru-students-tbody');
+                tbody.innerHTML = list.length === 0
+                    ? `<tr><td colspan="6" class="py-6 text-center theme-muted font-bold">Belum ada siswa di kelas ini.</td></tr>`
+                    : list.map((s, i) => `
+                        <tr>
+                            <td class="py-3 px-3 font-bold">${i + 1}</td>
+                            <td class="py-3 px-3 font-black">${escapeHtml(s.name)}</td>
+                            <td class="py-3 px-3 font-mono">${escapeHtml(s.username)}</td>
+                            <td class="py-3 px-3 font-mono">${escapeHtml(s.password)}</td>
+                            <td class="py-3 px-3">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-black ${s.registered ? 'bg-emerald-500/20 text-emerald-800' : 'bg-amber-500/20 text-amber-800'}">
+                                    ${s.registered ? 'Terdaftar' : 'Belum Aktif'}
+                                </span>
+                            </td>
+                            <td class="py-3 px-3 text-right">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button type="button" onclick="window.resetStudentPassword(${i})" title="Reset Password ke 123" class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-800 inline-flex items-center justify-center hover:opacity-80">
+                                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="window.removeStudent(${i})" title="Hapus Siswa" class="w-8 h-8 rounded-xl bg-red-500/20 text-red-700 inline-flex items-center justify-center hover:opacity-80">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                lucide.createIcons();
+            }
+
+            window.addClass = () => {
+                const jenjang = document.getElementById('new-class-jenjang').value;
+                const rawName = (document.getElementById('new-class-name').value || '').trim().toUpperCase();
+                if (!rawName) return window.showToast('Nama kelas wajib diisi.');
+                const fullName = rawName.startsWith(jenjang + ' ') ? rawName : `${jenjang} ${rawName}`;
+                const id = fullName.replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+                if (!id) return window.showToast('Nama kelas tidak valid.');
+                if (state.classes.some((c) => c.id === id)) return window.showToast('Kelas sudah ada.');
+                state.classes.push({ id, jenjang, name: fullName });
+                state.students[id] = [];
+                state.currentClassId = id;
+                document.getElementById('new-class-name').value = '';
+                window.toggleCreateClassModal(false);
+                persistAll(true);
+                renderGuruKelasTab();
+                window.showToast(`Kelas ${fullName} berhasil dibuat.`);
+            };
+
+            window.deleteActiveClass = () => {
+                if (state.classes.length <= 1) return window.showToast('Minimal 1 kelas harus dipertahankan.');
+                window.openDialog('Hapus Kelas?', `Hapus kelas ${state.currentClassId} beserta daftar siswanya?`, false, () => {
+                    state.classes = state.classes.filter((c) => c.id !== state.currentClassId);
+                    delete state.students[state.currentClassId];
+                    state.currentClassId = state.classes[0].id;
+                    persistAll(true);
+                    renderGuruKelasTab();
+                    window.showToast('Kelas berhasil dihapus.');
+                });
+            };
+
+            window.addStudentsBulk = () => {
+                const raw = (document.getElementById('bulk-student-names').value || '').trim();
+                if (!raw) return window.showToast('Isi nama siswa terlebih dahulu.');
+                if (!state.students[state.currentClassId]) state.students[state.currentClassId] = [];
+                const existingUsernames = new Set(state.students[state.currentClassId].map((x) => (x.username || '').toLowerCase()));
+
+                raw.split('\n').map((x) => x.trim()).filter(Boolean).forEach((name, i) => {
+                    const base = name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'siswa';
+                    let candidate = base;
+                    let counter = i + 1;
+                    while (existingUsernames.has(candidate)) {
+                        candidate = `${base}${counter++}`;
+                    }
+                    existingUsernames.add(candidate);
+                    state.students[state.currentClassId].push({ name, username: candidate, password: '123', registered: true });
+                });
+                document.getElementById('bulk-student-names').value = '';
+                window.toggleAddStudentsModal(false);
+                persistAll(true);
+                renderGuruKelasTab();
+                window.showToast('Siswa berhasil ditambahkan ke kelas.');
+            };
+
+            window.resetStudentPassword = (idx) => {
+                const s = (state.students[state.currentClassId] || [])[idx];
+                if (!s) return;
+                s.password = '123';
+                persistAll(true);
+                renderGuruKelasTab();
+                window.showToast(`Password ${s.name} direset menjadi 123.`);
+            };
+
+            window.removeStudent = (idx) => {
+                (state.students[state.currentClassId] || []).splice(idx, 1);
+                persistAll(true);
+                renderGuruKelasTab();
+                window.showToast('Siswa dihapus.');
+            };
+
+            // TAB 2: Presensi / Absensi
+            function ensureDraftAttendance() {
+                if (!draftAttendance) {
+                    draftAttendance = JSON.parse(JSON.stringify(state.attendance));
+                }
+            }
+
+            function renderGuruAbsensiTab() {
+                syncClassDropdowns();
+                ensureDraftAttendance();
+                const list = state.students[state.currentClassId] || [];
+                const container = document.getElementById('absensi-matrix-container');
+
+                const statusEl = document.getElementById('absensi-dirty-status');
+                if (statusEl) {
+                    statusEl.textContent = attendanceDirty ? 'Belum disimpan' : 'Semua perubahan tersimpan';
+                    statusEl.className = attendanceDirty ? 'text-xs font-black text-red-700' : 'text-xs font-black text-emerald-700';
+                }
+
+                const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+                let html = `<table class="w-full text-left"><thead><tr class="border-b theme-border theme-muted uppercase text-[11px]">
+                    <th class="py-3 px-2">NO</th>
+                    <th class="py-3 px-2">NAMA SISWA</th>`;
+
+                state.meetings.forEach((m, idx) => {
+                    const dObj = new Date(m.date + 'T00:00:00');
+                    const dayName = Number.isNaN(dObj.getTime()) ? '' : dayNames[dObj.getDay()];
+                    html += `<th class="py-2 px-3 text-center">
+                        <div class="flex items-center justify-center gap-1 font-black">
+                            <span>PERTEMUAN ${idx + 1}</span>
+                            <button type="button" onclick="window.removeMeeting('${m.id}')" class="text-red-700 font-black">×</button>
+                        </div>
+                        <div class="mt-1">
+                            <input type="date" value="${escapeHtml(m.date)}" onchange="window.updateMeetingDate('${m.id}', this.value)" class="theme-input border rounded-xl px-2.5 py-1 text-xs font-bold">
+                        </div>
+                        <div class="mt-1 flex items-center justify-center gap-1 text-[11px]">
+                            <span>${dayName} •</span>
+                            <input type="number" min="1" max="10" value="${m.jp}" onchange="window.updateMeetingJp('${m.id}', this.value)" class="theme-input border rounded-lg px-1.5 py-0.5 w-11 text-center font-black">
+                            <span>JP</span>
+                        </div>
+                    </th>`;
+                });
+
+                html += `<th class="py-3 px-2 text-center">H</th>
+                    <th class="py-3 px-2 text-center">I</th>
+                    <th class="py-3 px-2 text-center">S</th>
+                    <th class="py-3 px-2 text-center">A</th>
+                    <th class="py-3 px-2 text-center">B</th>
+                    <th class="py-3 px-2 text-center">% HADIR</th>
+                </tr></thead><tbody class="divide-y theme-border">`;
+
+                list.forEach((s, rowIdx) => {
+                    let h = 0, iz = 0, sk = 0, al = 0, bo = 0;
+                    html += `<tr>
+                        <td class="py-3 px-2 font-bold">${rowIdx + 1}</td>
+                        <td class="py-3 px-2 font-black">${escapeHtml(s.name)}</td>`;
+
+                    state.meetings.forEach((m) => {
+                        const key = `${state.currentClassId}_${m.id}_${s.username}`;
+                        const val = draftAttendance[key] || 'Hadir';
+                        if (val === 'Hadir') h++;
+                        else if (val === 'Izin') iz++;
+                        else if (val === 'Sakit') sk++;
+                        else if (val === 'Alpa') al++;
+                        else if (val === 'Bolos') bo++;
+
+                        html += `<td class="py-3 px-2 text-center">
+                            <select onchange="window.setDraftAtt('${m.id}', '${s.username}', this.value)" class="theme-input border rounded-xl px-2.5 py-1 text-xs font-bold">
+                                <option value="Hadir" ${val === 'Hadir' ? 'selected' : ''}>Hadir</option>
+                                <option value="Izin" ${val === 'Izin' ? 'selected' : ''}>Izin</option>
+                                <option value="Sakit" ${val === 'Sakit' ? 'selected' : ''}>Sakit</option>
+                                <option value="Alpa" ${val === 'Alpa' ? 'selected' : ''}>Alpa</option>
+                                <option value="Bolos" ${val === 'Bolos' ? 'selected' : ''}>Bolos</option>
+                            </select>
+                        </td>`;
+                    });
+
+                    const total = state.meetings.length || 1;
+                    const pct = Math.round((h / total) * 100);
+
+                    html += `<td class="py-3 px-2 text-center font-black text-emerald-700">${h}</td>
+                        <td class="py-3 px-2 text-center font-bold">${iz}</td>
+                        <td class="py-3 px-2 text-center font-bold text-amber-700">${sk}</td>
+                        <td class="py-3 px-2 text-center font-bold text-red-700">${al}</td>
+                        <td class="py-3 px-2 text-center font-bold text-red-800">${bo}</td>
+                        <td class="py-3 px-2 text-center font-black brand-title-color">${pct}%</td>
+                    </tr>`;
+                });
+
+                html += `</tbody></table>`;
+                container.innerHTML = html;
+            }
+
+            window.addAttendanceMeeting = () => {
+                const today = new Date().toISOString().slice(0, 10);
+                state.meetings.push({ id: 'm_' + Date.now(), date: today, jp: 2 });
+                attendanceDirty = true;
+                renderGuruAbsensiTab();
+            };
+
+            window.removeMeeting = (mid) => {
+                if (state.meetings.length <= 1) return window.showToast('Minimal 1 pertemuan dipertahankan.');
+                state.meetings = state.meetings.filter((m) => m.id !== mid);
+                attendanceDirty = true;
+                renderGuruAbsensiTab();
+            };
+
+            window.updateMeetingDate = (mid, newDate) => {
+                const m = state.meetings.find((x) => x.id === mid);
+                if (m && newDate) m.date = newDate;
+                attendanceDirty = true;
+                renderGuruAbsensiTab();
+            };
+
+            window.updateMeetingJp = (mid, newJp) => {
+                const m = state.meetings.find((x) => x.id === mid);
+                if (m) m.jp = Math.max(1, Number(newJp) || 2);
+                attendanceDirty = true;
+            };
+
+            window.setDraftAtt = (mid, uname, val) => {
+                ensureDraftAttendance();
+                draftAttendance[`${state.currentClassId}_${mid}_${uname}`] = val;
+                attendanceDirty = true;
+                renderGuruAbsensiTab();
+            };
+
+            window.saveAttendanceChanges = () => {
+                ensureDraftAttendance();
+                state.attendance = JSON.parse(JSON.stringify(draftAttendance));
+                attendanceDirty = false;
+                persistAll(true);
+                renderGuruAbsensiTab();
+                window.showToast('Perubahan presensi berhasil disimpan.');
+            };
+
+            window.discardAttendanceChanges = () => {
+                draftAttendance = JSON.parse(JSON.stringify(state.attendance));
+                attendanceDirty = false;
+                renderGuruAbsensiTab();
+                window.showToast('Perubahan presensi dibatalkan.');
+            };
+
+            // TAB 3: Penilaian & Diversi (Sesuai Gambar 1)
+            function renderGuruPenilaianTab() {
+                syncClassDropdowns();
+                const list = state.students[state.currentClassId] || [];
+                const container = document.getElementById('penilaian-table-container');
+
+                let html = `<table class="w-full text-left"><thead><tr class="border-b theme-border theme-muted uppercase text-[11px]">
+                    <th class="py-3 px-2">NO</th>
+                    <th class="py-3 px-2">NAMA SISWA</th>
+                    ${state.gradeColumns.map((col, cIdx) => `
+                        <th class="py-3 px-2 text-center">
+                            <span>${escapeHtml(col)}</span>
+                            <button type="button" onclick="window.removeGradeColumn(${cIdx})" class="ml-1 text-red-700 font-black">×</button>
+                        </th>
+                    `).join('')}
+                    <th class="py-3 px-2 text-center">UTS</th>
+                    <th class="py-3 px-2 text-center">UAS</th>
+                    <th class="py-3 px-2 text-center">DIVERSI</th>
+                    <th class="py-3 px-2 text-center">AKHIR</th>
+                    <th class="py-3 px-2 text-center">PREDIKAT</th>
+                </tr></thead><tbody class="divide-y theme-border">`;
+
+                list.forEach((s, i) => {
+                    const key = `${state.currentClassId}_${s.username}`;
+                    const rec = state.grades[key] || { cols: {}, uts: '', uas: '', diversi: '' };
+
+                    const nums = [];
+                    state.gradeColumns.forEach((c) => {
+                        const v = parseFloat(rec.cols[c]);
+                        if (!Number.isNaN(v)) nums.push(v);
+                    });
+                    const vUts = parseFloat(rec.uts);
+                    const vUas = parseFloat(rec.uas);
+                    if (!Number.isNaN(vUts)) nums.push(vUts);
+                    if (!Number.isNaN(vUas)) nums.push(vUas);
+
+                    const baseAvg = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0;
+                    const divBonus = parseFloat(rec.diversi) || 0;
+                    const akhir = nums.length || divBonus > 0 ? Math.min(100, Math.round((baseAvg + divBonus) * 10) / 10) : 0;
+                    const predikat = akhir === 0 ? '-' : akhir >= 90 ? 'A' : akhir >= 80 ? 'B' : akhir >= 70 ? 'C' : 'D';
+
+                    html += `<tr>
+                        <td class="py-3 px-2 font-bold">${i + 1}</td>
+                        <td class="py-3 px-2 font-black">${escapeHtml(s.name)}</td>
+                        ${state.gradeColumns.map((c) => `
+                            <td class="py-3 px-2 text-center">
+                                <input type="number" value="${rec.cols[c] ?? ''}" onchange="window.setGradeCol('${key}', '${escapeAttr(c)}', this.value)" class="theme-input border rounded-xl px-2 py-1.5 w-16 text-center font-bold">
+                            </td>
+                        `).join('')}
+                        <td class="py-3 px-2 text-center">
+                            <input type="number" value="${rec.uts ?? ''}" onchange="window.setGradeField('${key}', 'uts', this.value)" class="theme-input border rounded-xl px-2 py-1.5 w-16 text-center font-bold">
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <input type="number" value="${rec.uas ?? ''}" onchange="window.setGradeField('${key}', 'uas', this.value)" class="theme-input border rounded-xl px-2 py-1.5 w-16 text-center font-bold">
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <div class="inline-flex items-center gap-1">
+                                <input type="number" value="${rec.diversi ?? ''}" onchange="window.setGradeField('${key}', 'diversi', this.value)" class="theme-input border rounded-xl px-2 py-1.5 w-16 text-center font-bold">
+                                <button type="button" onclick="window.incrementDiversi('${key}')" class="theme-pill border px-2 py-1 rounded-lg text-[11px] font-black hover:opacity-80">+1</button>
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 text-center font-black text-emerald-700">${akhir}</td>
+                        <td class="py-3 px-2 text-center font-black">${predikat}</td>
+                    </tr>`;
+                });
+
+                html += `</tbody></table>`;
+                container.innerHTML = html;
+            }
+
+            window.addGradeColumn = () => {
+                window.openDialog('Tambah Kolom Tugas', 'Masukkan nama kolom penilaian baru:', true, (val) => {
+                    if (!val) return;
+                    const up = val.toUpperCase();
+                    if (!state.gradeColumns.includes(up)) state.gradeColumns.push(up);
+                    renderGuruPenilaianTab();
+                });
+            };
+
+            window.removeGradeColumn = (idx) => {
+                state.gradeColumns.splice(idx, 1);
+                renderGuruPenilaianTab();
+            };
+
+            window.setGradeCol = (key, col, val) => {
+                if (!state.grades[key]) state.grades[key] = { cols: {}, uts: '', uas: '', diversi: '' };
+                state.grades[key].cols[col] = val;
+                renderGuruPenilaianTab();
+            };
+
+            window.setGradeField = (key, field, val) => {
+                if (!state.grades[key]) state.grades[key] = { cols: {}, uts: '', uas: '', diversi: '' };
+                state.grades[key][field] = val;
+                renderGuruPenilaianTab();
+            };
+
+            window.incrementDiversi = (key) => {
+                if (!state.grades[key]) state.grades[key] = { cols: {}, uts: '', uas: '', diversi: 0 };
+                const cur = parseFloat(state.grades[key].diversi) || 0;
+                state.grades[key].diversi = cur + 1;
+                persistAll(true);
+                renderGuruPenilaianTab();
+            };
+
+            window.saveAllGrades = () => {
+                persistAll(true);
+                window.showToast('Semua nilai & poin diversi berhasil disimpan.');
+            };
+
+            window.exportGradesExcel = () => {
+                if (!window.XLSX) return window.showToast('Library Excel belum siap.');
+                const rows = [['NO', 'NAMA SISWA', ...state.gradeColumns, 'UTS', 'UAS', 'DIVERSI']];
+                (state.students[state.currentClassId] || []).forEach((s, idx) => {
+                    const rec = state.grades[`${state.currentClassId}_${s.username}`] || { cols: {}, uts: '', uas: '', diversi: 0 };
+                    rows.push([
+                        idx + 1,
+                        s.name,
+                        ...state.gradeColumns.map((c) => rec.cols[c] ?? ''),
+                        rec.uts ?? '',
+                        rec.uas ?? '',
+                        rec.diversi ?? 0
+                    ]);
+                });
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet(rows);
+                XLSX.utils.book_append_sheet(wb, ws, 'Penilaian');
+                XLSX.writeFile(wb, `Penilaian_${state.currentClassId}.xlsx`);
+            };
+
+            // TAB 4: Materi Sejarah
+            function renderGuruMateriTab() {
+                const box = document.getElementById('guru-materi-list');
+                box.innerHTML = state.materi.map((m) => `
+                    <div class="theme-card border rounded-3xl p-4 flex items-start justify-between gap-2 shadow-sm">
+                        <div>
+                            <span class="text-[10px] font-black theme-pill border px-2.5 py-0.5 rounded-full">${escapeHtml(m.bab)} • ${escapeHtml(m.jenjang)}</span>
+                            <h4 class="font-black text-sm mt-1">${escapeHtml(m.title)}</h4>
+                            <p class="text-xs theme-muted">${escapeHtml(m.desc)}</p>
+                        </div>
+                        <button type="button" onclick="window.deleteMateri(${m.id})" class="text-red-700 text-xs font-bold">Hapus</button>
+                    </div>
+                `).join('');
+            }
+
+            window.addMateriItem = () => {
+                const bab = document.getElementById('materi-bab-select').value;
+                const jenjang = document.getElementById('materi-jenjang-select').value;
+                const title = (document.getElementById('materi-title-input').value || '').trim();
+                const desc = (document.getElementById('materi-desc-input').value || '').trim();
+                const link = (document.getElementById('materi-link-input').value || '').trim();
+                if (!title) return window.showToast('Judul materi wajib diisi.');
+                state.materi.unshift({ id: Date.now(), bab, jenjang, title, desc, link });
+                document.getElementById('materi-title-input').value = '';
+                document.getElementById('materi-desc-input').value = '';
+                document.getElementById('materi-link-input').value = '';
+                persistAll(true);
+                renderGuruMateriTab();
+                window.showToast('Materi diterbitkan.');
+            };
+
+            window.deleteMateri = (id) => {
+                state.materi = state.materi.filter((m) => m.id !== id);
+                persistAll(true);
+                renderGuruMateriTab();
+            };
+
+            // TAB 5: Tugas & Kuis + Modal Builder Soal
+            window.updateMaxScoreHint = () => {
+                const count = Math.max(1, Number(document.getElementById('tugas-jumlah-input')?.value) || 1);
+                const weight = Math.max(1, Number(document.getElementById('tugas-bobot-input')?.value) || 10);
+                const total = count * weight;
+                const ideal = Math.round((100 / count) * 10) / 10;
+                const hint = document.getElementById('tugas-max-score-hint');
+                if (hint) {
+                    hint.textContent = `Nilai maksimal: ${total} (agar maksimal 100, isi bobot ${ideal})`;
+                }
+            };
+
+            window.renderQuizBuilderQuestions = () => {
+                window.updateMaxScoreHint();
+                const count = Math.max(1, Math.min(50, Number(document.getElementById('tugas-jumlah-input')?.value) || 1));
+                const type = document.getElementById('tugas-tipe-select')?.value || 'PG';
+                const box = document.getElementById('quiz-builder-questions-list');
+                if (!box) return;
+
+                let html = '';
+                for (let i = 0; i < count; i++) {
+                    html += `<div class="theme-input border rounded-2xl p-3.5 space-y-2">
+                        <div class="font-black">Soal ${i + 1}</div>
+                        <input type="text" id="qb_q_${i}" placeholder="Tulis pertanyaan soal ${i + 1}..." class="theme-card border w-full rounded-xl px-3 py-2 font-bold">
+                        ${type === 'PG' ? `
+                            <div class="grid sm:grid-cols-2 gap-2">
+                                <input type="text" id="qb_a_${i}" placeholder="Opsi A" class="theme-card border rounded-xl px-3 py-1.5 font-bold">
+                                <input type="text" id="qb_b_${i}" placeholder="Opsi B" class="theme-card border rounded-xl px-3 py-1.5 font-bold">
+                                <input type="text" id="qb_c_${i}" placeholder="Opsi C" class="theme-card border rounded-xl px-3 py-1.5 font-bold">
+                                <input type="text" id="qb_d_${i}" placeholder="Opsi D" class="theme-card border rounded-xl px-3 py-1.5 font-bold">
+                            </div>
+                            <div class="flex items-center gap-2 pt-1">
+                                <span class="font-extrabold">Kunci Jawaban:</span>
+                                <select id="qb_ans_${i}" class="theme-card border rounded-xl px-3 py-1 font-black">
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                </select>
+                            </div>
+                        ` : `<p class="text-[11px] theme-muted">Jawaban essay siswa akan dikoreksi & divalidasi oleh guru.</p>`}
+                    </div>`;
+                }
+                box.innerHTML = html;
+            };
+
+            function renderGuruTugasTab() {
+                const box = document.getElementById('guru-tugas-list');
+                box.innerHTML = state.tugas.map((t) => `
+                    <div class="theme-card border rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-black theme-pill border px-2.5 py-0.5 rounded-full">Kode: ${escapeHtml(t.passcode)}</span>
+                                <span class="text-[10px] font-black theme-pill border px-2.5 py-0.5 rounded-full">${t.type === 'PG' ? 'Pilihan Ganda' : 'Essay'}</span>
+                                <span class="text-[10px] font-bold theme-muted">${escapeHtml(t.jenjang || 'Semua Jenjang')}</span>
+                            </div>
+                            <h4 class="font-black text-sm">${escapeHtml(t.title)}</h4>
+                            <p class="text-xs theme-muted">${t.questions.length} Soal • Kolom Penilaian: <strong>${escapeHtml(t.colName || t.title)}</strong></p>
+                        </div>
+                        <button type="button" onclick="window.deleteTugas(${t.id})" class="text-red-700 text-xs font-black px-3 py-1.5 rounded-xl bg-red-500/10">Hapus</button>
+                    </div>
+                `).join('');
+            }
+
+            window.publishTugasItem = () => {
+                const type = document.getElementById('tugas-tipe-select').value;
+                const jenjang = document.getElementById('tugas-jenjang-select').value;
+                const passcode = (document.getElementById('tugas-kode-input').value || '').trim().toUpperCase();
+                const title = (document.getElementById('tugas-judul-input').value || '').trim();
+                const colInput = (document.getElementById('tugas-kolom-input').value || '').trim();
+                const count = Math.max(1, Number(document.getElementById('tugas-jumlah-input').value) || 1);
+                const weight = Math.max(1, Number(document.getElementById('tugas-bobot-input').value) || 10);
+
+                if (!passcode || !title) return window.showToast('Kode rahasia ujian dan judul tugas wajib diisi.');
+
+                const questions = [];
+                for (let i = 0; i < count; i++) {
+                    const qText = (document.getElementById(`qb_q_${i}`)?.value || '').trim() || `Pertanyaan ${i + 1}`;
+                    const opts = [
+                        (document.getElementById(`qb_a_${i}`)?.value || '').trim() || 'Pilihan A',
+                        (document.getElementById(`qb_b_${i}`)?.value || '').trim() || 'Pilihan B',
+                        (document.getElementById(`qb_c_${i}`)?.value || '').trim() || 'Pilihan C',
+                        (document.getElementById(`qb_d_${i}`)?.value || '').trim() || 'Pilihan D'
+                    ];
+                    const ans = document.getElementById(`qb_ans_${i}`)?.value || 'A';
+                    questions.push({ q: qText, options: opts, answer: ans });
+                }
+
+                const colName = (colInput || title).toUpperCase();
+                if (!state.gradeColumns.includes(colName)) {
+                    state.gradeColumns.push(colName);
+                }
+
+                state.tugas.unshift({
+                    id: Date.now(),
+                    title,
+                    colName,
+                    passcode,
+                    jenjang,
+                    type,
+                    weight,
+                    questions
+                });
+
+                window.toggleCreateTugasModal(false);
+                persistAll(true);
+                renderGuruTugasTab();
+                window.showToast('Tugas/Kuis diterbitkan & kolom nilai ditambahkan.');
+            };
+
+            window.deleteTugas = (id) => {
+                state.tugas = state.tugas.filter((t) => t.id !== id);
+                persistAll(true);
+                renderGuruTugasTab();
+            };
+
+            // TAB 6: Poin & Peringkat (Sesuai Gambar 2)
+            window.adjustUnlockedLevel = (jenjang, delta) => {
+                if (jenjang === 'X') {
+                    state.gameConfig.unlockedX = Math.max(1, Math.min(state.gameConfig.maxX, state.gameConfig.unlockedX + delta));
+                    document.getElementById('level-open-X').textContent = `${state.gameConfig.unlockedX} / ${state.gameConfig.maxX}`;
+                } else if (jenjang === 'XI') {
+                    state.gameConfig.unlockedXI = Math.max(1, Math.min(state.gameConfig.maxXI, state.gameConfig.unlockedXI + delta));
+                    document.getElementById('level-open-XI').textContent = `${state.gameConfig.unlockedXI} / ${state.gameConfig.maxXI}`;
+                }
+                persistAll(true);
+            };
+
+            window.deleteTugas = (id) => {
+                state.tugas = state.tugas.filter((t) => t.id !== id);
+                renderGuruTugasTab();
+            };
+
+            // TAB 6: Poin & Peringkat (Sesuai Gambar 2)
+            window.adjustUnlockedLevel = (jenjang, delta) => {
+                if (jenjang === 'X') {
+                    state.gameConfig.unlockedX = Math.max(1, Math.min(state.gameConfig.maxX, state.gameConfig.unlockedX + delta));
+                    document.getElementById('level-open-X').textContent = `${state.gameConfig.unlockedX} / ${state.gameConfig.maxX}`;
+                } else if (jenjang === 'XI') {
+                    state.gameConfig.unlockedXI = Math.max(1, Math.min(state.gameConfig.maxXI, state.gameConfig.unlockedXI + delta));
+                    document.getElementById('level-open-XI').textContent = `${state.gameConfig.unlockedXI} / ${state.gameConfig.maxXI}`;
+                }
+            };
+
+            window.renderPoinGuru = () => {
+                document.getElementById('level-open-X').textContent = `${state.gameConfig.unlockedX} / ${state.gameConfig.maxX}`;
+                document.getElementById('level-open-XI').textContent = `${state.gameConfig.unlockedXI} / ${state.gameConfig.maxXI}`;
+
+                const jen = document.getElementById('poin-jenjang-select').value === 'X' ? 'X' : 'XI';
+                const maxLvl = jen === 'XI' ? state.gameConfig.maxXI : state.gameConfig.maxX;
+
+                const rows = [];
+                state.classes.filter((c) => c.jenjang === jen).forEach((c) => {
+                    (state.students[c.id] || []).forEach((s) => {
+                        const gRec = state.grades[`${c.id}_${s.username}`] || { cols: {}, diversi: 0 };
+                        const tugasPts = Object.values(gRec.cols || {}).reduce((acc, v) => acc + (parseFloat(v) || 0), 0);
+                        const aktifPts = parseFloat(gRec.diversi) || 0;
+                        const prog = state.gameProgress[s.username] || { passedLevel: 0, gamePts: 0, loginPts: 0, bonusPts: 0 };
+
+                        let hadirPts = 0;
+                        state.meetings.forEach((m) => {
+                            if ((state.attendance[`${c.id}_${m.id}_${s.username}`] || '') === 'Hadir') hadirPts += 1;
+                        });
+
+                        const total = tugasPts + hadirPts + aktifPts + prog.loginPts + prog.gamePts + prog.bonusPts;
+                        rows.push({
+                            name: s.name,
+                            cls: c.name,
+                            tugas: tugasPts,
+                            hadir: hadirPts,
+                            aktif: aktifPts,
+                            login: prog.loginPts,
+                            game: prog.gamePts,
+                            bonus: prog.bonusPts,
+                            total,
+                            passedLevel: prog.passedLevel
+                        });
+                    });
+                });
+
+                rows.sort((a, b) => b.total - a.total);
+
+                const container = document.getElementById('poin-ranking-container');
+                container.innerHTML = `<table class="w-full text-left">
+                    <thead>
+                        <tr class="border-b theme-border theme-muted text-[11px]">
+                            <th class="py-2.5 px-2">#</th>
+                            <th class="py-2.5 px-2">Nama</th>
+                            <th class="py-2.5 px-2">Kelas</th>
+                            <th class="py-2.5 px-2 text-center">Tugas</th>
+                            <th class="py-2.5 px-2 text-center">Hadir</th>
+                            <th class="py-2.5 px-2 text-center">Aktif</th>
+                            <th class="py-2.5 px-2 text-center">Login</th>
+                            <th class="py-2.5 px-2 text-center">Game</th>
+                            <th class="py-2.5 px-2 text-center">Bonus</th>
+                            <th class="py-2.5 px-2 text-center">Total</th>
+                            <th class="py-2.5 px-2 text-center">Level</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y theme-border">
+                        ${rows.length === 0
+                            ? `<tr><td colspan="11" class="py-4 text-center theme-muted">Belum ada siswa di jenjang ini.</td></tr>`
+                            : rows.map((r, idx) => `
+                                <tr>
+                                    <td class="py-2.5 px-2 font-black">${idx + 1}</td>
+                                    <td class="py-2.5 px-2 font-black">${escapeHtml(r.name)}</td>
+                                    <td class="py-2.5 px-2">${escapeHtml(r.cls)}</td>
+                                    <td class="py-2.5 px-2 text-center">${r.tugas}</td>
+                                    <td class="py-2.5 px-2 text-center">${r.hadir}</td>
+                                    <td class="py-2.5 px-2 text-center">${r.aktif}</td>
+                                    <td class="py-2.5 px-2 text-center">${r.login}</td>
+                                    <td class="py-2.5 px-2 text-center">${r.game}</td>
+                                    <td class="py-2.5 px-2 text-center">${r.bonus}</td>
+                                    <td class="py-2.5 px-2 text-center font-black">${r.total}</td>
+                                    <td class="py-2.5 px-2 text-center font-bold">${r.passedLevel}/${maxLvl}</td>
+                                </tr>
+                            `).join('')
+                        }
+                    </tbody>
+                </table>`;
+
+                const lvlGrid = document.getElementById('level-completion-grid');
+                const totalStudents = rows.length;
+                let lvlHtml = '';
+                for (let l = 1; l <= maxLvl; l++) {
+                    const passedCount = rows.filter((r) => r.passedLevel >= l).length;
+                    lvlHtml += `<div class="theme-input border rounded-2xl px-4 py-2.5 flex items-center justify-between font-bold">
+                        <span>Level ${l}</span>
+                        <span class="font-black">${passedCount} / ${totalStudents}</span>
+                    </div>`;
+                }
+                lvlGrid.innerHTML = lvlHtml;
+            };
+
+            // TAB 7: Profil & PIN
+            window.updateGuruPin = () => {
+                const p = (document.getElementById('new-guru-pin-input').value || '').trim();
+                if (p.length < 3) return window.showToast('PIN minimal 3 karakter.');
+                state.guruPin = p;
+                document.getElementById('new-guru-pin-input').value = '';
+                persistAll(true);
+                window.showToast('PIN Guru diperbarui.');
+            };
+
+            window.downloadBackupJson = () => {
+                const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `my_sejarah_backup_${Date.now()}.json`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            };
+
+            window.applyNewSemester = () => {
+                const newLabel = (document.getElementById('sem-new-label').value || '').trim();
+                if (!newLabel) return window.showToast('Isi nama semester baru.');
+                state.semesterLabel = newLabel;
+                document.getElementById('active-semester-badge').textContent = newLabel;
+                if (document.getElementById('sem-reset-nilai').checked) {
+                    state.grades = {};
+                    state.attendance = {};
+                    draftAttendance = {};
+                    state.submissions = {};
+                }
+                window.toggleSemesterModal(false);
+                persistAll(true);
+                window.showToast(`Semester aktif: ${newLabel}`);
+            };
+
+            // Siswa Tabs & Features
+            let activeLevelChallenge = null;
+            let activeLevelQuestions = [];
+
+            // Bank soal khusus per jenjang (Kelas X dan Kelas XI) serta per level
+            const GAME_QUESTION_BANK = {
+                X: {
+                    1: [
+                        { q: 'Apa arti kata "history" yang berasal dari bahasa Yunani "historia"?', opts: ['Penyelidikan atau pengetahuan yang diperoleh melalui penelitian', 'Cerita dongeng turun-temurun', 'Catatan keuangan kerajaan', 'Ramalan masa depan'], ans: 0 },
+                        { q: 'Unsur utama dalam sejarah yang menunjukkan kapan suatu peristiwa terjadi disebut...', opts: ['Waktu', 'Ruang', 'Manusia', 'Kausalitas'], ans: 0 },
+                        { q: 'Cara berpikir sejarah yang memanjang dalam waktu tetapi menyempit dalam ruang disebut...', opts: ['Diakronik', 'Sinkronik', 'Anakronis', 'Spekulatif'], ans: 0 },
+                        { q: 'Cara berpikir sejarah yang meluas dalam ruang tetapi terbatas pada satu waktu tertentu disebut...', opts: ['Sinkronik', 'Diakronik', 'Kronologis', 'Periodisasi'], ans: 0 },
+                        { q: 'Urutan peristiwa sejarah sesuai waktu kejadiannya secara beruntun disebut...', opts: ['Kronologis', 'Kausalitas', 'Historiografi', 'Heuristik'], ans: 0 },
+                        { q: 'Hubungan sebab-akibat antarperistiwa dalam sejarah disebut...', opts: ['Kausalitas', 'Periodisasi', 'Anakronisme', 'Verifikasi'], ans: 0 },
+                        { q: 'Pembabakan waktu dalam sejarah untuk memudahkan pemahaman disebut...', opts: ['Periodisasi', 'Kronik', 'Interpretasi', 'Autentisitas'], ans: 0 },
+                        { q: 'Manusia berperan ganda dalam sejarah, yaitu sebagai objek sekaligus...', opts: ['Subjek sejarah', 'Benda purbakala', 'Sumber primer', 'Fosil kehidupan'], ans: 0 },
+                        { q: 'Kesalahan menempatkan tokoh, benda, atau peristiwa tidak sesuai zamannya disebut...', opts: ['Anakronisme', 'Diakronik', 'Sinkronik', 'Rekonstruksi'], ans: 0 },
+                        { q: 'Fungsi edukatif sejarah bagi kehidupan sehari-hari adalah...', opts: ['Memberikan pelajaran dan kearifan dari masa lalu', 'Menghafal seluruh angka tahun saja', 'Mengganti ilmu ekonomi', 'Meramal kejadian alam'], ans: 0 }
+                    ],
+                    2: [
+                        { q: 'Tahapan pertama dalam penelitian sejarah untuk mencari dan mengumpulkan sumber disebut...', opts: ['Heuristik', 'Verifikasi', 'Interpretasi', 'Historiografi'], ans: 0 },
+                        { q: 'Kritik ekstern pada tahap verifikasi bertujuan untuk meneliti...', opts: ['Keaslian dan fisik sumber sejarah', 'Kredibilitas isi kesaksian saksi', 'Makna simbolik peristiwa', 'Gaya bahasa penulis'], ans: 0 },
+                        { q: 'Kritik intern pada tahap verifikasi bertujuan untuk menilai...', opts: ['Kredibilitas dan kebenaran isi sumber', 'Jenis kertas dan tinta naskah', 'Tahun pembuatan prasasti', 'Asal usul penemu artefak'], ans: 0 },
+                        { q: 'Tahap penafsiran fakta-fakta sejarah yang saling berhubungan disebut...', opts: ['Interpretasi', 'Heuristik', 'Bibliografi', 'Katalogisasi'], ans: 0 },
+                        { q: 'Tahap akhir penelitian sejarah berupa penulisan kisah sejarah disebut...', opts: ['Historiografi', 'Verifikasi', 'Heuristik', 'Observasi'], ans: 0 },
+                        { q: 'Sumber yang berasal langsung dari zaman peristiwa terjadi seperti prasasti dan arsip disebut...', opts: ['Sumber primer', 'Sumber sekunder', 'Sumber tersier', 'Sumber fiksi'], ans: 0 },
+                        { q: 'Buku sejarah yang ditulis berdasarkan kajian atas sumber primer disebut...', opts: ['Sumber sekunder', 'Sumber primer', 'Artefak asli', 'Fosil organik'], ans: 0 },
+                        { q: 'Benda hasil karya manusia masa lalu seperti kapak, keris, dan candi termasuk...', opts: ['Artefak', 'Fosil', 'Ekofak', 'Kronik'], ans: 0 },
+                        { q: 'Sisa makhluk hidup purba seperti tulang belulang yang membatu disebut...', opts: ['Fosil', 'Artefak', 'Prasasti', 'Babad'], ans: 0 },
+                        { q: 'Penulisan sejarah yang berpusat pada raja dan lingkungan istana disebut...', opts: ['Historiografi tradisional', 'Historiografi kolonial', 'Historiografi nasional', 'Historiografi modern'], ans: 0 }
+                    ],
+                    3: [
+                        { q: 'Teori asal-usul nenek moyang bangsa Indonesia yang menyatakan berasal dari Taiwan disebut...', opts: ['Teori Out of Taiwan', 'Teori Out of Africa', 'Teori Nusantara', 'Teori Yunnan'], ans: 0 },
+                        { q: 'Rumpun bahasa utama yang digunakan oleh sebagian besar penutur di Nusantara adalah...', opts: ['Austronesia', 'Dravida', 'Sino-Tibet', 'Hamito-Semitik'], ans: 0 },
+                        { q: 'Bangsa Proto Melayu masuk ke Nusantara membawa kebudayaan...', opts: ['Neolitikum (Beliung Persegi & Kapak Lonjong)', 'Paleolitikum (Kapak Perimbas)', 'Megalitikum (Menhir & Dolmen)', 'Perunggu (Nekara & Moko)'], ans: 0 },
+                        { q: 'Bangsa Deutro Melayu masuk ke Nusantara gelombang kedua membawa kebudayaan...', opts: ['Logam / Perunggu', 'Kapak Genggam Awal', 'Berburu dan Meramu', 'Kuasai Api Sederhana'], ans: 0 },
+                        { q: 'Jalur perdagangan rempah kuno yang menghubungkan Nusantara dengan Asia dan Eropa dikenal sebagai...', opts: ['Jalur Rempah', 'Jalur Sutera Darat', 'Jalur Pos Anyer-Panarukan', 'Jalur Trans-Siberia'], ans: 0 },
+                        { q: 'Kepulauan di Maluku yang sejak lama dijuluki sebagai Spice Islands penghasil cengkih dan pala adalah...', opts: ['Ternate, Tidore, Bacan, dan Banda', 'Jawa, Bali, Lombok, dan Sumba', 'Bangka, Belitung, Nias, dan Mentawai', 'Sangihe, Talaud, Rote, dan Alor'], ans: 0 },
+                        { q: 'Peran Selat Malaka dalam jalur rempah Nusantara adalah...', opts: ['Gerbang penghubung pelayaran Samudra Hindia dan Laut Cina Selatan', 'Batas tertutup larangan berlayar', 'Danau pedalaman di Pulau Jawa', 'Pusat tambang emas di pegunungan'], ans: 0 },
+                        { q: 'Pengaruh pertukaran budaya di jalur pelayaran dan perdagangan rempah melahirkan...', opts: ['Akulturasi budaya dan agama di pesisir', 'Isolasi total antar-pulau', 'Hilangnya bahasa daerah', 'Penghapusan tradisi lokal'], ans: 0 },
+                        { q: 'Kapal bercadik yang digunakan pelaut Nusantara sejak masa lampau berfungsi untuk...', opts: ['Menjaga keseimbangan kapal di perairan bergelombang', 'Mengangkut hasil tambang batu bara', 'Menjadi benteng pertahanan darat', 'Mengukur kedalaman laut dengan sonar'], ans: 0 },
+                        { q: 'Komoditas rempah utama yang sangat dicari bangsa-bangsa di dunia karena nilai ekonominya tinggi adalah...', opts: ['Lada, cengkih, dan pala', 'Karet, kopi, dan teh', 'Tembakau, kina, dan kelapa sawit', 'Gandum, barley, dan oat'], ans: 0 }
+                    ],
+                    4: [
+                        { q: 'Masa praaksara adalah masa ketika manusia belum mengenal...', opts: ['Tulisan', 'Alat batu', 'Api', 'Pertanian'], ans: 0 },
+                        { q: 'Zaman batu tua yang ditandai alat batu masih kasar seperti kapak perimbas disebut...', opts: ['Paleolitikum', 'Mesolitikum', 'Neolitikum', 'Megalitikum'], ans: 0 },
+                        { q: 'Kjokkenmoddinger adalah tumpukan sampah dapur berupa kulit kerang yang ditemukan di...', opts: ['Pantai timur Sumatra', 'Dataran tinggi Dieng', 'Pegunungan Jayawijaya', ' Lembah Sungai Nil'], ans: 0 },
+                        { q: 'Abri sous roche merupakan ciri kehidupan pada masa...', opts: ['Mesolitikum (tinggal di ceruk/gua payung)', 'Zaman Es Kuarter Awal', ' Revolusi Industri', 'Masa Kerajaan Islam'], ans: 0 },
+                        { q: 'Perubahan besar dari food gathering menuju food producing terjadi pada masa...', opts: ['Neolitikum', 'Paleolitikum', 'Zaman Arkaikum', 'Zaman Paleozoikum'], ans: 0 },
+                        { q: 'Bangunan batu besar untuk pemujaan arwah leluhur seperti menhir, dolmen, dan sarkofagus ciri masa...', opts: ['Megalitikum', 'Paleolitikum', 'Mesolitikum', 'Epipaleolitikum'], ans: 0 },
+                        { q: 'Jenis manusia purba yang fosilnya banyak ditemukan di Sangiran dan Trinil oleh Eugene Dubois adalah...', opts: ['Pithecanthropus erectus', 'Australopithecus afarensis', 'Neanderthalensis', 'Cro-Magnon'], ans: 0 },
+                        { q: 'Nekara perunggu merupakan benda peninggalan penting pada zaman...', opts: ['Perundagian / Logam', 'Paleolitikum', 'Azoikum', 'Arkais'], ans: 0 },
+                        { q: 'Kepercayaan bahwa benda-benda tertentu memiliki kekuatan gaib disebut...', opts: ['Dinamisme', 'Animisme', 'Totemisme', 'Monoteisme'], ans: 0 },
+                        { q: 'Kepercayaan bahwa roh nenek moyang mendiami tempat atau benda tertentu disebut...', opts: ['Animisme', 'Dinamisme', 'Panteisme', 'Sekularisme'], ans: 0 }
+                    ],
+                    5: [
+                        { q: 'Kerajaan Hindu tertua di Indonesia yang meninggalkan tujuh prasasti Yupa di Kalimantan Timur adalah...', opts: ['Kerajaan Kutai', 'Kerajaan Tarumanegara', 'Kerajaan Sriwijaya', 'Kerajaan Mataram Kuno'], ans: 0 },
+                        { q: 'Prasasti Tugu dan Kebon Kopi merupakan peninggalan kerajaan...', opts: ['Tarumanegara', 'Majapahit', 'Singhasari', 'Kalingga'], ans: 0 },
+                        { q: 'Kerajaan maritim Buddha yang menjadi pusat perdagangan dan pembelajaran agama Buddha di Sumatra adalah...', opts: ['Sriwijaya', 'Majapahit', 'Kediri', 'Tarumanegara'], ans: 0 },
+                        { q: 'Candi Borobudur merupakan mahakarya arsitektur bercorak...', opts: ['Buddha Mahayana', 'Hindu Siwa', 'Kepercayaan Kapitayan', 'Islam Demak'], ans: 0 },
+                        { q: 'Candi Prambanan merupakan kompleks candi Hindu terbesar yang dipersembahkan untuk...', opts: ['Trimurti (Brahma, Wisnu, Siwa)', 'Catur Paramita', 'Walisongo', 'Dewi Sri'], ans: 0 },
+                        { q: 'Raja Majapahit yang didampingi Mahapatih Gajah Mada membawa puncak kejayaan adalah...', opts: ['Hayam Wuruk', 'Raden Wijaya', 'Kertarajasa', 'Vikramawardhana'], ans: 0 },
+                        { q: 'Sumpah Palapa diucapkan oleh Gajah Mada dengan cita-cita menyatukan...', opts: ['Nusantara', 'Jazirah Arab', 'Eropa Barat', 'Amerika Latin'], ans: 0 },
+                        { q: 'Kitab Negarakertagama dikarang oleh Mpu Prapanca pada masa kerajaan...', opts: ['Majapahit', 'Kutai', 'Sriwijaya', 'Pajajaran'], ans: 0 },
+                        { q: 'Kerajaan yang didirikan oleh Ken Arok di Malang sebelum berkembang pada masa Kertanegara adalah...', opts: ['Singhasari', 'Majapahit', 'Buleleng', 'Pajang'], ans: 0 },
+                        { q: 'Istilah "Bhinneka Tunggal Ika" berasal dari kitab Sutasoma karya...', opts: ['Mpu Tantular', 'Mpu Sedah', 'Mpu Panuluh', 'Empu Kanwa'], ans: 0 }
+                    ],
+                    6: [
+                        { q: 'Kesultanan Islam pertama di Nusantara yang terletak di pesisir Aceh adalah...', opts: ['Samudra Pasai', 'Demak', 'Banten', 'Ternate'], ans: 0 },
+                        { q: 'Kerajaan Islam pertama di Pulau Jawa yang menjadi pusat penyebaran Islam oleh Walisongo adalah...', opts: ['Kesultanan Demak', 'Kesultanan Cirebon', 'Kesultanan Mataram Islam', 'Kesultanan Goa-Tallo'], ans: 0 },
+                        { q: 'Raden Patah merupakan raja pertama dari...', opts: ['Kesultanan Demak', 'Kesultanan Banjar', 'Kesultanan Pontianak', 'Kesultanan Deli'], ans: 0 },
+                        { q: 'Raja Mataram Islam yang terkenal dengan sikap tegas menentang VOC di Batavia adalah...', opts: ['Sultan Agung Hanyokrokusumo', 'Amangkurat I', 'Pakubuwono II', 'Hamengkubuwono I'], ans: 0 },
+                        { q: 'Sultan Hasanuddin dari Kesultanan Gowa-Tallo di Sulawesi Selatan dijuluki Belanda sebagai...', opts: ['Ayam Jantan dari Timur', 'Singa dari Utara', 'Elang dari Barat', 'Rajawali dari Selatan'], ans: 0 },
+                        { q: 'Persekutuan dagang di Maluku yang dipimpin oleh Ternate adalah...', opts: ['Uli Lima', 'Uli Siwa', 'VOC', 'Kongsi Tiga'], ans: 0 },
+                        { q: 'Salah satu saluran penyebaran Islam di Nusantara melalui seni pertunjukan wayang dilakukan oleh...', opts: ['Sunan Kalijaga', 'Sunan Ampel', 'Sunan Giri', 'Sunan Gunung Jati'], ans: 0 },
+                        { q: 'Kesultanan Banten mencapai puncak kejayaan perdagangan lada pada masa pemerintahan...', opts: ['Sultan Ageng Tirtayasa', 'Sultan Haji', 'Raden Fatah', 'Sultan Babullah'], ans: 0 },
+                        { q: 'Perjanjian Bongaya tahun 1667 menandai melemahnya posisi kesultanan...', opts: ['Gowa-Tallo (Makassar)', 'Samudra Pasai', 'Palembang Darussalam', 'Banjarmasin'], ans: 0 },
+                        { q: 'Kesultanan Islam di Kalimantan Selatan yang berpusat di Martapura/Banjarmasin adalah...', opts: ['Kesultanan Banjar', 'Kesultanan Siak', 'Kesultanan Sambas', 'Kesultanan Bulungan'], ans: 0 }
+                    ],
+                    7: [
+                        { q: 'Masuknya unsur budaya luar yang diterima tanpa menghilangkan kepribadian budaya asli disebut...', opts: ['Akulturasi', 'Asimilasi total', 'Segregasi', 'Kolonialisasi'], ans: 0 },
+                        { q: 'Punden berundak pada masa megalitikum berakulturasi dengan bangunan...', opts: ['Candi', 'Benteng modern', 'Stadion', 'Pelabuhan kontainer'], ans: 0 },
+                        { q: 'Atap masjid kuno di Nusantara seperti Masjid Agung Demak yang bertingkat ganjil menyerupai...', opts: ['Meru / atap tumpang tradisional', 'Kubah baja modern', 'Piramida kaca', 'Menara jam'], ans: 0 },
+                        { q: 'Penggunaan huruf Pallawa dan bahasa Sanskerta pada awal masa Hindu-Buddha berkembang menjadi...', opts: ['Huruf dan bahasa Jawa Kuno / Kawi', 'Huruf Hiroglif', 'Huruf Paku', 'Bahasa Latin resmi'], ans: 0 },
+                        { q: 'Seni ukir dan relief pada candi serta nisan kuno menunjukkan kelanjutan tradisi...', opts: ['Seni rupa dan ukir tradisi lokal Nusantara', 'Lukis kubisme Eropa', 'Patung Yunani kuno', 'Kaligrafi Jepang'], ans: 0 },
+                        { q: 'Kalender Saka yang digunakan di Jawa memadukan perhitungan Hindu dengan penyesuaian...', opts: ['Tradisi lokal dan kelak sistem Hijriah pada masa Sultan Agung', 'Kalender Maya', 'Kalender Romawi Kuno', 'Kalender Julian murni'], ans: 0 },
+                        { q: 'Tradisi grebeg di lingkungan keraton Jawa merupakan bentuk akulturasi antara...', opts: ['Upacara tradisi keraton/lokal dan perayaan keagamaan', 'Upacara panen gandum Eropa', 'Festival musim salju', 'Pesta olahraga'], ans: 0 },
+                        { q: 'Gamelan sebagai ansambel musik tradisional Nusantara digunakan pula sebagai...', opts: ['Media pengiring dakwah, upacara adat, dan seni pertunjukan', 'Alat komunikasi telegraf', 'Mesin penggerak kapal', 'Alat ukur gempa'], ans: 0 },
+                        { q: 'Pengaruh aksara Arab yang diadaptasi untuk menulis bahasa Melayu disebut...', opts: ['Tulisan Arab Melayu / Jawi', 'Tulisan Hangul', 'Tulisan Kanji', 'Tulisan Sirilik'], ans: 0 },
+                        { q: 'Sikap terbuka masyarakat Nusantara dalam menerima budaya baru sambil menyaringnya menunjukkan...', opts: ['Ketahanan dan kearifan budaya lokal', 'Ketidakmampuan berkarya', 'Penolakan terhadap ilmu', 'Kehilangan jati diri'], ans: 0 }
+                    ],
+                    8: [
+                        { q: 'Berpikir diakronik menekankan pada...', opts: ['Proses peristiwa yang berkesinambungan dari waktu ke waktu', 'Analisis struktur pada satu saat saja', 'Perbandingan cuaca global', 'Perhitungan matematika'], ans: 0 },
+                        { q: 'Kritik sumber dalam penelitian sejarah terbagi menjadi kritik...', opts: ['Ekstern dan intern', 'Visual dan audio', 'Kuantitatif dan statistik', 'Geografis dan astronomis'], ans: 0 },
+                        { q: 'Jalur rempah berperan penting menjadikan kepulauan Nusantara sebagai...', opts: ['Pusat pertemuan niaga dan budaya lintas bangsa', 'Wilayah tertutup tanpa perdagangan', 'Padang pasir kering', 'Benua terpisah'], ans: 0 },
+                        { q: 'Kjokkenmoddinger berasal dari bahasa Denmark yang berarti...', opts: ['Sampah dapur', 'Istana raja', 'Benteng batu', 'Kapal layar'], ans: 0 },
+                        { q: 'Prasasti Yupa menggunakan huruf Pallawa dan bahasa...', opts: ['Sanskerta', 'Melayu modern', 'Belanda', 'Portugis'], ans: 0 },
+                        { q: 'Kesultanan Samudra Pasai terletak di wilayah...', opts: ['Aceh', 'Jawa Timur', 'Bali', 'Papua'], ans: 0 },
+                        { q: 'Kitab Sutasoma yang memuat ungkapan Bhinneka Tunggal Ika ditulis oleh...', opts: ['Mpu Tantular', 'Ranggawarsita', 'Pramoedya', 'Hamka'], ans: 0 },
+                        { q: 'Akulturasi budaya terjadi ketika...', opts: ['Dua kebudayaan bertemu dan saling memengaruhi dengan tetap mempertahankan ciri khasnya', 'Budaya lokal musnah sepenuhnya', 'Tidak ada kontak antarbudaya', 'Hanya satu bahasa dipakai'], ans: 0 },
+                        { q: 'Candi Borobudur terletak di provinsi...', opts: ['Jawa Tengah', 'Sumatra Utara', 'Kalimantan Barat', 'Sulawesi Selatan'], ans: 0 },
+                        { q: 'Tujuan mempelajari sejarah bagi pelajar adalah...', opts: ['Mengambil hikmah, menumbuhkan kesadaran identitas, dan berpikir kritis', 'Menghafal tanpa memahami makna', 'Menyalahkan masa lalu', 'Mengabaikan fakta'], ans: 0 }
+                    ]
+                },
+                XI: {
+                    1: [
+                        { q: 'Jatuhnya kota Konstantinopel ke tangan Kesultanan Ottoman pada tahun 1453 mendorong bangsa Eropa mencari...', opts: ['Jalur pelayaran langsung ke pusat rempah-rempah', 'Wilayah kutub selatan', 'Pulau-pulau di Samudra Pasifik', 'Benua Antartika'], ans: 0 },
+                        { q: 'Semboyan 3G dalam penjelajahan samudra bangsa Barat terdiri atas...', opts: ['Gold, Glory, Gospel', 'Gold, Green, Glory', 'Glory, Grace, Gold', 'Gospel, Guard, Gold'], ans: 0 },
+                        { q: 'Pelaut Portugis yang berhasil menguasai pusat perdagangan Malaka pada tahun 1511 adalah...', opts: ['Alfonso de Albuquerque', 'Cornelis de Houtman', 'Jacob van Neck', 'Francis Drake'], ans: 0 },
+                        { q: 'Rombongan ekspedisi dagang Belanda pertama yang mendarat di Banten tahun 1596 dipimpin oleh...', opts: ['Cornelis de Houtman', 'Jan Pieterszoon Coen', 'Herman Willem Daendels', 'Thomas Stamford Raffles'], ans: 0 },
+                        { q: 'Perusahaan dagang Hindia Timur milik Belanda (VOC) didirikan pada tahun...', opts: ['1602', '1511', '1799', '1816'], ans: 0 },
+                        { q: 'Hak istimewa VOC yang mencakup monopoli perdagangan, mencetak uang, dan membentuk tentara disebut...', opts: ['Hak Oktroi', 'Hak Patronase', 'Hak Veto', 'Hak Interpelasi'], ans: 0 },
+                        { q: 'Gubernur Jenderal VOC yang memindahkan pusat kekuasaan ke Jayakarta (Batavia) adalah...', opts: ['Jan Pieterszoon Coen', 'Pieter Both', 'Rijkloff van Goens', 'Speelman'], ans: 0 },
+                        { q: 'Kebijakan VOC untuk menjaga harga rempah agar tetap tinggi dengan menebang tanaman berlebih disebut...', opts: ['Pelayaran Hongi', 'Contingenten', 'Landrente', 'Preanger Stelsel'], ans: 0 },
+                        { q: 'Kebijakan VOC untuk membatasi jumlah tanaman rempah milik rakyat agar tidak melebihi kuota disebut...', opts: ['Ekstirpasi', 'Cultuurstelsel', 'Agrarische Wet', 'Politik Etis'], ans: 0 },
+                        { q: 'VOC dibubarkan pemerintah Belanda pada akhir tahun 1799 akibat...', opts: ['Korupsi internal, utang menumpuk, dan kemunduran perdagangan', 'Kemenangan mutlak rakyat di seluruh pulau', 'Bencana alam di Amsterdam', 'Pengambilalihan oleh Portugis'], ans: 0 }
+                    ],
+                    2: [
+                        { q: 'Perlawanan rakyat Maluku terhadap monopoli perdagangan VOC dipimpin oleh tokoh...', opts: ['Sultan Baabullah dan Pattimura', 'Diponegoro dan Imam Bonjol', 'Teuku Umar dan Cut Nyak Dhien', 'Sisingamangaraja XII'], ans: 0 },
+                        { q: 'Perang Diponegoro (1825-1830) di Jawa Tengah dipicu oleh...', opts: ['Pemasangan patok jalan melewati makam leluhur dan pajak yang memberatkan rakyat', 'Pembukaan jalur kereta api modern', 'Pendirian Universitas Gadjah Mada', 'Pemindahan ibu kota ke Bandung'], ans: 0 },
+                        { q: 'Siasat perang yang digunakan Jenderal De Kock untuk mempersempit gerak pasukan Pangeran Diponegoro adalah...', opts: ['Sistem Benteng Stelsel', 'Gerilya Laut', 'Bumi Hangus Batavia', 'Blokade Samudra'], ans: 0 },
+                        { q: 'Perang Padri di Sumatra Barat awalnya merupakan konflik internal terkait...', opts: ['Pemurnian ajaran agama dan adat setempat sebelum campur tangan Belanda', 'Perebutan jalur tambang timah', 'Sengketa perbatasan laut', 'Pembukaan perkebunan karet'], ans: 0 },
+                        { q: 'Tokoh pemimpin Perang Padri di Sumatra Barat yang terkenal gigih melawan kolonial Belanda adalah...', opts: ['Tuanku Imam Bonjol', 'Pangeran Antasari', 'Patimura', 'Hasanuddin'], ans: 0 },
+                        { q: 'Perang Banjar di Kalimantan Selatan dipimpin antara lain oleh...', opts: ['Pangeran Antasari', 'Sultan Agung', 'Untung Suropati', 'Trunojoyo'], ans: 0 },
+                        { q: 'Perang Aceh berlangsung sangat lama dan diwarnai perlawanan tokoh seperti...', opts: ['Teuku Umar, Cut Nyak Dhien, dan Panglima Polim', 'Kapitan Pattimura', 'Pangeran Diponegoro', 'I Gusti Ketut Jelantik'], ans: 0 },
+                        { q: 'Penasihat militer Belanda yang merumuskan strategi memecah belah dan menaklukkan Aceh adalah...', opts: ['Snouck Hurgronje', 'Daendels', 'Raffles', 'Van den Bosch'], ans: 0 },
+                        { q: 'Perlawanan rakyat Bali terhadap campur tangan Belanda dikenal dengan tradisi heroik...', opts: ['Perang Puputan', 'Perang Bubat', 'Perang Sapta Marga', 'Perang Tondano'], ans: 0 },
+                        { q: 'Ciri umum perlawanan sebelum tahun 1908 adalah...', opts: ['Bersifat kedaerahan, bergantung pada kharisma pemimpin, dan masih menggunakan senjata tradisional', 'Terorganisasi secara nasional lintas daerah', 'Dipimpin partai politik modern', 'Menggunakan diplomasi PBB'], ans: 0 }
+                    ],
+                    3: [
+                        { q: 'Tanggal 20 Mei diperingati sebagai Hari Kebangkitan Nasional karena berdirinya organisasi...', opts: ['Budi Utomo', 'Sarekat Islam', 'Indische Partij', 'Partai Nasional Indonesia'], ans: 0 },
+                        { q: 'Organisasi pergerakan yang didirikan Tiga Serangkai (Douwes Dekker, Tjipto Mangunkusumo, Ki Hajar Dewantara) adalah...', opts: ['Indische Partij', 'Budi Utomo', 'Taman Siswa', 'Muhammadiyah'], ans: 0 },
+                        { q: 'Sarekat Islam yang dipimpin H.O.S. Tjokroaminoto berkembang pesat sebagai organisasi...', opts: ['Ekonomi, keagamaan, dan pergerakan rakyat', 'Militer kerajaan', 'Pelayaran niaga Belanda', 'Pendidikan kedokteran militer'], ans: 0 },
+                        { q: 'Kongres Pemuda II pada 28 Oktober 1928 melahirkan ikrar...', opts: ['Sumpah Pemuda', 'Piagam Jakarta', 'Dekrit Presiden', 'Tri Tuntutan Rakyat'], ans: 0 },
+                        { q: 'Lagu kebangsaan "Indonesia Raya" ciptaan Wage Rudolf Supratman diperdengarkan pertama kali pada...', opts: ['Kongres Pemuda II tahun 1928', 'Proklamasi 1945', 'Konferensi Asia Afrika', 'Sumpah Palapa'], ans: 0 },
+                        { q: 'Perguruan kebangsaan yang didirikan oleh Ki Hajar Dewantara pada 3 Juli 1922 adalah...', opts: ['Taman Siswa', 'STOVIA', 'Volksraad', 'Kweekschool'], ans: 0 },
+                        { q: 'Organisasi keagamaan yang didirikan K.H. Ahmad Dahlan pada tahun 1912 adalah...', opts: ['Muhammadiyah', 'Nahdlatul Ulama', 'Persatuan Islam', 'Al-Irsyad'], ans: 0 },
+                        { q: 'Organisasi keagamaan yang didirikan K.H. Hasyim Asy\'ari pada tahun 1926 adalah...', opts: ['Nahdlatul Ulama (NU)', 'Budi Utomo', 'Indische Partij', 'Partindo'], ans: 0 },
+                        { q: 'Partai Nasional Indonesia (PNI) yang didirikan Ir. Soekarno pada 1927 menetapkan asas perjuangan...', opts: ['Nonkooperatif dan berdiri di atas kaki sendiri (Marhaenisme)', 'Bergabung penuh dengan pasukan kolonial', 'Menghapus bahasa Indonesia', 'Membatasi pendidikan rakyat'], ans: 0 },
+                        { q: 'Kongres Perempuan Indonesia pertama diselenggarakan pada tahun 1928 di kota...', opts: ['Yogyakarta', 'Surabaya', 'Medan', 'Makassar'], ans: 0 }
+                    ],
+                    4: [
+                        { q: 'Tentara pendudukan Jepang masuk ke wilayah Indonesia pada awal tahun...', opts: ['1942', '1935', '1945', '1950'], ans: 0 },
+                        { q: 'Semboyan propaganda Jepang di awal kedatangannya untuk menarik simpati rakyat adalah...', opts: ['Gerakan Tiga A (Nippon Cahaya Asia, Pelindung Asia, Pemimpin Asia)', 'Trias Politica', 'Bhinneka Tunggal Ika', 'Tut Wuri Handayani'], ans: 0 },
+                        { q: 'Organisasi bentukan Jepang pada tahun 1943 yang dipimpin empat serangkai (Soekarno, Hatta, Ki Hajar, K.H. Mas Mansur) adalah...', opts: ['Putera (Pusat Tenaga Rakyat)', 'BPUPKI', 'PPKI', 'KNIP'], ans: 0 },
+                        { q: 'Organisasi semi-militer pemuda bentukan Jepang yang melatih baris-berbaris dan bela diri adalah...', opts: ['Seinendan', 'Hokokai', 'Chuo Sangi In', 'Keibodanko'], ans: 0 },
+                        { q: 'Kesatuan militer bentukan Jepang yang beranggotakan putra Indonesia untuk membantu pertahanan adalah...', opts: ['PETA (Pembela Tanah Air)', 'KNIL', 'VOC', 'NICA'], ans: 0 },
+                        { q: 'Pengerahan tenaga rakyat secara paksa oleh Jepang untuk proyek militer dan infrastruktur disebut...', opts: ['Romusha', 'Rodig', 'Tanam Paksa', 'Sewa Tanah'], ans: 0 },
+                        { q: 'Pemberontakan tentara PETA melawan Jepang di Blitar pada Februari 1945 dipimpin oleh...', opts: ['Supriyadi', 'Sudirman', 'Gatot Subroto', 'Ahmad Yani'], ans: 0 },
+                        { q: 'Badan yang dibentuk Jepang pada 1 Maret 1945 untuk menyelidiki persiapan kemerdekaan Indonesia adalah...', opts: ['BPUPKI (Dokuritsu Junbi Cosakai)', 'PPKI', 'KNI', 'BKR'], ans: 0 },
+                        { q: 'Sidang pertama BPUPKI (29 Mei - 1 Juni 1945) membahas tentang...', opts: ['Dasar negara Indonesia merdeka', 'Pemilihan umum legislatif', 'Pembentukan kabinet parlementer', 'Perjanjian Linggarjati'], ans: 0 },
+                        { q: 'Janji kemerdekaan dari Jepang yang disampaikan Perdana Menteri Koiso pada September 1944 dikenal sebagai...', opts: ['Janji Koiso', 'Dekrit Presiden', 'Maklumat Wakil Presiden', 'Perjanjian Renville'], ans: 0 }
+                    ],
+                    5: [
+                        { q: 'Peristiwa penculikan Bung Karno dan Bung Hatta ke luar kota menjelang proklamasi dikenal sebagai peristiwa...', opts: ['Rengasdengklok', 'Bandung Lautan Api', 'Pertempuran Ambarawa', 'Agresi Militer I'], ans: 0 },
+                        { q: 'Tujuan golongan muda membawa Soekarno dan Hatta ke Rengasdengklok adalah...', opts: ['Menjauhkan dari pengaruh Jepang dan mempercepat proklamasi kemerdekaan', 'Menyerahkan kekuasaan kepada sekutu', 'Mengadakan pemilu lokal', 'Menunda kemerdekaan hingga 1950'], ans: 0 },
+                        { q: 'Teks Proklamasi Kemerdekaan Indonesia diketik oleh...', opts: ['Sayuti Melik', 'Sukarni', 'Ahmad Soebardjo', 'B.M. Diah'], ans: 0 },
+                        { q: 'Naskah Proklamasi ditandatangani atas nama bangsa Indonesia oleh...', opts: ['Soekarno dan Mohammad Hatta', 'Dr. Radjiman dan Moh. Yamin', 'Sutan Sjahrir dan Amir Sjarifuddin', 'Sudirman dan Urip Sumoharjo'], ans: 0 },
+                        { q: 'Proklamasi Kemerdekaan Indonesia dibacakan pada tanggal 17 Agustus 1945 di...', opts: ['Jalan Pegangsaan Timur No. 56 Jakarta', 'Lapangan IKADA', 'Gedung Merdeka Bandung', 'Istana Bogor'], ans: 0 },
+                        { q: 'Lembaga yang dibentuk pada 7 Agustus 1945 untuk melanjutkan persiapan kemerdekaan setelah BPUPKI adalah...', opts: ['PPKI (Dokuritsu Junbi Inkai)', 'BPUPKI', 'DPD', 'MPR'], ans: 0 },
+                        { q: 'Sidang PPKI tanggal 18 Agustus 1945 menghasilkan keputusan penting, antara lain...', opts: ['Mengesahkan UUD 1945 serta memilih Soekarno sebagai Presiden dan Hatta sebagai Wakil Presiden', 'Membubarkan Negara Kesatuan Republik Indonesia', 'Menetapkan sistem monarki absolut', 'Membentuk parlemen federal RIS'], ans: 0 },
+                        { q: 'Pembagian wilayah Indonesia pada awal kemerdekaan (sidang PPKI 19 Agustus 1945) terdiri atas...', opts: ['8 provinsi', '34 provinsi', '5 provinsi', '15 provinsi'], ans: 0 },
+                        { q: 'Badan keamanan yang dibentuk PPKI pada sidang 22 Agustus 1945 sebelum menjadi TKR/TNI adalah...', opts: ['BKR (Badan Keamanan Rakyat)', 'PETA', 'NICA', 'KNIL'], ans: 0 },
+                        { q: 'Makna proklamasi bagi bangsa Indonesia adalah...', opts: ['Puncak perjuangan pergerakan nasional dan titik awal berdirinya negara merdeka yang berdaulat', 'Akhir dari seluruh kegiatan belajar', 'Penyerahan kekuasaan dari sekutu tanpa perjuangan', 'Berlakunya hukum kolonial'], ans: 0 }
+                    ],
+                    6: [
+                        { q: 'Pertempuran heroik di Surabaya yang diperingati sebagai Hari Pahlawan terjadi pada tanggal...', opts: ['10 November 1945', '19 Desember 1948', '1 Maret 1949', '27 Desember 1949'], ans: 0 },
+                        { q: 'Tokoh yang membakar semangat arek-arek Suroboyo melalui siaran radio pada pertempuran Surabaya adalah...', opts: ['Bung Tomo', 'Jenderal Sudirman', 'Pangeran Diponegoro', 'Sultan Hasanuddin'], ans: 0 },
+                        { q: 'Peristiwa pembumihangusan kota bagian selatan oleh rakyat dan pejuang agar tidak dipakai sekutu terjadi di...', opts: ['Bandung Lautan Api', 'Palagan Ambarawa', 'Puputan Margarana', 'Pertempuran Medan Area'], ans: 0 },
+                        { q: 'Pertempuran Ambarawa dipimpin oleh Kolonel Sudirman dengan taktik...', opts: ['Gelar Supit Urang', 'Benteng Stelsel', 'Bumi Hangus', 'Perang Parit'], ans: 0 },
+                        { q: 'Perjanjian antara Indonesia dan Belanda yang ditandatangani pada 25 Maret 1947 di dekat Cirebon adalah...', opts: ['Perjanjian Linggarjati', 'Perjanjian Renville', 'Perjanjian Roem-Royen', 'Konferensi Meja Bundar'], ans: 0 },
+                        { q: 'Perjanjian yang ditandatangani di atas kapal perang milik Amerika Serikat pada awal 1948 adalah...', opts: ['Perjanjian Renville', 'Perjanjian Linggarjati', 'Perjanjian Bongaya', 'Perjanjian Giyanti'], ans: 0 },
+                        { q: 'Serangan Umum 1 Maret 1949 di Yogyakarta diprakarsai untuk membuktikan kepada dunia bahwa...', opts: ['TNI dan Republik Indonesia masih ada dan kuat', 'Ibu kota telah dipindahkan ke luar negeri', 'Perang telah berakhir selamanya', 'Belanda menguasai seluruh desa'], ans: 0 },
+                        { q: 'Perundingan yang membuka jalan pemulihan pemerintahan Republik Indonesia di Yogyakarta adalah...', opts: ['Perjanjian Roem-Royen', 'Perjanjian Bongaya', 'Perjanjian Saragosa', 'Perjanjian Tordesillas'], ans: 0 },
+                        { q: 'Pengakuan kedaulatan Republik Indonesia oleh Belanda melalui Konferensi Meja Bundar (KMB) berlangsung pada...', opts: ['27 Desember 1949', '17 Agustus 1945', '28 Oktober 1928', '1 Juni 1945'], ans: 0 },
+                        { q: 'Kembali ke bentuk Negara Kesatuan Republik Indonesia (NKRI) dari RIS resmi terjadi pada tanggal...', opts: ['17 Agustus 1950', '18 Agustus 1945', '5 Juli 1959', '11 Maret 1966'], ans: 0 }
+                    ],
+                    7: [
+                        { q: 'Sistem pemerintahan Indonesia pada periode 1950-1959 yang ditandai sering bergantinya kabinet adalah...', opts: ['Demokrasi Liberal', 'Demokrasi Pancasila', 'Monarki Konstitusional', 'Sistem Parlementer Inggris'], ans: 0 },
+                        { q: 'Konferensi Asia Afrika (KAA) tahun 1955 diselenggarakan di kota...', opts: ['Bandung', 'Jakarta', 'Yogyakarta', 'Surabaya'], ans: 0 },
+                        { q: 'Dasasila Bandung merupakan hasil kesepakatan penting dari...', opts: ['Konferensi Asia Afrika (KAA) 1955', 'Sidang BPUPKI', 'Kongres Pemuda I', 'Perjanjian Renville'], ans: 0 },
+                        { q: 'Dekrit Presiden tanggal 5 Juli 1959 menetapkan, antara lain...', opts: ['Kembali berlakunya UUD 1945 dan pembubaran Konstituante', 'Pembubaran DPR secara permanen', 'Penggabungan dengan negara persemakmuran', 'Penghapusan lagu kebangsaan'], ans: 0 },
+                        { q: 'Masa pemerintahan setelah Dekrit Presiden 5 Juli 1959 hingga pertengahan 1960-an dikenal sebagai...', opts: ['Demokrasi Terpimpin', 'Demokrasi Liberal', 'Era Reformasi', 'Masa Pendudukan Belanda'], ans: 0 },
+                        { q: 'Pemilihan umum pertama di Indonesia yang berlangsung demokratis dengan partisipasi tinggi terjadi pada tahun...', opts: ['1955', '1945', '1950', '1965'], ans: 0 },
+                        { q: 'Politik luar negeri Indonesia yang tidak memihak blok militer mana pun dan aktif perdamaian dunia disebut...', opts: ['Bebas aktif', 'Isolasionis tertutup', 'Ekspansionis', 'Netral pasif tanpa peran'], ans: 0 },
+                        { q: 'Pembangunan Monumen Nasional dan Gelora Bung Karno pada masa Demokrasi Terpimpin terkait dengan...', opts: ['Kebijakan proyek mercusuar dan kebanggaan nasional', 'Sistem tanam paksa kolonial', 'Perjanjian KMB', 'Masa pendudukan Jepang'], ans: 0 },
+                        { q: 'Lembaga perwakilan yang bertugas menyusun undang-undang dasar baru sebelum Dekrit 1959 adalah...', opts: ['Konstituante', 'DPD', 'Mahkamah Agung', 'BPK'], ans: 0 },
+                        { q: 'Salah satu faktor ketidakstabilan politik pada masa Demokrasi Liberal adalah...', opts: ['Sering terjadinya pergantian kabinet dalam waktu singkat', 'Tidak adanya partai politik sama sekali', 'Kekuasaan absolut tunggal tanpa parlemen', 'Berlakunya sistem satu partai'], ans: 0 }
+                    ],
+                    8: [
+                        { q: 'Surat Perintah Sebelas Maret (Supersemar) dikeluarkan pada tahun...', opts: ['1966', '1965', '1959', '1998'], ans: 0 },
+                        { q: 'Masa pemerintahan yang dimulai setelah peralihan kekuasaan pertengahan 1960-an hingga 1998 disebut...', opts: ['Orde Baru', 'Orde Lama', 'Demokrasi Liberal', 'Masa RIS'], ans: 0 },
+                        { q: 'Program pembangunan jangka panjang pada masa Orde Baru disusun dalam rencana lima tahunan yang disebut...', opts: ['Repelita (Rencana Pembangunan Lima Tahun)', 'Cultuurstelsel', 'Rencana Kasimo', 'Program Benteng'], ans: 0 },
+                        { q: 'Swasembada beras dicapai Indonesia pada masa Orde Baru pada tahun...', opts: ['1984', '1955', '1965', '1998'], ans: 0 },
+                        { q: 'Krisis moneter Asia tahun 1997-1998 berdampak pada...', opts: ['Melemahnya ekonomi, naiknya harga kebutuhan, dan memicu tuntutan reformasi', 'Penguatan nilai tukar rupiah berlipat ganda', 'Berakhirnya seluruh kegiatan ekonomi', 'Pemindahan ibu kota ke luar negeri'], ans: 0 },
+                        { q: 'Peristiwa pengunduran diri Presiden Soeharto yang menandai lahirnya Era Reformasi terjadi pada...', opts: ['21 Mei 1998', '17 Agustus 1945', '5 Juli 1959', '27 Desember 1949'], ans: 0 },
+                        { q: 'Salah satu agenda utama Reformasi 1998 adalah...', opts: ['Amandemen UUD 1945, penegakan supremasi hukum, pemberantasan KKN, dan otonomi daerah', 'Menghapus pemilihan umum', 'Menutup akses pers dan kebebasan berpendapat', 'Membentuk pemerintahan militer tertutup'], ans: 0 },
+                        { q: 'Kebebasan pers dan demokrasi elektoral setelah 1998 ditandai dengan...', opts: ['Pemilu multipartai secara langsung dan semakin terbukanya informasi publik', 'Pembatasan hanya satu partai peserta pemilu', 'Larangan menerbitkan media massa', 'Penghapusan hak pilih warga'], ans: 0 },
+                        { q: 'Pelaksanaan otonomi daerah pada era reformasi memberikan kewenangan lebih luas kepada...', opts: ['Pemerintah daerah untuk mengatur dan mengurus urusan rumah tangganya sendiri', 'Pemerintah pusat atas seluruh urusan desa', 'Lembaga asing', 'Perusahaan swasta'], ans: 0 },
+                        { q: 'Pelajaran penting dari dinamika Orde Baru hingga Reformasi adalah...', opts: ['Pentingnya keseimbangan pembangunan ekonomi, demokrasi, transparansi, dan keadilan sosial', 'Mengabaikan peran rakyat', 'Menutup ruang kritik', 'Melupakan sejarah'], ans: 0 }
+                    ],
+                    9: [
+                        { q: 'Semboyan 3G dalam penjelajahan samudra bangsa Barat terdiri atas...', opts: ['Gold, Glory, Gospel', 'Gold, Green, Glory', 'Glory, Grace, Gold', 'Gospel, Guard, Gold'], ans: 0 },
+                        { q: 'VOC dibentuk pada tahun...', opts: ['1602', '1511', '1811', '1908'], ans: 0 },
+                        { q: 'Hari Kebangkitan Nasional (20 Mei) diperingati atas berdirinya...', opts: ['Budi Utomo', 'Sarekat Islam', 'PNI', 'Indische Partij'], ans: 0 },
+                        { q: 'Sumpah Pemuda diikrarkan pada tanggal...', opts: ['28 Oktober 1928', '20 Mei 1908', '17 Agustus 1945', '10 November 1945'], ans: 0 },
+                        { q: 'Pengetik naskah Proklamasi Kemerdekaan Indonesia adalah...', opts: ['Sayuti Melik', 'Sukarni', 'Ahmad Soebardjo', 'Latief Hendraningrat'], ans: 0 },
+                        { q: 'Hari Pahlawan diperingati setiap tanggal...', opts: ['10 November', '17 Agustus', '1 Juni', '21 April'], ans: 0 },
+                        { q: 'Konferensi Asia Afrika (KAA) 1955 berlangsung di...', opts: ['Bandung', 'Jakarta', 'Solo', 'Bogor'], ans: 0 },
+                        { q: 'Dekrit Presiden dikeluarkan pada tanggal...', opts: ['5 Juli 1959', '18 Agustus 1945', '21 Mei 1998', '1 Maret 1949'], ans: 0 },
+                        { q: 'Era Reformasi di Indonesia dimulai pada tahun...', opts: ['1998', '1945', '1950', '1966'], ans: 0 },
+                        { q: 'Prinsip politik luar negeri Indonesia yang dijalankan sejak awal kemerdekaan adalah...', opts: ['Bebas aktif', 'Blok Barat', 'Blok Timur', 'Ekspansi wilayah'], ans: 0 }
+                    ]
+                }
+            };
+
+            function getQuestionsForLevel(jen, levelNum) {
+                const jenBank = GAME_QUESTION_BANK[jen] || GAME_QUESTION_BANK.XI;
+                return jenBank[levelNum] || jenBank[1] || [];
+            }
+
+            function computeStudentPoints(cid, s) {
+                const gRec = state.grades[`${cid}_${s.username}`] || { cols: {}, diversi: 0 };
+                const tugasPts = Object.values(gRec.cols || {}).reduce((acc, v) => acc + (parseFloat(v) || 0), 0);
+                const aktifPts = parseFloat(gRec.diversi) || 0;
+                const prog = state.gameProgress[s.username] || { passedLevel: 0, gamePts: 0, loginPts: 0, bonusPts: 0 };
+
+                let hadirPts = 0;
+                state.meetings.forEach((m) => {
+                    if ((state.attendance[`${cid}_${m.id}_${s.username}`] || '') === 'Hadir') hadirPts += 1;
+                });
+
+                const total = tugasPts + hadirPts + aktifPts + prog.loginPts + prog.gamePts + prog.bonusPts;
+                return {
+                    tugas: tugasPts,
+                    hadir: hadirPts,
+                    aktif: aktifPts,
+                    login: prog.loginPts,
+                    game: prog.gamePts,
+                    bonus: prog.bonusPts,
+                    total,
+                    passedLevel: prog.passedLevel || 0
+                };
+            }
+
+            function getJenjangLeaderboard(jen) {
+                const rows = [];
+                state.classes.filter((c) => c.jenjang === jen).forEach((c) => {
+                    (state.students[c.id] || []).forEach((s) => {
+                        const pts = computeStudentPoints(c.id, s);
+                        rows.push({
+                            username: s.username,
+                            name: s.name,
+                            cls: c.name,
+                            ...pts
+                        });
+                    });
+                });
+                rows.sort((a, b) => b.total - a.total);
+                return rows;
+            }
+
+            window.switchSiswaTab = (tab) => {
+                const tabs = ['materi', 'tugas', 'game', 'info'];
+                tabs.forEach((t) => {
+                    document.getElementById(`s-panel-${t}`)?.classList.toggle('hidden', t !== tab);
+                    const btn = document.getElementById(`s-tab-${t}`);
+                    if (btn) {
+                        btn.className = t === tab
+                            ? 'px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-2 theme-primary-btn'
+                            : 'px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-2 border theme-pill';
+                    }
+                });
+                if (tab === 'materi') renderSiswaMateri();
+                if (tab === 'tugas') renderSiswaTugas();
+                if (tab === 'game') renderSiswaGameLevels();
+                if (tab === 'info') renderSiswaInfo();
+                lucide.createIcons();
+            };
+
+            function renderSiswaDashboard() {
+                const sess = state.activeSession;
+                if (!sess) return;
+                const cls = state.classes.find((c) => c.id === sess.cid);
+                const jen = cls ? cls.jenjang : 'XI';
+                const board = getJenjangLeaderboard(jen);
+                const myIdx = board.findIndex((r) => r.username === sess.username);
+                const myStats = myIdx >= 0 ? board[myIdx] : { total: 0 };
+
+                document.getElementById('siswa-nama-header').textContent = sess.name;
+                document.getElementById('siswa-kelas-header').textContent = cls ? cls.name : sess.cid;
+                document.getElementById('siswa-poin-header').textContent = String(myStats.total);
+                document.getElementById('siswa-rank-header').textContent = `#${myIdx >= 0 ? myIdx + 1 : 1}`;
+                const badgeEl = document.querySelector('#siswa-badge-pill span');
+                if (badgeEl) badgeEl.textContent = state.studentBadges[sess.username] || 'Sejarawan Muda';
+                window.switchSiswaTab('game');
+            }
+
+            window.openEditProfilModal = () => {
+                const u = state.activeSession?.username;
+                if (!u) return;
+                window.openDialog('Edit Profil & Badge', 'Masukkan gelar badge pilihanmu (Contoh: Penjelajah Nusantara):', true, (val) => {
+                    if (!val) return;
+                    state.studentBadges[u] = val;
+                    const badgeEl = document.querySelector('#siswa-badge-pill span');
+                    if (badgeEl) badgeEl.textContent = val;
+                    persistAll(true);
+                    window.showToast('Badge profil diperbarui.');
+                });
+            };
+
+            window.openEditAkunModal = () => {
+                const sess = state.activeSession;
+                if (!sess) return;
+                window.openDialog('Ubah Password Akun', 'Masukkan password baru untuk akun siswa:', true, (val) => {
+                    if (val.length < 3) return window.showToast('Password minimal 3 karakter.');
+                    const s = (state.students[sess.cid] || []).find((x) => x.username === sess.username);
+                    if (s) s.password = val;
+                    persistAll(true);
+                    window.showToast('Password akun berhasil diubah.');
+                });
+            };
+
+            function onQuizHidden() {
+                if (!activeQuizObj || !document.hidden) return;
+                quizViolations += 1;
+                document.getElementById('runner-violations').textContent = String(quizViolations);
+                window.showToast(`Peringatan pindah layar (${quizViolations}/3)!`);
+                if (quizViolations >= 3) window.submitSiswaQuiz();
+            }
+
+            window.submitSiswaQuiz = () => {
+                if (!activeQuizObj || !state.activeSession) return;
+                document.removeEventListener('visibilitychange', onQuizHidden);
+                const weightPerQuestion = Number(activeQuizObj.weight) || Math.round(100 / Math.max(1, activeQuizObj.questions.length));
+                let totalEarned = 0;
+
+                activeQuizObj.questions.forEach((qItem, idx) => {
+                    if (activeQuizObj.type === 'PG') {
+                        const checked = document.querySelector(`input[name="q_opt_${idx}"]:checked`);
+                        if (checked && checked.value === qItem.answer) {
+                            totalEarned += weightPerQuestion;
+                        }
+                    } else {
+                        const txt = (document.getElementById(`q_ans_${idx}`)?.value || '').trim();
+                        if (txt) totalEarned += Math.round(weightPerQuestion * 0.8);
+                    }
+                });
+
+                const score = Math.min(100, Math.round(totalEarned * 10) / 10);
+                const u = state.activeSession.username;
+                const cid = state.activeSession.cid;
+                state.submissions[`${activeQuizObj.id}_${u}`] = { score, violations: quizViolations };
+
+                const colKey = (activeQuizObj.colName || activeQuizObj.title).toUpperCase();
+                const gKey = `${cid}_${u}`;
+                if (!state.grades[gKey]) state.grades[gKey] = { cols: {}, uts: '', uas: '', diversi: '' };
+                state.grades[gKey].cols[colKey] = score;
+
+                activeQuizObj = null;
+                document.getElementById('siswa-quiz-runner').classList.add('hidden');
+                persistAll(true);
+                renderSiswaTugas();
+                window.showToast(`Kuis dikumpulkan! Nilai otomatis masuk ke Penilaian: ${score}`);
+            };
+
+            function renderSiswaGameLevels() {
+                const sess = state.activeSession;
+                const cls = state.classes.find((c) => c.id === sess.cid);
+                const jen = cls ? cls.jenjang : 'XI';
+                const board = getJenjangLeaderboard(jen);
+                const myIdx = board.findIndex((r) => r.username === sess.username);
+                const myStats = myIdx >= 0 ? board[myIdx] : { tugas: 0, hadir: 0, aktif: 0, login: 0, game: 0, bonus: 0, total: 0, passedLevel: 0 };
+
+                document.getElementById('siswa-poin-header').textContent = String(myStats.total);
+                document.getElementById('siswa-rank-header').textContent = `#${myIdx >= 0 ? myIdx + 1 : 1}`;
+                document.getElementById('game-total-points-big').textContent = String(myStats.total);
+                document.getElementById('game-rank-jenjang-label').textContent = `PERINGKAT KELAS ${jen}`;
+                document.getElementById('game-rank-pos').textContent = `#${myIdx >= 0 ? myIdx + 1 : 1}`;
+                document.getElementById('game-rank-total').textContent = String(board.length || 1);
+
+                document.getElementById('game-points-breakdown').innerHTML = `
+                    <span class="theme-input border px-3 py-1.5 rounded-xl">Tugas: <strong>${myStats.tugas}</strong></span>
+                    <span class="theme-input border px-3 py-1.5 rounded-xl">Hadir: <strong>${myStats.hadir}</strong></span>
+                    <span class="theme-input border px-3 py-1.5 rounded-xl">Aktif: <strong>${myStats.aktif}</strong></span>
+                    <span class="theme-input border px-3 py-1.5 rounded-xl">Login: <strong>${myStats.login}</strong></span>
+                    <span class="theme-input border px-3 py-1.5 rounded-xl">Game: <strong>${myStats.game}</strong></span>
+                    <span class="theme-input border px-3 py-1.5 rounded-xl">Bonus: <strong>${myStats.bonus}</strong></span>
+                `;
+
+                const levelsList = jen === 'X' ? state.gameConfig.levelsX : state.gameConfig.levelsXI;
+                const openLvl = jen === 'X' ? state.gameConfig.unlockedX : state.gameConfig.unlockedXI;
+                const passedLvl = myStats.passedLevel || 0;
+
+                document.getElementById('game-level-progress-text').textContent = `${passedLvl} / ${levelsList.length}`;
+
+                const box = document.getElementById('siswa-game-levels-box');
+                box.innerHTML = levelsList.map((item) => {
+                    const isOpenedByTeacher = item.level <= openLvl;
+                    const isSequentialReady = item.level <= passedLvl + 1;
+                    const canPlay = isOpenedByTeacher && isSequentialReady;
+                    const isPassed = item.level <= passedLvl;
+
+                    return `<div class="theme-input border rounded-2xl p-4 flex items-center justify-between gap-3 ${canPlay ? '' : 'opacity-75'}">
+                        <div class="space-y-1.5">
+                            <div class="text-[11px] font-black uppercase theme-muted">LEVEL ${item.level}${item.isFinal ? ' • PENUTUP' : ''}</div>
+                            <div class="font-black text-sm">${escapeHtml(item.title)}</div>
+                            ${isPassed
+                                ? `<span class="inline-block bg-emerald-500/20 text-emerald-800 px-2.5 py-0.5 rounded-full text-[11px] font-black">Lulus</span>`
+                                : canPlay
+                                    ? `<span class="inline-block theme-pill border px-2.5 py-0.5 rounded-full text-[11px] font-black">Terbuka</span>`
+                                    : `<div class="text-[11px] font-bold theme-muted flex items-center gap-1"><i data-lucide="lock" class="w-3 h-3"></i><span>${!isOpenedByTeacher ? 'Belum dibuka guru' : 'Selesaikan level sebelumnya'}</span></div>`
+                            }
+                        </div>
+                        ${canPlay
+                            ? `<button type="button" onclick="window.startLevelChallenge(${item.level})" class="theme-primary-btn px-4 py-2 rounded-xl text-xs font-black shrink-0 shadow-sm">${isPassed ? 'Main Ulang' : 'Mulai'}</button>`
+                            : ''
+                        }
+                    </div>`;
+                }).join('');
+
+                // Top 10 Kelas
+                const top10Card = document.getElementById('siswa-top10-card');
+                const showTop10 = document.getElementById('toggle-top10-siswa')?.checked ?? state.gameConfig.showTop10;
+                top10Card.classList.toggle('hidden', !showTop10);
+                document.getElementById('siswa-top10-heading').innerHTML = `<i data-lucide="trophy" class="w-4 h-4"></i><span>TOP 10 KELAS ${jen}</span>`;
+
+                document.getElementById('siswa-top10-list').innerHTML = board.slice(0, 10).map((r, idx) => `
+                    <div class="theme-input border rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-full theme-pill border flex items-center justify-center font-black text-xs">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}</span>
+                            <div>
+                                <div class="font-black text-xs uppercase">${escapeHtml(r.name)}</div>
+                                <div class="text-[11px] theme-muted font-bold">${escapeHtml(r.cls)}</div>
+                            </div>
+                        </div>
+                        <span class="font-black text-sm">${r.total}</span>
+                    </div>
+                `).join('');
+
+                lucide.createIcons();
+            }
+
+            window.startLevelChallenge = (levelNum) => {
+                const sess = state.activeSession;
+                const cls = state.classes.find((c) => c.id === sess.cid);
+                const jen = cls && cls.jenjang === 'X' ? 'X' : 'XI';
+                const levelsList = jen === 'X' ? state.gameConfig.levelsX : state.gameConfig.levelsXI;
+                const lvlObj = levelsList.find((x) => x.level === levelNum);
+                if (!lvlObj) return;
+
+                activeLevelChallenge = { ...lvlObj, jenjang: jen };
+                const pool = getQuestionsForLevel(jen, levelNum);
+                const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 10);
+                activeLevelQuestions = shuffled;
+
+                document.getElementById('arena-level-badge').textContent = `KELAS ${jen} • LEVEL ${lvlObj.level}${lvlObj.isFinal ? ' • PENUTUP' : ''}`;
+                document.getElementById('arena-level-title').textContent = lvlObj.title;
+                document.getElementById('arena-questions-container').innerHTML = activeLevelQuestions.map((item, idx) => `
+                    <div class="theme-card border rounded-2xl p-3.5 space-y-2">
+                        <div class="font-black">${idx + 1}. ${escapeHtml(item.q)}</div>
+                        <div class="grid sm:grid-cols-2 gap-1.5">
+                            ${item.opts.map((opt, oIdx) => `
+                                <label class="theme-input border rounded-xl px-3 py-2 flex items-center gap-2 font-bold cursor-pointer">
+                                    <input type="radio" name="lvl_q_${idx}" value="${oIdx}">
+                                    <span>${escapeHtml(opt)}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+
+                const arena = document.getElementById('game-level-arena');
+                arena.classList.remove('hidden');
+                arena.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+
+            window.closeLevelArena = () => {
+                activeLevelChallenge = null;
+                document.getElementById('game-level-arena')?.classList.add('hidden');
+            };
+
+            window.submitLevelChallenge = () => {
+                if (!activeLevelChallenge || !state.activeSession) return;
+                let correct = 0;
+                activeLevelQuestions.forEach((item, idx) => {
+                    const picked = document.querySelector(`input[name="lvl_q_${idx}"]:checked`);
+                    if (picked && Number(picked.value) === item.ans) correct++;
+                });
+
+                if (correct < 10) {
+                    return window.showToast(`Baru benar ${correct}/10. Harus benar semua (10/10) untuk lulus level ini!`);
+                }
+
+                const u = state.activeSession.username;
+                if (!state.gameProgress[u]) state.gameProgress[u] = { passedLevel: 0, gamePts: 0, loginPts: 0, bonusPts: 0 };
+                const prevPassed = state.gameProgress[u].passedLevel || 0;
+
+                if (activeLevelChallenge.level > prevPassed) {
+                    state.gameProgress[u].passedLevel = activeLevelChallenge.level;
+                    const reward = activeLevelChallenge.isFinal ? 20 : 10;
+                    state.gameProgress[u].gamePts += reward;
+                    persistAll(true);
+                    window.showToast(`Selamat! Lulus Level ${activeLevelChallenge.level} (+${reward} poin).`);
+                } else {
+                    window.showToast(`Sempurna 10/10! (Poin sudah pernah diklaim pada kelulusan pertama).`);
+                }
+
+                window.closeLevelArena();
+                renderSiswaGameLevels();
+            };
+
+            window.claimDailyGamePoint = () => {
+                const u = state.activeSession.username;
+                const now = new Date();
+                const today = now.toISOString().slice(0, 10);
+                if (state.dailyClaimed[`${u}_${today}`]) return window.showToast('Klaim poin hari ini sudah diambil.');
+
+                const weekPrefix = `${u}_w_${now.getFullYear()}_${Math.ceil(now.getDate() / 7)}`;
+                const weeklyCount = state.dailyClaimed[weekPrefix] || 0;
+                if (weeklyCount >= 3) return window.showToast('Batas maksimal 3 poin klaim harian per minggu sudah tercapai.');
+
+                state.dailyClaimed[`${u}_${today}`] = true;
+                state.dailyClaimed[weekPrefix] = weeklyCount + 1;
+                if (!state.gameProgress[u]) state.gameProgress[u] = { passedLevel: 0, gamePts: 0, loginPts: 0, bonusPts: 0 };
+                state.gameProgress[u].bonusPts += 1;
+
+                persistAll(true);
+                renderSiswaGameLevels();
+                window.showToast(`Berhasil klaim +1 poin! (${weeklyCount + 1}/3 minggu ini)`);
+            };
+
+            function renderSiswaInfo() {
+                const u = state.activeSession.username;
+                const cid = state.activeSession.cid;
+                const g = state.grades[`${cid}_${u}`] || { cols: {}, diversi: 0 };
+                const vals = Object.values(g.cols || {}).map((x) => parseFloat(x)).filter((n) => !Number.isNaN(n));
+                const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+
+                document.getElementById('info-tuntas-val').textContent = vals.length ? (avg >= state.kkm ? `TUNTAS (${avg.toFixed(1)})` : `REMEDIAL (${avg.toFixed(1)})`) : 'BELUM ADA NILAI';
+                document.getElementById('info-tuntas-sub').textContent = vals.length
+                    ? `Rata-rata nilai sementara dari ${vals.length} penilaian (KKM ${state.kkm}).`
+                    : 'Belum ada nilai yang masuk. Kerjakan tugas dan kuis supaya nilaimu terisi.';
+
+                const pending = state.tugas.filter((t) => !state.submissions[`${t.id}_${u}`]);
+                document.getElementById('info-tugas-summary').textContent = pending.length
+                    ? `Ada ${pending.length} tugas atau kuis yang belum kamu kumpulkan:`
+                    : 'Semua tugas dan kuis sudah kamu kumpulkan!';
+                document.getElementById('info-pending-tugas-list').innerHTML = pending.map((t) => `
+                    <div class="theme-input border rounded-2xl px-4 py-2.5 font-bold">${escapeHtml(t.title)}</div>
+                `).join('');
+
+                let hadir = 0;
+                let hasRecord = false;
+                state.meetings.forEach((m) => {
+                    const st = state.attendance[`${cid}_${m.id}_${u}`];
+                    if (st) hasRecord = true;
+                    if (st === 'Hadir') hadir++;
+                });
+                const pct = state.meetings.length ? Math.round((hadir / state.meetings.length) * 100) : 0;
+                document.getElementById('info-hadir-val').textContent = hasRecord
+                    ? `Hadir ${hadir} dari ${state.meetings.length} pertemuan (${pct}%).`
+                    : 'Belum ada data kehadiran.';
+            }
+
+            function renderSiswaMateri() {
+                const sess = state.activeSession;
+                const jen = state.classes.find((c) => c.id === sess?.cid)?.jenjang || 'XI';
+                const babs = ['BAB 1', 'BAB 2', 'BAB 3', 'BAB 4', 'BAB 5'];
+                const pills = document.getElementById('siswa-bab-pills');
+                if (pills) {
+                    pills.innerHTML = babs.map((b) => `
+                        <button type="button" onclick="window.selectSiswaBab('${b}')" class="px-3.5 py-1.5 rounded-full text-xs font-black border ${state.selectedBab === b ? 'theme-primary-btn' : 'theme-pill'}">${b}</button>
+                    `).join('');
+                }
+                const grid = document.getElementById('siswa-materi-grid');
+                if (grid) {
+                    const items = state.materi.filter((m) => (m.jenjang === 'ALL' || m.jenjang === jen) && m.bab === state.selectedBab);
+                    grid.innerHTML = items.length === 0
+                        ? `<div class="col-span-full theme-card border rounded-3xl p-6 text-center text-xs theme-muted font-bold">Belum ada materi pada ${escapeHtml(state.selectedBab)}.</div>`
+                        : items.map((m) => `
+                            <div class="theme-card border rounded-3xl p-5 space-y-2 shadow-sm">
+                                <span class="text-[10px] font-black theme-pill border px-2.5 py-0.5 rounded-full">${escapeHtml(m.bab)}</span>
+                                <h4 class="font-black text-sm">${escapeHtml(m.title)}</h4>
+                                <p class="text-xs theme-muted">${escapeHtml(m.desc)}</p>
+                            </div>
+                        `).join('');
+                }
+            }
+
+            window.selectSiswaBab = (bab) => {
+                state.selectedBab = bab;
+                renderSiswaMateri();
+            };
+
+            function renderSiswaTugas() {
+                const sess = state.activeSession;
+                const jen = state.classes.find((c) => c.id === sess?.cid)?.jenjang || 'XI';
+                const box = document.getElementById('siswa-tugas-list');
+                if (!box) return;
+                const list = state.tugas.filter((t) => t.jenjang === 'ALL' || t.jenjang === jen);
+                box.innerHTML = list.length === 0
+                    ? `<div class="theme-card border rounded-3xl p-6 text-center text-xs theme-muted font-bold">Belum ada tugas atau kuis tersedia.</div>`
+                    : list.map((t) => {
+                        const sub = state.submissions[`${t.id}_${sess.username}`];
+                        return `
+                            <div class="theme-card border rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                                <div>
+                                    <span class="text-[10px] font-black theme-pill border px-2.5 py-0.5 rounded-full">${t.type === 'PG' ? 'Pilihan Ganda' : 'Essay'} • ${t.questions.length} Soal</span>
+                                    <h4 class="font-black text-sm mt-1">${escapeHtml(t.title)}</h4>
+                                    <p class="text-xs theme-muted">${sub ? `Sudah dikumpulkan • Nilai: <strong>${sub.score}</strong>` : 'Belum dikumpulkan'}</p>
+                                </div>
+                                <button type="button" onclick="window.startSiswaQuiz(${t.id})" class="theme-primary-btn px-4 py-2 rounded-2xl text-xs font-black">${sub ? 'Kerjakan Ulang' : 'Mulai'}</button>
+                            </div>
+                        `;
+                    }).join('');
+            }
+
+            window.startSiswaQuiz = (quizId) => {
+                const t = state.tugas.find((x) => x.id === quizId);
+                if (!t) return;
+                window.openDialog('Kode Rahasia Ujian', `Masukkan kode ujian untuk "${t.title}" (Contoh: ${t.passcode}):`, true, (code) => {
+                    if (code.toUpperCase() !== t.passcode) return window.showToast('Kode rahasia ujian salah.');
+                    activeQuizObj = t;
+                    quizViolations = 0;
+                    document.getElementById('runner-violations').textContent = '0';
+                    document.getElementById('runner-quiz-title').textContent = t.title;
+                    const qBox = document.getElementById('runner-questions-box');
+                    qBox.innerHTML = t.questions.map((q, idx) => `
+                        <div class="theme-input border rounded-2xl p-4 space-y-2">
+                            <p class="font-black text-xs">${idx + 1}. ${escapeHtml(q.q)}</p>
+                            ${t.type === 'PG'
+                                ? q.options.map((opt, oIdx) => {
+                                    const letter = ['A', 'B', 'C', 'D'][oIdx] || 'A';
+                                    return `<label class="theme-card border rounded-xl px-3 py-2 flex items-center gap-2 text-xs font-bold cursor-pointer">
+                                        <input type="radio" name="q_opt_${idx}" value="${letter}">
+                                        <span>${letter}. ${escapeHtml(opt)}</span>
+                                    </label>`;
+                                }).join('')
+                                : `<textarea id="q_ans_${idx}" rows="3" placeholder="Tulis jawaban essay..." class="theme-card border w-full rounded-xl p-2.5 text-xs font-bold"></textarea>`
+                            }
+                        </div>
+                    `).join('');
+                    document.getElementById('siswa-quiz-runner').classList.remove('hidden');
+                    document.addEventListener('visibilitychange', onQuizHidden);
+                });
+            };
+
+            window.syncCloudState = async (notify) => {
+                loadFirebaseConfig();
+                const restUrl = getFirebaseRestUrl();
+                if (!restUrl) {
+                    if (notify) window.showToast('Data lokal aktif. Masukkan URL Firebase di tab Profil & Keamanan PIN.');
+                    return;
+                }
+                try {
+                    const res = await fetch(restUrl, { cache: 'no-store' });
+                    if (res.ok) {
+                        const remoteData = await res.json();
+                        if (remoteData && typeof remoteData === 'object' && !remoteData.error) {
+                            applyExternalState(remoteData);
+                            saveLocalState();
+                            if (state.activeSession?.role === 'guru') {
+                                renderGuruKelasTab();
+                                renderGuruAbsensiTab();
+                                renderGuruPenilaianTab();
+                                renderGuruMateriTab();
+                                renderGuruTugasTab();
+                                window.renderPoinGuru();
+                            } else if (state.activeSession?.role === 'siswa') {
+                                renderSiswaDashboard();
+                            }
+                        }
+                        if (notify) window.showToast('Sinkronisasi Firebase selesai.');
+                        return;
+                    }
+                    if (notify) window.showToast('Gagal memuat dari Firebase. Periksa URL atau rules.');
+                } catch (e) {
+                    if (notify) window.showToast('Gagal terhubung ke Firebase (mode lokal aktif).');
+                }
+            };
+
+            function escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function escapeAttr(str) {
+                return String(str ?? '').replace(/'/g, "\\'");
+            }
+
+            window.onload = () => {
+                loadLocalState();
+                loadFirebaseConfig();
+                window.onAuthJenjangChange();
+                showSection('view-login');
+                window.syncCloudState(false);
+                lucide.createIcons();
+            };
+        })();
+    </script>
+</body>
+</html>
