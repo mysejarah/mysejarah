@@ -227,7 +227,7 @@
                 <div>
                     <label class="block font-extrabold mb-1">Nama Kolom Nilai (di tab Penilaian & Diversi)</label>
                     <input type="text" id="tugas-kolom-input" placeholder="Kosongkan = sama dengan judul. Contoh: Kuis 1" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold">
-                    <p class="text-[11px] theme-muted mt-1">Kolom ini otomatis muncul di Penilaian. PG terisi otomatis, essay terisi setelah kamu validasi.</p>
+                    <p class="text-[11px] theme-muted mt-1">Kolom ini otomatis muncul di Penilaian. PG terisi otomatis, essay terisi setelah kamu koreksi lewat tombol Hasil &amp; Koreksi.</p>
                 </div>
             </div>
 
@@ -245,6 +245,12 @@
             <div class="text-[11px] theme-muted space-y-0.5">
                 <p>Jumlah soal bebas tanpa batas maksimal. Semua soal berbobot sama.</p>
                 <p id="tugas-max-score-hint" class="font-bold text-red-700">Nilai maksimal: 10 (agar maksimal 100, isi bobot 100)</p>
+            </div>
+
+            <div class="text-xs">
+                <label class="block font-extrabold mb-1">Kesempatan Mengerjakan per Siswa</label>
+                <input type="number" id="tugas-attempts-input" min="1" max="10" value="1" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold">
+                <p class="text-[11px] theme-muted mt-1">Untuk pilihan ganda, nilai yang dipakai adalah nilai tertinggi. Guru bisa menambah kesempatan untuk siswa tertentu di tombol Hasil &amp; Koreksi.</p>
             </div>
 
             <div class="flex flex-wrap gap-6 text-xs font-extrabold border-b theme-border pb-3">
@@ -293,6 +299,52 @@
                     2. Aktifkan Semester Baru
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal Hasil & Koreksi Tugas -->
+    <div id="modal-tugas-results" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-3xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-start justify-between gap-3 border-b theme-border pb-3">
+                <div>
+                    <h3 id="results-title" class="font-black text-base">Hasil &amp; Koreksi</h3>
+                    <p id="results-sub" class="text-[11px] theme-muted font-semibold"></p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="window.refreshTugasResults()" class="theme-input border px-3 py-1.5 rounded-xl text-xs font-bold">Muat Ulang</button>
+                    <button type="button" onclick="window.closeTugasResults()" class="theme-input border px-3 py-1.5 rounded-xl text-xs font-bold">Tutup</button>
+                </div>
+            </div>
+            <div id="results-list" class="space-y-3 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- Modal Edit Profil & Badge Siswa -->
+    <div id="modal-edit-profil" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between border-b theme-border pb-3">
+                <h3 class="font-black text-base">Edit Profil &amp; Badge</h3>
+                <button type="button" onclick="window.closeEditProfilModal()" class="theme-input border px-3 py-1 rounded-xl text-xs font-bold">Tutup</button>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="w-20 h-20 rounded-full border-[3px] border-amber-500 theme-pill flex items-center justify-center font-black text-2xl overflow-hidden shrink-0">
+                    <img id="profil-photo-img" alt="Pratinjau foto" class="hidden w-full h-full object-cover">
+                    <span id="profil-photo-initial">S</span>
+                </div>
+                <div class="space-y-2">
+                    <input type="file" id="profil-photo-input" accept="image/*" class="hidden" onchange="window.handleProfilPhotoChange(this)">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="document.getElementById('profil-photo-input').click()" class="theme-primary-btn px-3.5 py-2 rounded-xl text-xs font-black">Pilih Foto</button>
+                        <button type="button" onclick="window.removeProfilPhoto()" class="theme-input border px-3.5 py-2 rounded-xl text-xs font-black">Hapus Foto</button>
+                    </div>
+                    <p class="text-[11px] theme-muted font-semibold">Foto otomatis dipotong persegi dan diperkecil. Gunakan foto yang sopan.</p>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-extrabold theme-muted mb-2">Pilih Badge</label>
+                <div id="profil-badge-grid" class="grid sm:grid-cols-2 gap-2"></div>
+            </div>
+            <button type="button" onclick="window.saveProfil()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-black py-3 rounded-2xl text-xs shadow-md">Simpan Profil</button>
         </div>
     </div>
 
@@ -415,7 +467,7 @@
                         <p class="text-xs theme-muted font-semibold mt-1">Kelola kelas, presensi, penilaian & diversi, materi, tugas & kuis, poin & peringkat, serta PIN.</p>
                     </div>
                     <div>
-                        <label class="block text-xs font-extrabold theme-muted mb-1">PIN Guru (Default: 123456)</label>
+                        <label class="block text-xs font-extrabold theme-muted mb-1">PIN Guru</label>
                         <input type="password" id="auth-pin-guru" placeholder="Masukkan PIN Guru..." class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
                     </div>
                     <button type="button" onclick="window.handleGuruLogin()" class="w-full theme-primary-btn font-black py-3.5 rounded-2xl text-xs shadow-lg transition">
@@ -723,8 +775,9 @@
                     Simpan Koneksi Firebase
                 </button>
                 <div class="pt-2 border-t theme-border">
+                    <p id="pin-default-warning" class="hidden text-[11px] font-bold text-red-700 mb-2">PERINGATAN: PIN masih bawaan (123456). Segera ganti PIN di bawah ini.</p>
                     <label class="block text-xs font-extrabold theme-muted mb-1">PIN Guru Baru</label>
-                    <input type="text" id="new-guru-pin-input" placeholder="Masukkan PIN baru..." class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+                    <input type="password" id="new-guru-pin-input" placeholder="Minimal 6 karakter..." class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" onclick="window.updateGuruPin()" class="theme-primary-btn font-black px-4 py-2.5 rounded-2xl text-xs">Simpan PIN</button>
@@ -739,8 +792,9 @@
             <!-- Kartu Profil Siswa -->
             <div class="theme-card border rounded-3xl p-5 sm:px-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
                 <div class="flex items-center gap-4">
-                    <div class="w-16 h-16 rounded-full border-[3px] border-amber-500 theme-pill flex items-center justify-center font-black text-xs shrink-0">
-                        SISWA
+                    <div class="w-16 h-16 rounded-full border-[3px] border-amber-500 theme-pill flex items-center justify-center font-black text-xl shrink-0 overflow-hidden">
+                        <img id="siswa-avatar-img" alt="Foto profil" class="hidden w-full h-full object-cover">
+                        <span id="siswa-avatar-initial">S</span>
                     </div>
                     <div class="space-y-1">
                         <div class="flex flex-wrap items-center gap-2">
@@ -927,7 +981,8 @@
 
             const state = {
                 semesterLabel: 'Ganjil 2026/2027',
-                guruPin: '123456',
+                guruPinHash: null,
+                guruPin: null,
                 kkm: 70,
                 currentClassId: 'XI-AK-1',
                 selectedBab: 'BAB 1',
@@ -937,12 +992,12 @@
                 ],
                 students: {
                     'XI-AK-1': [
-                        { name: 'Citra Dewi', username: 'citra', password: '123', registered: true },
-                        { name: 'CIKA', username: 'cika', password: 'cika', registered: true }
+                        { name: 'Citra Dewi', username: 'citra', passHash: null, registered: true },
+                        { name: 'CIKA', username: 'cika', passHash: null, registered: true }
                     ],
                     'X-AK-1': [
-                        { name: 'Ahmad Dahlan', username: 'ahmad', password: '123', registered: true },
-                        { name: 'Budi Santoso', username: 'budi', password: '123', registered: false }
+                        { name: 'Ahmad Dahlan', username: 'ahmad', passHash: null, registered: true },
+                        { name: 'Budi Santoso', username: 'budi', passHash: null, registered: false }
                     ]
                 },
                 meetings: [
@@ -1003,6 +1058,7 @@
                 gameProgress: {},
                 dailyClaimed: {},
                 studentBadges: {},
+                studentPhotos: {},
                 activeSession: null
             };
 
@@ -1010,6 +1066,7 @@
             let attendanceDirty = false;
             let siswaAuthMode = 'masuk';
             let activeQuizObj = null;
+            let activeQuizRuntime = [];
             let quizViolations = 0;
             let dialogCb = null;
             let cloudSaveTimer = null;
@@ -1018,10 +1075,28 @@
             const STORAGE_KEY = 'MY_SEJARAH_STATE_V1';
             const FIREBASE_CFG_KEY = 'MY_SEJARAH_FIREBASE_CFG_V1';
 
+            // =====================================================================
+            // >>> ISI URL FIREBASE REALTIME DATABASE ANDA DI BARIS DI BAWAH INI <<<
+            // Contoh: 'https://my-sejarah-12345-default-rtdb.asia-southeast1.firebasedatabase.app'
+            // Setelah diisi, semua HP/browser langsung terhubung tanpa input manual.
+            // =====================================================================
+            const DEFAULT_FIREBASE_URL = 'https://mysejarah-default-rtdb.asia-southeast1.firebasedatabase.app';
+            const DEFAULT_FIREBASE_PATH = 'my_sejarah_pgri3';
+
+            function cleanDefaultUrl() {
+                const u = String(DEFAULT_FIREBASE_URL || '').trim().replace(/\/+$/, '');
+                return /^https:\/\/[^\s]+$/.test(u) ? u : '';
+            }
+
             let firebaseConfig = {
-                databaseUrl: '',
-                rootPath: 'my_sejarah_pgri3'
+                databaseUrl: cleanDefaultUrl(),
+                rootPath: DEFAULT_FIREBASE_PATH
             };
+            let cloudReady = false;   // true setelah berhasil membaca data dari Firebase
+            let lastSynced = {};      // salinan data terakhir yang sama dengan Firebase
+            let pushing = false;
+            let pushAgain = false;
+            let pendingLegacyCleanup = false; // true = hapus guruPin (teks biasa) lama dari Firebase
 
             function loadFirebaseConfig() {
                 try {
@@ -1029,8 +1104,8 @@
                     if (raw) {
                         const parsed = JSON.parse(raw);
                         if (parsed && typeof parsed === 'object') {
-                            firebaseConfig.databaseUrl = String(parsed.databaseUrl || '').trim().replace(/\/+$/, '');
-                            firebaseConfig.rootPath = String(parsed.rootPath || 'my_sejarah_pgri3').trim().replace(/^\/+|\/+$/g, '') || 'my_sejarah_pgri3';
+                            firebaseConfig.databaseUrl = String(parsed.databaseUrl || cleanDefaultUrl()).trim().replace(/\/+$/, '');
+                            firebaseConfig.rootPath = String(parsed.rootPath || DEFAULT_FIREBASE_PATH).trim().replace(/^\/+|\/+$/g, '') || DEFAULT_FIREBASE_PATH;
                         }
                     }
                 } catch (e) {}
@@ -1050,7 +1125,9 @@
                 const rawUrl = (document.getElementById('firebase-db-url-input')?.value || '').trim().replace(/\/+$/, '');
                 const rawPath = (document.getElementById('firebase-db-path-input')?.value || 'my_sejarah_pgri3').trim().replace(/^\/+|\/+$/g, '');
                 firebaseConfig.databaseUrl = rawUrl;
-                firebaseConfig.rootPath = rawPath || 'my_sejarah_pgri3';
+                firebaseConfig.rootPath = rawPath || DEFAULT_FIREBASE_PATH;
+                cloudReady = false;
+                lastSynced = {};
                 try {
                     localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(firebaseConfig));
                 } catch (e) {}
@@ -1058,13 +1135,15 @@
                 if (!firebaseConfig.databaseUrl) {
                     return window.showToast('URL Firebase dikosongkan. Menggunakan penyimpanan lokal.');
                 }
-                await pushCloudState(true);
+                await window.syncCloudState(true);
+                if (cloudReady) await pushCloudState(true);
             };
 
             function saveLocalState() {
                 try {
                     const snapshot = JSON.stringify({
                         semesterLabel: state.semesterLabel,
+                        guruPinHash: state.guruPinHash,
                         guruPin: state.guruPin,
                         kkm: state.kkm,
                         currentClassId: state.currentClassId,
@@ -1082,6 +1161,7 @@
                         gameProgress: state.gameProgress,
                         dailyClaimed: state.dailyClaimed,
                         studentBadges: state.studentBadges,
+                        studentPhotos: state.studentPhotos,
                         theme: document.documentElement.getAttribute('data-theme') || 'history'
                     });
                     localStorage.setItem(STORAGE_KEY, snapshot);
@@ -1097,12 +1177,13 @@
                 } catch (e) {}
             }
 
-            function applyExternalState(data) {
+            function applyExternalState(data, fromCloud = false) {
                 if (!data || typeof data !== 'object') return;
                 isApplyingRemoteState = true;
                 try {
                     if (data.semesterLabel) state.semesterLabel = String(data.semesterLabel);
                     if (data.guruPin) state.guruPin = String(data.guruPin);
+                    if (data.guruPinHash) state.guruPinHash = String(data.guruPinHash);
                     if (typeof data.kkm === 'number' && data.kkm > 0) state.kkm = data.kkm;
                     if (data.currentClassId) state.currentClassId = String(data.currentClassId);
                     if (data.selectedBab) state.selectedBab = String(data.selectedBab);
@@ -1126,7 +1207,29 @@
                     if (data.gameProgress && typeof data.gameProgress === 'object') state.gameProgress = data.gameProgress;
                     if (data.dailyClaimed && typeof data.dailyClaimed === 'object') state.dailyClaimed = data.dailyClaimed;
                     if (data.studentBadges && typeof data.studentBadges === 'object') state.studentBadges = data.studentBadges;
-                    if (data.theme) window.changeTheme(String(data.theme), false);
+                    if (data.studentPhotos && typeof data.studentPhotos === 'object') state.studentPhotos = data.studentPhotos;
+                    if (data.theme && !fromCloud) window.changeTheme(String(data.theme), false);
+
+                    if (fromCloud) {
+                        // Firebase membuang data kosong; yang tidak ada di cloud berarti kosong.
+                        if (!data.grades) state.grades = {};
+                        if (!data.attendance) state.attendance = {};
+                        if (!data.submissions) state.submissions = {};
+                        if (!data.gameProgress) state.gameProgress = {};
+                        if (!data.dailyClaimed) state.dailyClaimed = {};
+                        if (!data.studentBadges) state.studentBadges = {};
+                        if (!data.studentPhotos) state.studentPhotos = {};
+                        if (!data.guruPinHash) state.guruPinHash = null;
+                        if (!data.guruPin) state.guruPin = null;
+                        if (!Array.isArray(data.materi)) state.materi = [];
+                        if (!Array.isArray(data.tugas)) state.tugas = [];
+                        if (!Array.isArray(data.gradeColumns)) state.gradeColumns = [];
+                    }
+                    Object.keys(state.grades).forEach((k) => {
+                        const r = state.grades[k];
+                        if (!r || typeof r !== 'object') state.grades[k] = { cols: {}, uts: '', uas: '', diversi: '' };
+                        else if (!r.cols || typeof r.cols !== 'object') r.cols = {};
+                    });
 
                     draftAttendance = JSON.parse(JSON.stringify(state.attendance));
                     attendanceDirty = false;
@@ -1147,6 +1250,49 @@
                 }
             }
 
+            const SYNC_MAP_KEYS = ['students', 'attendance', 'grades', 'submissions', 'gameProgress', 'dailyClaimed', 'studentBadges', 'studentPhotos'];
+
+            function buildSyncPayload() {
+                return {
+                    semesterLabel: state.semesterLabel,
+                    guruPinHash: state.guruPinHash,
+                    kkm: state.kkm,
+                    currentClassId: state.currentClassId,
+                    selectedBab: state.selectedBab,
+                    classes: state.classes,
+                    students: state.students,
+                    meetings: state.meetings,
+                    attendance: state.attendance,
+                    gradeColumns: state.gradeColumns,
+                    grades: state.grades,
+                    materi: state.materi,
+                    tugas: state.tugas,
+                    submissions: state.submissions,
+                    gameConfig: state.gameConfig,
+                    gameProgress: state.gameProgress,
+                    dailyClaimed: state.dailyClaimed,
+                    studentBadges: state.studentBadges,
+                    studentPhotos: state.studentPhotos
+                };
+            }
+
+            function flattenForSync(payload) {
+                const flat = {};
+                Object.keys(payload).forEach((key) => {
+                    const val = payload[key];
+                    if (SYNC_MAP_KEYS.includes(key) && val && typeof val === 'object' && !Array.isArray(val)) {
+                        Object.keys(val).forEach((child) => {
+                            const s = JSON.stringify(val[child]);
+                            flat[key + '/' + child] = s === undefined ? 'null' : s;
+                        });
+                    } else {
+                        const s = JSON.stringify(val);
+                        flat[key] = s === undefined ? 'null' : s;
+                    }
+                });
+                return flat;
+            }
+
             async function pushCloudState(notify) {
                 const restUrl = getFirebaseRestUrl();
                 if (!restUrl) {
@@ -1155,42 +1301,47 @@
                     }
                     return;
                 }
+                if (!cloudReady) {
+                    // Belum berhasil membaca data cloud: jangan menulis agar data asli tidak tertimpa.
+                    if (notify) window.showToast('Belum terhubung ke Firebase. Tekan "Sinkronkan Firebase" dulu.');
+                    return;
+                }
+                if (pushing) { pushAgain = true; return; }
+                pushing = true;
                 try {
-                    const res = await fetch(restUrl, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            semesterLabel: state.semesterLabel,
-                            guruPin: state.guruPin,
-                            kkm: state.kkm,
-                            currentClassId: state.currentClassId,
-                            selectedBab: state.selectedBab,
-                            classes: state.classes,
-                            students: state.students,
-                            meetings: state.meetings,
-                            attendance: state.attendance,
-                            gradeColumns: state.gradeColumns,
-                            grades: state.grades,
-                            materi: state.materi,
-                            tugas: state.tugas,
-                            submissions: state.submissions,
-                            gameConfig: state.gameConfig,
-                            gameProgress: state.gameProgress,
-                            dailyClaimed: state.dailyClaimed,
-                            studentBadges: state.studentBadges,
-                            theme: document.documentElement.getAttribute('data-theme') || 'history',
-                            updatedAt: Date.now()
-                        })
+                    const current = flattenForSync(buildSyncPayload());
+                    const updates = {};
+                    Object.keys(current).forEach((path) => {
+                        if (lastSynced[path] !== current[path]) updates[path] = JSON.parse(current[path]);
                     });
-                    if (res.ok && notify) {
-                        window.showToast('Data tersinkronisasi ke Firebase Realtime Database.');
-                    } else if (!res.ok && notify) {
-                        window.showToast('Gagal menyimpan ke Firebase. Periksa URL & aturan Database.');
+                    Object.keys(lastSynced).forEach((path) => {
+                        if (!(path in current)) updates[path] = null;
+                    });
+
+                    if (pendingLegacyCleanup) updates.guruPin = null;
+                    if (Object.keys(updates).length === 0) {
+                        if (notify) window.showToast('Data sudah sama dengan Firebase.');
+                        return;
+                    }
+                    updates.updatedAt = Date.now();
+
+                    const res = await fetch(restUrl, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(updates)
+                    });
+                    if (res.ok) {
+                        lastSynced = current;
+                        pendingLegacyCleanup = false;
+                        if (notify) window.showToast('Data tersinkronisasi ke Firebase Realtime Database.');
+                    } else {
+                        window.showToast('Gagal menyimpan ke Firebase. Periksa URL & aturan (Rules) Database.');
                     }
                 } catch (e) {
-                    if (notify) {
-                        window.showToast('Koneksi Firebase gagal. Tersimpan di penyimpanan lokal.');
-                    }
+                    window.showToast('Koneksi Firebase gagal. Perubahan tersimpan di perangkat ini saja.');
+                } finally {
+                    pushing = false;
+                    if (pushAgain) { pushAgain = false; pushCloudState(false); }
                 }
             }
 
@@ -1204,17 +1355,12 @@
                 setTimeout(() => el.remove(), 3200);
             };
 
+            // Tema disimpan per perangkat (tidak dikirim ke Firebase)
             window.changeTheme = (val, shouldPersist = true) => {
                 document.documentElement.setAttribute('data-theme', val);
                 const sel = document.getElementById('theme-selector');
                 if (sel) sel.value = val;
-                if (shouldPersist) persistAll(true);
-            };
-
-            window.changeTheme = (val) => {
-                document.documentElement.setAttribute('data-theme', val);
-                const sel = document.getElementById('theme-selector');
-                if (sel) sel.value = val;
+                if (shouldPersist) saveLocalState();
             };
 
             window.openDialog = (title, message, withInput, cb) => {
@@ -1222,6 +1368,7 @@
                 document.getElementById('dialog-message').textContent = message;
                 const inp = document.getElementById('dialog-input');
                 inp.value = '';
+                inp.type = /password/i.test(title) ? 'password' : 'text';
                 inp.classList.toggle('hidden', !withInput);
                 dialogCb = cb;
                 document.getElementById('modal-dialog').classList.remove('hidden');
@@ -1306,26 +1453,44 @@
                 });
             };
 
-            window.handleSiswaAuth = () => {
+            window.handleSiswaAuth = async () => {
                 const cid = document.getElementById('auth-kelas').value;
                 const uname = (document.getElementById('auth-username').value || '').trim().toLowerCase();
                 const pass = (document.getElementById('auth-password').value || '').trim();
-                const list = state.students[cid] || [];
 
                 if (!cid || !uname || !pass) return window.showToast('Lengkapi kelas, username, dan password.');
+
+                // Ambil data terbaru dari Firebase sebelum memeriksa akun
+                await window.syncCloudState(false);
+                if (firebaseConfig.databaseUrl && !cloudReady) {
+                    return window.showToast('Belum bisa terhubung ke server. Periksa internet lalu coba lagi.');
+                }
+                const list = state.students[cid] || [];
 
                 if (siswaAuthMode === 'daftar') {
                     const idxVal = document.getElementById('daftar-nama-select').value;
                     if (idxVal === '') return window.showToast('Pilih nama lengkap Anda.');
                     const target = list[Number(idxVal)];
                     if (!target) return window.showToast('Data siswa tidak ditemukan.');
+                    if (target.registered && isPersonalized(target)) {
+                        return window.showToast('Akun ini sudah diaktifkan. Jika lupa password, minta guru mereset.');
+                    }
+                    if (!/^[a-z0-9_-]+$/.test(uname)) {
+                        return window.showToast('Username hanya boleh huruf kecil, angka, tanda - dan _ (tanpa spasi/titik).');
+                    }
 
                     // Cegah username ganda di kelas yang sama
                     const duplicate = list.some((item, idx) => idx !== Number(idxVal) && item.username.toLowerCase() === uname);
                     if (duplicate) return window.showToast('Username sudah dipakai siswa lain di kelas ini.');
 
+                    if (pass.length < 4) return window.showToast('Password minimal 4 karakter.');
+                    try {
+                        target.passHash = await hashSecret(pass);
+                    } catch (e) {
+                        return window.showToast('Browser tidak mendukung pengamanan password. Gunakan browser terbaru dan alamat https.');
+                    }
+                    delete target.password;
                     target.username = uname;
-                    target.password = pass;
                     target.registered = true;
                     persistAll(true);
                     window.onAuthKelasChange();
@@ -1334,8 +1499,32 @@
                     return window.showToast(`Akun ${target.name} terdaftar! Silakan masuk.`);
                 }
 
-                const found = list.find((s) => (s.username || '').trim().toLowerCase() === uname && s.password === pass);
-                if (!found) return window.showToast('Username atau password salah.');
+                const lockMsg = loginLockMessage('siswa');
+                if (lockMsg) return window.showToast(lockMsg);
+                const found = list.find((s) => (s.username || '').trim().toLowerCase() === uname);
+                let passOk = false;
+                try {
+                    passOk = found ? await verifyStudentPassword(found, pass) : false;
+                } catch (e) {
+                    return window.showToast('Browser tidak mendukung pengamanan password. Gunakan browser terbaru dan alamat https.');
+                }
+                if (!passOk) {
+                    registerLoginFail('siswa');
+                    return window.showToast('Username atau password salah.');
+                }
+                registerLoginOk('siswa');
+                if (!found.passHash && found.password) {
+                    // migrasi password lama (teks biasa) menjadi hash
+                    let newHash = null;
+                    if (found.password !== '123') {
+                        try { newHash = await hashSecret(pass); } catch (e) { newHash = undefined; }
+                    }
+                    if (newHash !== undefined) {
+                        found.passHash = newHash;
+                        delete found.password;
+                        persistAll(true);
+                    }
+                }
 
                 state.activeSession = { role: 'siswa', cid, username: found.username, name: found.name };
                 if (!state.gameProgress[found.username]) {
@@ -1347,13 +1536,31 @@
                 window.showToast(`Selamat datang, ${found.name}!`);
             };
 
-            window.handleGuruLogin = () => {
+            window.handleGuruLogin = async () => {
                 const pin = (document.getElementById('auth-pin-guru').value || '').trim();
-                if (pin !== state.guruPin) return window.showToast('PIN Guru salah.');
+                await window.syncCloudState(false);
+                if (firebaseConfig.databaseUrl && !cloudReady) {
+                    return window.showToast('Belum bisa terhubung ke server. Periksa internet lalu coba lagi.');
+                }
+                const lockMsg = loginLockMessage('guru');
+                if (lockMsg) return window.showToast(lockMsg);
+                let pinOk = false;
+                try {
+                    pinOk = await verifyGuruPin(pin);
+                } catch (e) {
+                    return window.showToast('Browser tidak mendukung pengamanan PIN. Gunakan browser terbaru dan alamat https.');
+                }
+                if (!pinOk) {
+                    registerLoginFail('guru');
+                    return window.showToast('PIN Guru salah.');
+                }
+                registerLoginOk('guru');
                 state.activeSession = { role: 'guru' };
                 showSection('view-guru');
                 window.switchGuruTab('kelas');
                 window.showToast('Masuk Dashboard Guru / Pengajar.');
+                secureLegacyData(pin);
+                updatePinWarning(true);
             };
 
             window.logoutUser = () => {
@@ -1412,6 +1619,7 @@
                 if (tab === 'materi') renderGuruMateriTab();
                 if (tab === 'tugas') renderGuruTugasTab();
                 if (tab === 'poin') window.renderPoinGuru();
+                if (tab === 'profil') updatePinWarning(false);
                 lucide.createIcons();
             };
 
@@ -1428,9 +1636,9 @@
                     : list.map((s, i) => `
                         <tr>
                             <td class="py-3 px-3 font-bold">${i + 1}</td>
-                            <td class="py-3 px-3 font-black">${escapeHtml(s.name)}</td>
+                            <td class="py-3 px-3 font-black"><div class="flex items-center gap-2">${tinyAvatar(s.username)}<span>${escapeHtml(s.name)}</span></div></td>
                             <td class="py-3 px-3 font-mono">${escapeHtml(s.username)}</td>
-                            <td class="py-3 px-3 font-mono">${escapeHtml(s.password)}</td>
+                            <td class="py-3 px-3 text-[11px] font-bold theme-muted">${isPersonalized(s) ? 'Sudah diganti siswa' : 'Password awal: 123'}</td>
                             <td class="py-3 px-3">
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-black ${s.registered ? 'bg-emerald-500/20 text-emerald-800' : 'bg-amber-500/20 text-amber-800'}">
                                     ${s.registered ? 'Terdaftar' : 'Belum Aktif'}
@@ -1438,6 +1646,7 @@
                             </td>
                             <td class="py-3 px-3 text-right">
                                 <div class="inline-flex items-center gap-1.5">
+                                    ${getSafePhoto(s.username) ? `<button type="button" onclick="window.removeStudentPhoto(${i})" title="Hapus Foto Profil" class="w-8 h-8 rounded-xl bg-red-500/20 text-red-700 inline-flex items-center justify-center hover:opacity-80"><i data-lucide="image-off" class="w-3.5 h-3.5"></i></button>` : ''}
                                     <button type="button" onclick="window.resetStudentPassword(${i})" title="Reset Password ke 123" class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-800 inline-flex items-center justify-center hover:opacity-80">
                                         <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                                     </button>
@@ -1495,7 +1704,7 @@
                         candidate = `${base}${counter++}`;
                     }
                     existingUsernames.add(candidate);
-                    state.students[state.currentClassId].push({ name, username: candidate, password: '123', registered: true });
+                    state.students[state.currentClassId].push({ name, username: candidate, passHash: null, registered: true });
                 });
                 document.getElementById('bulk-student-names').value = '';
                 window.toggleAddStudentsModal(false);
@@ -1507,7 +1716,8 @@
             window.resetStudentPassword = (idx) => {
                 const s = (state.students[state.currentClassId] || [])[idx];
                 if (!s) return;
-                s.password = '123';
+                s.passHash = null;
+                delete s.password;
                 persistAll(true);
                 renderGuruKelasTab();
                 window.showToast(`Password ${s.name} direset menjadi 123.`);
@@ -1615,7 +1825,7 @@
             }
 
             window.addAttendanceMeeting = () => {
-                const today = new Date().toISOString().slice(0, 10);
+                const today = localDateStr();
                 state.meetings.push({ id: 'm_' + Date.now(), date: today, jp: 2 });
                 attendanceDirty = true;
                 renderGuruAbsensiTab();
@@ -1737,7 +1947,8 @@
             window.addGradeColumn = () => {
                 window.openDialog('Tambah Kolom Tugas', 'Masukkan nama kolom penilaian baru:', true, (val) => {
                     if (!val) return;
-                    const up = val.toUpperCase();
+                    const up = safeKey(val).toUpperCase();
+                    if (!up) return;
                     if (!state.gradeColumns.includes(up)) state.gradeColumns.push(up);
                     renderGuruPenilaianTab();
                 });
@@ -1887,9 +2098,12 @@
                                 <span class="text-[10px] font-bold theme-muted">${escapeHtml(t.jenjang || 'Semua Jenjang')}</span>
                             </div>
                             <h4 class="font-black text-sm">${escapeHtml(t.title)}</h4>
-                            <p class="text-xs theme-muted">${t.questions.length} Soal • Kolom Penilaian: <strong>${escapeHtml(t.colName || t.title)}</strong></p>
+                            <p class="text-xs theme-muted">${t.questions.length} Soal • ${Math.max(1, Number(t.maxAttempts) || 1)}× kesempatan • Kolom Penilaian: <strong>${escapeHtml(t.colName || t.title)}</strong></p>
                         </div>
-                        <button type="button" onclick="window.deleteTugas(${t.id})" class="text-red-700 text-xs font-black px-3 py-1.5 rounded-xl bg-red-500/10">Hapus</button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="window.openTugasResults(${t.id})" class="theme-primary-btn text-xs font-black px-3 py-1.5 rounded-xl">Hasil &amp; Koreksi (${tugasSubmissionCount(t)})${tugasPendingCount(t) ? ` • ${tugasPendingCount(t)} menunggu` : ''}</button>
+                            <button type="button" onclick="window.deleteTugas(${t.id})" class="text-red-700 text-xs font-black px-3 py-1.5 rounded-xl bg-red-500/10">Hapus</button>
+                        </div>
                     </div>
                 `).join('');
             }
@@ -1918,7 +2132,7 @@
                     questions.push({ q: qText, options: opts, answer: ans });
                 }
 
-                const colName = (colInput || title).toUpperCase();
+                const colName = safeKey(colInput || title).toUpperCase() || 'TUGAS';
                 if (!state.gradeColumns.includes(colName)) {
                     state.gradeColumns.push(colName);
                 }
@@ -1931,6 +2145,9 @@
                     jenjang,
                     type,
                     weight,
+                    maxAttempts: Math.max(1, Math.min(10, Number(document.getElementById('tugas-attempts-input')?.value) || 1)),
+                    acakSoal: !!document.getElementById('tugas-acak-soal')?.checked,
+                    acakOpsi: !!document.getElementById('tugas-acak-opsi')?.checked,
                     questions
                 });
 
@@ -1956,22 +2173,6 @@
                     document.getElementById('level-open-XI').textContent = `${state.gameConfig.unlockedXI} / ${state.gameConfig.maxXI}`;
                 }
                 persistAll(true);
-            };
-
-            window.deleteTugas = (id) => {
-                state.tugas = state.tugas.filter((t) => t.id !== id);
-                renderGuruTugasTab();
-            };
-
-            // TAB 6: Poin & Peringkat (Sesuai Gambar 2)
-            window.adjustUnlockedLevel = (jenjang, delta) => {
-                if (jenjang === 'X') {
-                    state.gameConfig.unlockedX = Math.max(1, Math.min(state.gameConfig.maxX, state.gameConfig.unlockedX + delta));
-                    document.getElementById('level-open-X').textContent = `${state.gameConfig.unlockedX} / ${state.gameConfig.maxX}`;
-                } else if (jenjang === 'XI') {
-                    state.gameConfig.unlockedXI = Math.max(1, Math.min(state.gameConfig.maxXI, state.gameConfig.unlockedXI + delta));
-                    document.getElementById('level-open-XI').textContent = `${state.gameConfig.unlockedXI} / ${state.gameConfig.maxXI}`;
-                }
             };
 
             window.renderPoinGuru = () => {
@@ -2065,12 +2266,19 @@
             };
 
             // TAB 7: Profil & PIN
-            window.updateGuruPin = () => {
+            window.updateGuruPin = async () => {
                 const p = (document.getElementById('new-guru-pin-input').value || '').trim();
-                if (p.length < 3) return window.showToast('PIN minimal 3 karakter.');
-                state.guruPin = p;
+                if (p.length < 6) return window.showToast('PIN minimal 6 karakter (campuran huruf dan angka lebih aman).');
+                try {
+                    state.guruPinHash = await hashSecret(p);
+                } catch (e) {
+                    return window.showToast('Browser tidak mendukung pengamanan PIN. Gunakan browser terbaru dan alamat https.');
+                }
+                state.guruPin = null;
+                pendingLegacyCleanup = true;
                 document.getElementById('new-guru-pin-input').value = '';
                 persistAll(true);
+                updatePinWarning(false);
                 window.showToast('PIN Guru diperbarui.');
             };
 
@@ -2084,9 +2292,14 @@
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
             };
 
-            window.applyNewSemester = () => {
+            window.applyNewSemester = async () => {
                 const newLabel = (document.getElementById('sem-new-label').value || '').trim();
                 if (!newLabel) return window.showToast('Isi nama semester baru.');
+                // Ambil data terbaru dulu supaya nilai dari perangkat lain ikut terhapus saat reset
+                await window.syncCloudState(false);
+                if (firebaseConfig.databaseUrl && !cloudReady) {
+                    return window.showToast('Belum terhubung ke Firebase. Coba lagi setelah internet stabil.');
+                }
                 state.semesterLabel = newLabel;
                 document.getElementById('active-semester-badge').textContent = newLabel;
                 if (document.getElementById('sem-reset-nilai').checked) {
@@ -2393,31 +2606,23 @@
                 document.getElementById('siswa-kelas-header').textContent = cls ? cls.name : sess.cid;
                 document.getElementById('siswa-poin-header').textContent = String(myStats.total);
                 document.getElementById('siswa-rank-header').textContent = `#${myIdx >= 0 ? myIdx + 1 : 1}`;
-                const badgeEl = document.querySelector('#siswa-badge-pill span');
-                if (badgeEl) badgeEl.textContent = state.studentBadges[sess.username] || 'Sejarawan Muda';
+                renderSiswaAvatarAndBadge();
                 window.switchSiswaTab('game');
             }
-
-            window.openEditProfilModal = () => {
-                const u = state.activeSession?.username;
-                if (!u) return;
-                window.openDialog('Edit Profil & Badge', 'Masukkan gelar badge pilihanmu (Contoh: Penjelajah Nusantara):', true, (val) => {
-                    if (!val) return;
-                    state.studentBadges[u] = val;
-                    const badgeEl = document.querySelector('#siswa-badge-pill span');
-                    if (badgeEl) badgeEl.textContent = val;
-                    persistAll(true);
-                    window.showToast('Badge profil diperbarui.');
-                });
-            };
 
             window.openEditAkunModal = () => {
                 const sess = state.activeSession;
                 if (!sess) return;
-                window.openDialog('Ubah Password Akun', 'Masukkan password baru untuk akun siswa:', true, (val) => {
-                    if (val.length < 3) return window.showToast('Password minimal 3 karakter.');
+                window.openDialog('Ubah Password Akun', 'Masukkan password baru untuk akun siswa (minimal 4 karakter):', true, async (val) => {
+                    if (val.length < 4) return window.showToast('Password minimal 4 karakter.');
                     const s = (state.students[sess.cid] || []).find((x) => x.username === sess.username);
-                    if (s) s.password = val;
+                    if (!s) return;
+                    try {
+                        s.passHash = await hashSecret(val);
+                    } catch (e) {
+                        return window.showToast('Browser tidak mendukung pengamanan password. Gunakan browser terbaru dan alamat https.');
+                    }
+                    delete s.password;
                     persistAll(true);
                     window.showToast('Password akun berhasil diubah.');
                 });
@@ -2428,42 +2633,65 @@
                 quizViolations += 1;
                 document.getElementById('runner-violations').textContent = String(quizViolations);
                 window.showToast(`Peringatan pindah layar (${quizViolations}/3)!`);
-                if (quizViolations >= 3) window.submitSiswaQuiz();
+                if (quizViolations >= 3) window.submitSiswaQuiz(true);
             }
 
-            window.submitSiswaQuiz = () => {
+            window.submitSiswaQuiz = (force) => {
                 if (!activeQuizObj || !state.activeSession) return;
-                document.removeEventListener('visibilitychange', onQuizHidden);
-                const weightPerQuestion = Number(activeQuizObj.weight) || Math.round(100 / Math.max(1, activeQuizObj.questions.length));
+                const t = activeQuizObj;
+                const rt = activeQuizRuntime.length ? activeQuizRuntime : t.questions.map((q, i) => ({ q: q.q, answer: q.answer, qi: i }));
+                const weightPerQuestion = Number(t.weight) || Math.round(100 / Math.max(1, t.questions.length));
                 let totalEarned = 0;
+                const answers = t.questions.map(() => '');
 
-                activeQuizObj.questions.forEach((qItem, idx) => {
-                    if (activeQuizObj.type === 'PG') {
+                rt.forEach((qItem, idx) => {
+                    if (t.type === 'PG') {
                         const checked = document.querySelector(`input[name="q_opt_${idx}"]:checked`);
-                        if (checked && checked.value === qItem.answer) {
-                            totalEarned += weightPerQuestion;
-                        }
+                        if (checked && checked.value === qItem.answer) totalEarned += weightPerQuestion;
                     } else {
-                        const txt = (document.getElementById(`q_ans_${idx}`)?.value || '').trim();
-                        if (txt) totalEarned += Math.round(weightPerQuestion * 0.8);
+                        answers[qItem.qi] = (document.getElementById(`q_ans_${idx}`)?.value || '').trim().slice(0, 3000);
                     }
                 });
 
-                const score = Math.min(100, Math.round(totalEarned * 10) / 10);
-                const u = state.activeSession.username;
-                const cid = state.activeSession.cid;
-                state.submissions[`${activeQuizObj.id}_${u}`] = { score, violations: quizViolations };
+                if (t.type !== 'PG' && force !== true && !answers.some((a) => a)) {
+                    return window.showToast('Isi minimal satu jawaban essay sebelum mengumpulkan.');
+                }
 
-                const colKey = (activeQuizObj.colName || activeQuizObj.title).toUpperCase();
-                const gKey = `${cid}_${u}`;
-                if (!state.grades[gKey]) state.grades[gKey] = { cols: {}, uts: '', uas: '', diversi: '' };
-                state.grades[gKey].cols[colKey] = score;
+                document.removeEventListener('visibilitychange', onQuizHidden);
+                const sess = state.activeSession;
+                const u = sess.username;
+                const cid = sess.cid;
+                const key = `${t.id}_${u}`;
+                const sub = state.submissions[key] || { attempts: 1 };
+                sub.u = u;
+                sub.cid = cid;
+                sub.name = sess.name;
+                sub.violations = quizViolations;
+                sub.submittedAt = Date.now();
+
+                let msg;
+                if (t.type === 'PG') {
+                    const score = Math.min(100, Math.round(totalEarned * 10) / 10);
+                    sub.lastScore = score;
+                    sub.score = typeof sub.score === 'number' ? Math.max(sub.score, score) : score;
+                    sub.status = 'done';
+                    const gKey = `${cid}_${u}`;
+                    if (!state.grades[gKey]) state.grades[gKey] = { cols: {}, uts: '', uas: '', diversi: '' };
+                    state.grades[gKey].cols[tugasColKey(t)] = sub.score;
+                    msg = `Kuis dikumpulkan! Nilaimu: ${score}` + (sub.score > score ? ` (nilai tertinggimu: ${sub.score})` : '');
+                } else {
+                    sub.answers = answers;
+                    sub.status = 'pending';
+                    msg = 'Jawaban essay dikumpulkan. Menunggu koreksi dari guru.';
+                }
+                state.submissions[key] = sub;
 
                 activeQuizObj = null;
+                activeQuizRuntime = [];
                 document.getElementById('siswa-quiz-runner').classList.add('hidden');
                 persistAll(true);
                 renderSiswaTugas();
-                window.showToast(`Kuis dikumpulkan! Nilai otomatis masuk ke Penilaian: ${score}`);
+                window.showToast(msg);
             };
 
             function renderSiswaGameLevels() {
@@ -2532,7 +2760,7 @@
                         <div class="flex items-center gap-3">
                             <span class="w-7 h-7 rounded-full theme-pill border flex items-center justify-center font-black text-xs">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}</span>
                             <div>
-                                <div class="font-black text-xs uppercase">${escapeHtml(r.name)}</div>
+                                <div class="font-black text-xs uppercase flex items-center gap-2">${tinyAvatar(r.username)}<span>${escapeHtml(r.name)}</span></div>
                                 <div class="text-[11px] theme-muted font-bold">${escapeHtml(r.cls)}</div>
                             </div>
                         </div>
@@ -2553,8 +2781,10 @@
 
                 activeLevelChallenge = { ...lvlObj, jenjang: jen };
                 const pool = getQuestionsForLevel(jen, levelNum);
-                const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 10);
-                activeLevelQuestions = shuffled;
+                activeLevelQuestions = shuffleArray(pool).slice(0, 10).map((item) => {
+                    const order = shuffleArray(item.opts.map((_, i) => i));
+                    return { q: item.q, opts: order.map((i) => item.opts[i]), ans: order.indexOf(item.ans) };
+                });
 
                 document.getElementById('arena-level-badge').textContent = `KELAS ${jen} • LEVEL ${lvlObj.level}${lvlObj.isFinal ? ' • PENUTUP' : ''}`;
                 document.getElementById('arena-level-title').textContent = lvlObj.title;
@@ -2590,8 +2820,8 @@
                     if (picked && Number(picked.value) === item.ans) correct++;
                 });
 
-                if (correct < 10) {
-                    return window.showToast(`Baru benar ${correct}/10. Harus benar semua (10/10) untuk lulus level ini!`);
+                if (correct < activeLevelQuestions.length) {
+                    return window.showToast(`Baru benar ${correct}/${activeLevelQuestions.length}. Harus benar semua untuk lulus level ini!`);
                 }
 
                 const u = state.activeSession.username;
@@ -2615,10 +2845,12 @@
             window.claimDailyGamePoint = () => {
                 const u = state.activeSession.username;
                 const now = new Date();
-                const today = now.toISOString().slice(0, 10);
+                const today = localDateStr(now);
                 if (state.dailyClaimed[`${u}_${today}`]) return window.showToast('Klaim poin hari ini sudah diambil.');
 
-                const weekPrefix = `${u}_w_${now.getFullYear()}_${Math.ceil(now.getDate() / 7)}`;
+                const monday = new Date(now);
+                monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+                const weekPrefix = `${u}_w_${localDateStr(monday)}`;
                 const weeklyCount = state.dailyClaimed[weekPrefix] || 0;
                 if (weeklyCount >= 3) return window.showToast('Batas maksimal 3 poin klaim harian per minggu sudah tercapai.');
 
@@ -2644,7 +2876,8 @@
                     ? `Rata-rata nilai sementara dari ${vals.length} penilaian (KKM ${state.kkm}).`
                     : 'Belum ada nilai yang masuk. Kerjakan tugas dan kuis supaya nilaimu terisi.';
 
-                const pending = state.tugas.filter((t) => !state.submissions[`${t.id}_${u}`]);
+                const myJen = state.classes.find((c) => c.id === cid)?.jenjang || 'XI';
+                const pending = state.tugas.filter((t) => (t.jenjang === 'ALL' || t.jenjang === myJen) && !isSubmittedSub(state.submissions[`${t.id}_${u}`]));
                 document.getElementById('info-tugas-summary').textContent = pending.length
                     ? `Ada ${pending.length} tugas atau kuis yang belum kamu kumpulkan:`
                     : 'Semua tugas dan kuis sudah kamu kumpulkan!';
@@ -2704,15 +2937,27 @@
                 box.innerHTML = list.length === 0
                     ? `<div class="theme-card border rounded-3xl p-6 text-center text-xs theme-muted font-bold">Belum ada tugas atau kuis tersedia.</div>`
                     : list.map((t) => {
-                        const sub = state.submissions[`${t.id}_${sess.username}`];
+                        const { sub, allowed, used } = getAttemptInfo(t, sess.username);
+                        const hasScore = !!sub && typeof sub.score === 'number';
+                        let status = 'Belum dikumpulkan';
+                        if (sub && sub.status === 'pending') {
+                            status = hasScore ? `Menunggu koreksi guru • Nilai sebelumnya: <strong>${sub.score}</strong>` : 'Sudah dikumpulkan • Menunggu koreksi guru';
+                        } else if (hasScore) {
+                            status = `Sudah dikumpulkan • Nilai: <strong>${sub.score}</strong>`;
+                        }
+                        const exhausted = used >= allowed;
+                        const btn = exhausted
+                            ? `<span class="theme-pill border px-4 py-2 rounded-2xl text-xs font-black opacity-75">Kesempatan habis</span>`
+                            : `<button type="button" onclick="window.startSiswaQuiz(${t.id})" class="theme-primary-btn px-4 py-2 rounded-2xl text-xs font-black">${used > 0 ? 'Kerjakan Lagi' : 'Mulai'}</button>`;
                         return `
                             <div class="theme-card border rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
                                 <div>
                                     <span class="text-[10px] font-black theme-pill border px-2.5 py-0.5 rounded-full">${t.type === 'PG' ? 'Pilihan Ganda' : 'Essay'} • ${t.questions.length} Soal</span>
                                     <h4 class="font-black text-sm mt-1">${escapeHtml(t.title)}</h4>
-                                    <p class="text-xs theme-muted">${sub ? `Sudah dikumpulkan • Nilai: <strong>${sub.score}</strong>` : 'Belum dikumpulkan'}</p>
+                                    <p class="text-xs theme-muted">${status}</p>
+                                    <p class="text-[11px] theme-muted font-semibold">Kesempatan: ${Math.min(used, allowed)} dari ${allowed} terpakai</p>
                                 </div>
-                                <button type="button" onclick="window.startSiswaQuiz(${t.id})" class="theme-primary-btn px-4 py-2 rounded-2xl text-xs font-black">${sub ? 'Kerjakan Ulang' : 'Mulai'}</button>
+                                ${btn}
                             </div>
                         `;
                     }).join('');
@@ -2720,23 +2965,48 @@
 
             window.startSiswaQuiz = (quizId) => {
                 const t = state.tugas.find((x) => x.id === quizId);
-                if (!t) return;
-                window.openDialog('Kode Rahasia Ujian', `Masukkan kode ujian untuk "${t.title}" (Contoh: ${t.passcode}):`, true, (code) => {
+                if (!t || !state.activeSession) return;
+                const attemptInfo = getAttemptInfo(t, state.activeSession.username);
+                if (attemptInfo.used >= attemptInfo.allowed) {
+                    return window.showToast('Kesempatan mengerjakan sudah habis. Minta guru menambah kesempatan.');
+                }
+                window.openDialog('Kode Rahasia Ujian', `Masukkan kode ujian untuk "${t.title}":`, true, (code) => {
                     if (code.toUpperCase() !== t.passcode) return window.showToast('Kode rahasia ujian salah.');
+                    {
+                        // catat 1 kesempatan terpakai begitu ujian dimulai
+                        const sessNow = state.activeSession;
+                        const key = `${t.id}_${sessNow.username}`;
+                        const subNow = state.submissions[key] || {};
+                        subNow.attempts = attemptInfo.used + 1;
+                        subNow.u = sessNow.username;
+                        subNow.cid = sessNow.cid;
+                        subNow.name = sessNow.name;
+                        if (!subNow.status) subNow.status = 'started';
+                        state.submissions[key] = subNow;
+                        persistAll(true);
+                    }
                     activeQuizObj = t;
                     quizViolations = 0;
                     document.getElementById('runner-violations').textContent = '0';
                     document.getElementById('runner-quiz-title').textContent = t.title;
                     const qBox = document.getElementById('runner-questions-box');
-                    qBox.innerHTML = t.questions.map((q, idx) => `
+                    let order = t.questions.map((_, i) => i);
+                    if (t.acakSoal) order = shuffleArray(order);
+                    activeQuizRuntime = order.map((qi) => {
+                        const q = t.questions[qi];
+                        let opts = (q.options || []).map((text, i) => ({ value: ['A', 'B', 'C', 'D'][i] || 'A', text }));
+                        if (t.type === 'PG' && t.acakOpsi) opts = shuffleArray(opts);
+                        return { q: q.q, answer: q.answer, opts, qi };
+                    });
+                    qBox.innerHTML = activeQuizRuntime.map((q, idx) => `
                         <div class="theme-input border rounded-2xl p-4 space-y-2">
                             <p class="font-black text-xs">${idx + 1}. ${escapeHtml(q.q)}</p>
                             ${t.type === 'PG'
-                                ? q.options.map((opt, oIdx) => {
+                                ? q.opts.map((opt, oIdx) => {
                                     const letter = ['A', 'B', 'C', 'D'][oIdx] || 'A';
                                     return `<label class="theme-card border rounded-xl px-3 py-2 flex items-center gap-2 text-xs font-bold cursor-pointer">
-                                        <input type="radio" name="q_opt_${idx}" value="${letter}">
-                                        <span>${letter}. ${escapeHtml(opt)}</span>
+                                        <input type="radio" name="q_opt_${idx}" value="${opt.value}">
+                                        <span>${letter}. ${escapeHtml(opt.text)}</span>
                                     </label>`;
                                 }).join('')
                                 : `<textarea id="q_ans_${idx}" rows="3" placeholder="Tulis jawaban essay..." class="theme-card border w-full rounded-xl p-2.5 text-xs font-bold"></textarea>`
@@ -2760,27 +3030,452 @@
                     if (res.ok) {
                         const remoteData = await res.json();
                         if (remoteData && typeof remoteData === 'object' && !remoteData.error) {
-                            applyExternalState(remoteData);
+                            applyExternalState(remoteData, true);
                             saveLocalState();
-                            if (state.activeSession?.role === 'guru') {
-                                renderGuruKelasTab();
-                                renderGuruAbsensiTab();
-                                renderGuruPenilaianTab();
-                                renderGuruMateriTab();
-                                renderGuruTugasTab();
-                                window.renderPoinGuru();
-                            } else if (state.activeSession?.role === 'siswa') {
-                                renderSiswaDashboard();
-                            }
+                            lastSynced = flattenForSync(buildSyncPayload());
+                        } else {
+                            // Database masih kosong: tulisan pertama akan mengisi semuanya
+                            lastSynced = {};
+                        }
+                        cloudReady = true;
+
+                        // Segarkan pilihan kelas di halaman login (data kelas bisa berbeda dari bawaan)
+                        const kSel = document.getElementById('auth-kelas');
+                        const prevK = kSel ? kSel.value : '';
+                        window.onAuthJenjangChange();
+                        if (kSel && prevK && Array.from(kSel.options).some((o) => o.value === prevK)) {
+                            kSel.value = prevK;
+                            window.onAuthKelasChange();
+                        }
+
+                        if (state.activeSession?.role === 'guru') {
+                            renderGuruKelasTab();
+                            renderGuruAbsensiTab();
+                            renderGuruPenilaianTab();
+                            renderGuruMateriTab();
+                            renderGuruTugasTab();
+                            window.renderPoinGuru();
+                        } else if (state.activeSession?.role === 'siswa') {
+                            renderSiswaDashboard();
                         }
                         if (notify) window.showToast('Sinkronisasi Firebase selesai.');
                         return;
                     }
-                    if (notify) window.showToast('Gagal memuat dari Firebase. Periksa URL atau rules.');
+                    window.showToast('Gagal memuat dari Firebase. Periksa URL atau Rules Database.');
                 } catch (e) {
-                    if (notify) window.showToast('Gagal terhubung ke Firebase (mode lokal aktif).');
+                    window.showToast('Gagal terhubung ke Firebase. Periksa koneksi internet.');
                 }
             };
+
+            // ================= KEAMANAN: hash PIN & password =================
+            function b64FromBytes(buf) {
+                let s = '';
+                new Uint8Array(buf).forEach((b) => { s += String.fromCharCode(b); });
+                return btoa(s);
+            }
+            function bytesFromB64(b64) {
+                const s = atob(b64);
+                const a = new Uint8Array(s.length);
+                for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+                return a;
+            }
+            async function pbkdf2Bits(secret, saltBytes, iterations) {
+                const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveBits']);
+                return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: saltBytes, iterations }, key, 256);
+            }
+            async function hashSecret(secret) {
+                const salt = crypto.getRandomValues(new Uint8Array(16));
+                const iterations = 100000;
+                const bits = await pbkdf2Bits(String(secret), salt, iterations);
+                return 'p1$' + iterations + '$' + b64FromBytes(salt) + '$' + b64FromBytes(bits);
+            }
+            async function verifyHash(secret, stored) {
+                try {
+                    const parts = String(stored).split('$');
+                    if (parts[0] !== 'p1' || parts.length !== 4) return false;
+                    const bits = await pbkdf2Bits(String(secret), bytesFromB64(parts[2]), parseInt(parts[1], 10));
+                    return b64FromBytes(bits) === parts[3];
+                } catch (e) {
+                    return false;
+                }
+            }
+            function isPersonalized(s) {
+                return !!(s && (s.passHash || (s.password && s.password !== '123')));
+            }
+            async function verifyStudentPassword(s, pass) {
+                if (s.passHash) return verifyHash(pass, s.passHash);
+                if (s.password) return s.password === pass;   // data lama (teks biasa), dimigrasi setelah login
+                return pass === '123';                         // password awal
+            }
+            async function verifyGuruPin(pin) {
+                if (state.guruPinHash) return verifyHash(pin, state.guruPinHash);
+                if (state.guruPin) return pin === state.guruPin;  // data lama (teks biasa)
+                return pin === '123456';                           // PIN awal
+            }
+
+            const loginGuard = { siswa: { fails: 0, until: 0 }, guru: { fails: 0, until: 0 } };
+            function loginLockMessage(kind) {
+                const left = loginGuard[kind].until - Date.now();
+                return left > 0 ? 'Terlalu banyak percobaan salah. Coba lagi dalam ' + Math.ceil(left / 1000) + ' detik.' : '';
+            }
+            function registerLoginFail(kind) {
+                const g = loginGuard[kind];
+                g.fails += 1;
+                if (g.fails >= 5) { g.until = Date.now() + 60000; g.fails = 0; }
+            }
+            function registerLoginOk(kind) { loginGuard[kind].fails = 0; }
+
+            function updatePinWarning(showToast) {
+                const el = document.getElementById('pin-default-warning');
+                const isDefault = !state.guruPinHash && !state.guruPin;
+                if (el) el.classList.toggle('hidden', !isDefault);
+                if (isDefault && showToast) window.showToast('PIN guru masih bawaan. Segera ganti di tab Profil & Keamanan PIN.');
+            }
+
+            // Mengamankan data lama (PIN & password teks biasa) setelah guru berhasil masuk
+            async function secureLegacyData(pin) {
+                try {
+                    let changed = false;
+                    if (!state.guruPinHash && state.guruPin) {
+                        state.guruPinHash = await hashSecret(pin);
+                        state.guruPin = null;
+                        pendingLegacyCleanup = true;
+                        changed = true;
+                    }
+                    let needHash = false;
+                    Object.keys(state.students).forEach((cid) => {
+                        (state.students[cid] || []).forEach((s) => {
+                            if (s.password !== undefined && s.password !== '123' && s.password !== '') needHash = true;
+                        });
+                    });
+                    if (needHash) window.showToast('Mengamankan password siswa, mohon tunggu...');
+                    for (const cid of Object.keys(state.students)) {
+                        for (const s of (state.students[cid] || [])) {
+                            if (s.password === undefined) continue;
+                            if (s.password === '123' || s.password === '') {
+                                if (!s.passHash) s.passHash = null;
+                            } else if (!s.passHash) {
+                                s.passHash = await hashSecret(String(s.password));
+                            }
+                            delete s.password;
+                            changed = true;
+                        }
+                    }
+                    if (changed) {
+                        persistAll(true);
+                        renderGuruKelasTab();
+                    }
+                } catch (e) {}
+            }
+
+            // ================= FOTO PROFIL & BADGE =================
+            const BADGE_CATALOG = [
+                { name: 'Sejarawan Muda', emoji: '📜', min: 0 },
+                { name: 'Penjelajah Nusantara', emoji: '🧭', min: 0 },
+                { name: 'Pelacak Prasasti', emoji: '🪨', min: 0 },
+                { name: 'Penjaga Candi', emoji: '🏯', min: 0 },
+                { name: 'Kolektor Arsip', emoji: '🗂️', min: 0 },
+                { name: 'Saksi Zaman', emoji: '⏳', min: 0 },
+                { name: 'Pelaut Jalur Rempah', emoji: '⛵', min: 25 },
+                { name: 'Pejuang Proklamasi', emoji: '🚩', min: 50 },
+                { name: 'Cendekia Majapahit', emoji: '📖', min: 100 },
+                { name: 'Pahlawan Digital', emoji: '🏅', min: 150 },
+                { name: 'Guru Besar Sejarah', emoji: '🎓', min: 250 }
+            ];
+            const PHOTO_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+            let pendingPhoto;          // undefined = tidak berubah, '' = hapus foto
+            let pendingBadge = '';
+
+            function badgeLabel(name) {
+                const b = BADGE_CATALOG.find((x) => x.name === name);
+                return b ? b.emoji + ' ' + b.name : String(name || '');
+            }
+            function getSafePhoto(u) {
+                const p = state.studentPhotos && state.studentPhotos[u];
+                return (typeof p === 'string' && p.length < 60000 && PHOTO_RE.test(p)) ? p : '';
+            }
+            function tinyAvatar(u) {
+                const p = getSafePhoto(u);
+                return p ? '<img src="' + escapeHtml(p) + '" alt="" class="w-7 h-7 rounded-full object-cover border theme-border shrink-0">' : '';
+            }
+            function currentTotalPoints() {
+                const sess = state.activeSession;
+                if (!sess) return 0;
+                const cls = state.classes.find((c) => c.id === sess.cid);
+                const board = getJenjangLeaderboard(cls ? cls.jenjang : 'XI');
+                const me = board.find((r) => r.username === sess.username);
+                return me ? me.total : 0;
+            }
+            function renderSiswaAvatarAndBadge() {
+                const sess = state.activeSession;
+                if (!sess) return;
+                const img = document.getElementById('siswa-avatar-img');
+                const ini = document.getElementById('siswa-avatar-initial');
+                const photo = getSafePhoto(sess.username);
+                if (img) {
+                    if (photo) { img.src = photo; img.classList.remove('hidden'); }
+                    else { img.removeAttribute('src'); img.classList.add('hidden'); }
+                }
+                if (ini) {
+                    ini.textContent = String(sess.name || 'S').trim().charAt(0).toUpperCase() || 'S';
+                    ini.classList.toggle('hidden', !!photo);
+                }
+                const badgeEl = document.querySelector('#siswa-badge-pill span');
+                if (badgeEl) badgeEl.textContent = badgeLabel(state.studentBadges[sess.username] || 'Sejarawan Muda');
+            }
+            function resizePhotoFile(file) {
+                return new Promise((resolve, reject) => {
+                    const url = URL.createObjectURL(file);
+                    const img = new Image();
+                    img.onload = () => {
+                        try {
+                            const size = 96;
+                            const canvas = document.createElement('canvas');
+                            canvas.width = size;
+                            canvas.height = size;
+                            const ctx = canvas.getContext('2d');
+                            const s = Math.min(img.width, img.height);
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, size, size);
+                            ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+                            const out = canvas.toDataURL('image/jpeg', 0.65);
+                            URL.revokeObjectURL(url);
+                            resolve(out);
+                        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+                    };
+                    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode')); };
+                    img.src = url;
+                });
+            }
+            function renderProfilModal() {
+                const sess = state.activeSession;
+                if (!sess) return;
+                const shown = pendingPhoto === undefined ? getSafePhoto(sess.username) : pendingPhoto;
+                const img = document.getElementById('profil-photo-img');
+                const ini = document.getElementById('profil-photo-initial');
+                if (img) {
+                    if (shown) { img.src = shown; img.classList.remove('hidden'); }
+                    else { img.removeAttribute('src'); img.classList.add('hidden'); }
+                }
+                if (ini) {
+                    ini.textContent = String(sess.name || 'S').trim().charAt(0).toUpperCase() || 'S';
+                    ini.classList.toggle('hidden', !!shown);
+                }
+                const pts = currentTotalPoints();
+                document.getElementById('profil-badge-grid').innerHTML = BADGE_CATALOG.map((b, i) => {
+                    const locked = pts < b.min;
+                    const sel = pendingBadge === b.name;
+                    return '<button type="button" ' + (locked ? 'disabled ' : '') + 'onclick="window.selectProfilBadge(' + i + ')" class="rounded-2xl px-3 py-2.5 flex items-center gap-3 text-left border ' + (sel ? 'theme-primary-btn' : 'theme-input') + (locked ? ' opacity-50 cursor-not-allowed' : '') + '">' +
+                        '<span class="text-xl">' + b.emoji + '</span>' +
+                        '<span><span class="block font-black text-xs">' + escapeHtml(b.name) + '</span>' +
+                        '<span class="block text-[11px] font-bold opacity-80">' + (locked ? '🔒 Butuh ' + b.min + ' poin' : (sel ? 'Sedang dipakai' : 'Tersedia')) + '</span></span></button>';
+                }).join('');
+            }
+            window.openEditProfilModal = () => {
+                const sess = state.activeSession;
+                if (!sess) return;
+                pendingPhoto = undefined;
+                pendingBadge = state.studentBadges[sess.username] || 'Sejarawan Muda';
+                renderProfilModal();
+                document.getElementById('modal-edit-profil').classList.remove('hidden');
+            };
+            window.closeEditProfilModal = () => {
+                document.getElementById('modal-edit-profil').classList.add('hidden');
+            };
+            window.handleProfilPhotoChange = async (input) => {
+                const f = input && input.files && input.files[0];
+                if (input) input.value = '';
+                if (!f) return;
+                if (!/^image\//.test(f.type)) return window.showToast('File harus berupa gambar (JPG atau PNG).');
+                if (f.size > 10 * 1024 * 1024) return window.showToast('Ukuran foto terlalu besar (maksimal 10 MB).');
+                try {
+                    pendingPhoto = await resizePhotoFile(f);
+                    renderProfilModal();
+                } catch (e) {
+                    window.showToast('Foto tidak bisa dibaca. Coba foto berformat JPG atau PNG.');
+                }
+            };
+            window.removeProfilPhoto = () => {
+                pendingPhoto = '';
+                renderProfilModal();
+            };
+            window.selectProfilBadge = (i) => {
+                const b = BADGE_CATALOG[i];
+                if (!b) return;
+                if (currentTotalPoints() < b.min) return window.showToast('Badge ini terbuka setelah poinmu mencapai ' + b.min + '.');
+                pendingBadge = b.name;
+                renderProfilModal();
+            };
+            window.saveProfil = () => {
+                const sess = state.activeSession;
+                if (!sess) return;
+                const u = sess.username;
+                const chosen = BADGE_CATALOG.find((b) => b.name === pendingBadge);
+                if (chosen && currentTotalPoints() < chosen.min) return window.showToast('Badge ini belum terbuka.');
+                if (pendingPhoto !== undefined) {
+                    if (pendingPhoto && PHOTO_RE.test(pendingPhoto)) state.studentPhotos[u] = pendingPhoto;
+                    else delete state.studentPhotos[u];
+                }
+                state.studentBadges[u] = pendingBadge;
+                persistAll(true);
+                window.closeEditProfilModal();
+                renderSiswaAvatarAndBadge();
+                renderSiswaGameLevels();
+                window.showToast('Profil diperbarui.');
+            };
+            window.removeStudentPhoto = (idx) => {
+                const s = (state.students[state.currentClassId] || [])[idx];
+                if (!s) return;
+                delete state.studentPhotos[s.username];
+                persistAll(true);
+                renderGuruKelasTab();
+                window.showToast('Foto profil ' + s.name + ' dihapus.');
+            };
+
+            // ================= KUIS: kesempatan & koreksi essay =================
+            let resultsTugasId = null;
+            let resultsCache = [];
+
+            function getAttemptInfo(t, u) {
+                const sub = state.submissions[t.id + '_' + u];
+                const allowed = Math.max(1, Number(t.maxAttempts) || 1) + ((sub && Number(sub.bonus)) || 0);
+                let used = 0;
+                if (sub) used = Number(sub.attempts) || ((typeof sub.score === 'number' || sub.status) ? 1 : 0);
+                return { sub, allowed, used };
+            }
+            function isSubmittedSub(sub) {
+                return !!sub && (typeof sub.score === 'number' || sub.status === 'pending' || sub.status === 'done' || sub.status === 'graded');
+            }
+            function tugasColKey(t) {
+                return safeKey(t.colName || t.title).toUpperCase();
+            }
+            function findStudentByUsername(u) {
+                for (const cid of Object.keys(state.students)) {
+                    const s = (state.students[cid] || []).find((x) => x.username === u);
+                    if (s) return { name: s.name, cid };
+                }
+                return { name: u, cid: '' };
+            }
+            function tugasSubEntries(t) {
+                const prefix = String(t.id) + '_';
+                return Object.keys(state.submissions).filter((k) => k.indexOf(prefix) === 0).map((k) => {
+                    const sub = state.submissions[k] || {};
+                    const u = sub.u || k.slice(prefix.length);
+                    const info = (sub.name && sub.cid) ? { name: sub.name, cid: sub.cid } : findStudentByUsername(u);
+                    return { key: k, sub, u, name: info.name, cid: info.cid };
+                });
+            }
+            function tugasSubmissionCount(t) { return tugasSubEntries(t).filter((e) => isSubmittedSub(e.sub)).length; }
+            function tugasPendingCount(t) { return tugasSubEntries(t).filter((e) => e.sub.status === 'pending').length; }
+
+            function renderTugasResults() {
+                const t = state.tugas.find((x) => x.id === resultsTugasId);
+                const box = document.getElementById('results-list');
+                if (!t || !box) return;
+                document.getElementById('results-title').textContent = 'Hasil & Koreksi: ' + t.title;
+                const entries = tugasSubEntries(t).sort((a, b) =>
+                    ((b.sub.status === 'pending') - (a.sub.status === 'pending')) || String(a.name).localeCompare(String(b.name)));
+                resultsCache = entries;
+                document.getElementById('results-sub').textContent =
+                    entries.length + ' siswa sudah memulai • ' + entries.filter((e) => e.sub.status === 'pending').length + ' menunggu koreksi';
+
+                if (entries.length === 0) {
+                    box.innerHTML = '<div class="theme-input border rounded-2xl p-5 text-center theme-muted font-bold">Belum ada siswa yang mengerjakan.</div>';
+                    return;
+                }
+                box.innerHTML = entries.map((e, i) => {
+                    const allowed = Math.max(1, Number(t.maxAttempts) || 1) + (Number(e.sub.bonus) || 0);
+                    const used = Number(e.sub.attempts) || 1;
+                    const hasScore = typeof e.sub.score === 'number';
+                    const statusLabel = e.sub.status === 'pending' ? 'Menunggu koreksi'
+                        : hasScore ? 'Nilai: ' + e.sub.score
+                        : 'Belum selesai';
+                    const cls = state.classes.find((c) => c.id === e.cid);
+                    let answersHtml = '';
+                    let scoring = '';
+                    if (t.type === 'ESSAY') {
+                        answersHtml = t.questions.map((q, qi) =>
+                            '<div class="theme-input border rounded-xl p-3"><p class="font-black">' + (qi + 1) + '. ' + escapeHtml(q.q) + '</p>' +
+                            '<p class="mt-1 whitespace-pre-wrap theme-muted font-semibold">' + escapeHtml((e.sub.answers && e.sub.answers[qi]) || '(kosong)') + '</p></div>'
+                        ).join('');
+                        scoring = '<div class="flex items-center gap-2"><input type="number" min="0" max="100" id="essay-score-' + i + '" value="' + (hasScore ? e.sub.score : '') + '" placeholder="0-100" class="theme-input border rounded-xl px-3 py-1.5 w-24 font-black text-center">' +
+                            '<button type="button" onclick="window.saveEssayScore(' + i + ')" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl font-black">Simpan Nilai</button></div>';
+                    }
+                    return '<div class="theme-card border rounded-2xl p-4 space-y-2">' +
+                        '<div class="flex flex-wrap items-center justify-between gap-2"><div>' +
+                        '<div class="font-black text-sm">' + escapeHtml(e.name) + '</div>' +
+                        '<div class="theme-muted text-[11px] font-bold">' + escapeHtml(cls ? cls.name : e.cid) + ' • Percobaan ' + used + '/' + allowed + ' • Pelanggaran: ' + (Number(e.sub.violations) || 0) + '</div></div>' +
+                        '<span class="theme-pill border px-2.5 py-0.5 rounded-full text-[11px] font-black">' + escapeHtml(statusLabel) + '</span></div>' +
+                        answersHtml +
+                        '<div class="flex flex-wrap items-center justify-between gap-2">' + (scoring || '<span></span>') +
+                        '<button type="button" onclick="window.grantRetake(' + i + ')" class="theme-input border px-3 py-1.5 rounded-xl font-black">+1 Kesempatan Ulang</button></div></div>';
+                }).join('');
+            }
+            window.openTugasResults = (id) => {
+                resultsTugasId = id;
+                renderTugasResults();
+                document.getElementById('modal-tugas-results').classList.remove('hidden');
+            };
+            window.closeTugasResults = () => {
+                resultsTugasId = null;
+                document.getElementById('modal-tugas-results').classList.add('hidden');
+                renderGuruTugasTab();
+            };
+            window.refreshTugasResults = async () => {
+                await window.syncCloudState(false);
+                renderTugasResults();
+            };
+            window.saveEssayScore = (i) => {
+                const e = resultsCache[i];
+                const t = state.tugas.find((x) => x.id === resultsTugasId);
+                if (!e || !t) return;
+                const v = parseFloat(document.getElementById('essay-score-' + i)?.value);
+                if (Number.isNaN(v) || v < 0 || v > 100) return window.showToast('Nilai harus berupa angka 0 sampai 100.');
+                const sub = state.submissions[e.key];
+                if (!sub) return;
+                sub.score = Math.round(v * 10) / 10;
+                sub.status = 'graded';
+                sub.gradedAt = Date.now();
+                const cid = e.cid || sub.cid;
+                if (cid) {
+                    const gKey = cid + '_' + e.u;
+                    if (!state.grades[gKey]) state.grades[gKey] = { cols: {}, uts: '', uas: '', diversi: '' };
+                    state.grades[gKey].cols[tugasColKey(t)] = sub.score;
+                    if (!state.gradeColumns.includes(tugasColKey(t))) state.gradeColumns.push(tugasColKey(t));
+                }
+                persistAll(true);
+                renderTugasResults();
+                window.showToast('Nilai ' + e.name + ' disimpan ke tabel Penilaian.');
+            };
+            window.grantRetake = (i) => {
+                const e = resultsCache[i];
+                if (!e) return;
+                const sub = state.submissions[e.key];
+                if (!sub) return;
+                sub.bonus = (Number(sub.bonus) || 0) + 1;
+                persistAll(true);
+                renderTugasResults();
+                window.showToast('Kesempatan ulang ditambahkan untuk ' + e.name + '.');
+            };
+
+            function localDateStr(d) {
+                d = d || new Date();
+                const p = (n) => String(n).padStart(2, '0');
+                return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+            }
+
+            function shuffleArray(arr) {
+                const a = arr.slice();
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            function safeKey(str) {
+                return String(str == null ? '' : str).replace(/[.#$\[\]\/]/g, ' ').replace(/\s+/g, ' ').trim();
+            }
 
             function escapeHtml(str) {
                 return String(str ?? '')
