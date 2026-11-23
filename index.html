@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MY SEJARAH — SMK PGRI 3 Randudongkal</title>
+    <link rel="icon" type="image/png" href="logo_mysejarah.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -102,6 +103,7 @@
         .theme-pill { background-color: var(--pill-bg); color: var(--text-main); border-color: var(--border-color); }
         .theme-primary-btn { background-color: var(--primary); color: #ffffff; }
         .theme-primary-btn:hover { background-color: var(--primary-hover); }
+        @media print { #modal-pdf-view, #modal-file-view { display: none !important; } }
 
         #history-bg-layer { opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
         html[data-theme="history"] #history-bg-layer { opacity: 1; }
@@ -251,6 +253,12 @@
                 <p class="text-[11px] theme-muted mt-1">Untuk pilihan ganda, nilai yang dipakai adalah nilai tertinggi. Guru bisa menambah kesempatan untuk siswa tertentu di tombol Hasil &amp; Koreksi.</p>
             </div>
 
+            <div class="text-xs">
+                <label class="block font-extrabold mb-1">Batas Pengerjaan (opsional)</label>
+                <input type="datetime-local" id="tugas-deadline-input" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold">
+                <p class="text-[11px] theme-muted mt-1">Setelah batas ini lewat, siswa tidak bisa memulai kuis lagi. Kosongkan jika tanpa batas. Jam mengikuti jam di perangkat Anda.</p>
+            </div>
+
             <div class="flex flex-wrap gap-6 text-xs font-extrabold border-b theme-border pb-3">
                 <label class="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" id="tugas-acak-soal" checked>
@@ -304,8 +312,9 @@
                 </div>
                 <label class="flex items-center gap-2 font-bold cursor-pointer">
                     <input type="checkbox" id="sem-reset-nilai" checked>
-                    <span>Kosongkan nilai & rekap presensi setelah diarsipkan</span>
+                    <span>Kosongkan nilai, rekap presensi (termasuk kolom pertemuan), dan catatan pengumpulan kuis</span>
                 </label>
+                <p class="text-[11px] theme-muted font-semibold">Data siswa, kelas, materi, tugas/kuis, dan poin TIDAK dihapus. Cadangan (.json) otomatis terunduh saat Anda menekan tombol 2.</p>
                 <button type="button" onclick="window.applyNewSemester()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-2xl">
                     2. Aktifkan Semester Baru
                 </button>
@@ -349,11 +358,55 @@
             <div class="flex items-center justify-between gap-2">
                 <h3 id="file-view-title" class="font-black text-sm"></h3>
                 <div class="flex gap-2 shrink-0">
-                    <button type="button" onclick="window.downloadCurrentViewFile()" class="theme-primary-btn px-3 py-1.5 rounded-xl text-xs font-black">Unduh</button>
+                    <button type="button" id="file-view-download" onclick="window.downloadCurrentViewFile()" class="theme-primary-btn px-3 py-1.5 rounded-xl text-xs font-black">Unduh</button>
                     <button type="button" onclick="window.closeFileView()" class="theme-input border px-3 py-1.5 rounded-xl text-xs font-bold">Tutup</button>
                 </div>
             </div>
-            <img id="file-view-img" alt="Pratinjau gambar materi" class="max-w-full mx-auto rounded-xl">
+            <img id="file-view-img" alt="Pratinjau gambar materi" draggable="false" oncontextmenu="return false" class="max-w-full mx-auto rounded-xl select-none">
+        </div>
+    </div>
+
+    <!-- Modal Reset Nilai Siswa -->
+    <div id="modal-reset-nilai" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b theme-border pb-3">
+                <h3 class="font-black text-base">Reset Nilai Siswa</h3>
+                <button type="button" onclick="window.closeResetNilai()" class="theme-input border px-3 py-1 rounded-xl text-xs font-bold">Batal</button>
+            </div>
+            <p class="text-xs font-bold">Siswa: <span id="reset-nilai-name" class="font-black"></span></p>
+            <div class="space-y-2 text-xs font-bold">
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="rn-quiz" checked class="mt-0.5"><span>Hasil kuis &amp; tugas (nilai kuis di tabel, catatan pengumpulan, jawaban essay)</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="rn-poin" checked class="mt-0.5"><span>Poin game, klaim harian, dan kemajuan level</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="rn-manual" class="mt-0.5"><span>Semua nilai manual (UTS, UAS, Diversi, kolom tugas yang Anda isi sendiri)</span></label>
+                <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" id="rn-hadir" class="mt-0.5"><span>Presensi siswa ini</span></label>
+            </div>
+            <p class="text-[11px] theme-muted font-semibold">Tindakan ini tidak bisa dibatalkan. Akun dan nama siswa tidak dihapus.</p>
+            <button type="button" onclick="window.confirmResetNilai()" class="w-full bg-red-700 hover:bg-red-600 text-white font-black py-3 rounded-2xl text-xs shadow-md">Reset yang Dipilih</button>
+        </div>
+    </div>
+
+    <!-- Peringatan keluar dari kuis -->
+    <div id="modal-quiz-warning" class="hidden fixed inset-0 z-[96] bg-black/85 flex items-center justify-center p-4">
+        <div class="theme-card border-2 border-red-600 rounded-3xl max-w-md w-full p-6 space-y-4 text-center shadow-2xl">
+            <div class="text-4xl">⚠️</div>
+            <h3 class="font-black text-lg text-red-700">PERINGATAN!</h3>
+            <p id="quiz-warning-text" class="text-sm font-bold"></p>
+            <button type="button" onclick="window.closeQuizWarning()" class="w-full bg-red-700 hover:bg-red-600 text-white font-black py-3 rounded-2xl text-sm">Saya mengerti, kembali ke kuis</button>
+        </div>
+    </div>
+
+    <!-- Penampil PDF materi -->
+    <div id="modal-pdf-view" class="hidden fixed inset-0 z-[90] bg-black/85 flex items-center justify-center p-3 sm:p-6">
+        <div class="theme-card border rounded-3xl w-full max-w-3xl flex flex-col max-h-full shadow-2xl">
+            <div class="flex items-center justify-between gap-2 p-3 border-b theme-border">
+                <h3 id="pdf-view-title" class="font-black text-sm truncate"></h3>
+                <div class="flex gap-2 shrink-0">
+                    <button type="button" id="pdf-view-download" onclick="window.downloadCurrentViewFile()" class="theme-primary-btn px-3 py-1.5 rounded-xl text-xs font-black">Unduh</button>
+                    <button type="button" onclick="window.closePdfView()" class="theme-input border px-3 py-1.5 rounded-xl text-xs font-bold">Tutup</button>
+                </div>
+            </div>
+            <div id="pdf-view-status" class="text-[11px] theme-muted font-semibold px-3 pt-2"></div>
+            <div id="pdf-view-pages" class="overflow-y-auto p-3 space-y-3 select-none" oncontextmenu="return false"></div>
         </div>
     </div>
 
@@ -370,7 +423,22 @@
                     <button type="button" onclick="window.closeTugasResults()" class="theme-input border px-3 py-1.5 rounded-xl text-xs font-bold">Tutup</button>
                 </div>
             </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <select id="results-jenjang" onchange="window.onResultsFilter('jenjang')" class="theme-input border rounded-xl px-3 py-1.5 font-black"></select>
+                <select id="results-class" onchange="window.onResultsFilter('class')" class="theme-input border rounded-xl px-3 py-1.5 font-black min-w-[150px]"></select>
+                <select id="results-sort" onchange="window.onResultsFilter('sort')" class="theme-input border rounded-xl px-3 py-1.5 font-black">
+                    <option value="absen">Urutan: sesuai absen</option>
+                    <option value="first">Pengumpul tercepat</option>
+                    <option value="last">Pengumpul terakhir</option>
+                    <option value="scoreDesc">Nilai tertinggi</option>
+                    <option value="scoreAsc">Nilai terendah</option>
+                    <option value="name">Nama A-Z</option>
+                    <option value="viol">Pelanggaran terbanyak</option>
+                    <option value="pending">Menunggu koreksi dulu</option>
+                </select>
+            </div>
             <div id="results-list" class="space-y-3 text-xs"></div>
+            <div id="results-missing" class="space-y-2 text-xs border-t theme-border pt-3"></div>
         </div>
     </div>
 
@@ -407,15 +475,7 @@
     <header class="theme-card border-b sticky top-0 z-40 shadow-sm backdrop-blur-md relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl theme-primary-btn flex items-center justify-center shadow-md shrink-0">
-                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2L9 6h6l-3-4z"/>
-                        <path d="M7 6h10l-1 4H8L7 6z"/>
-                        <path d="M5 10h14l-1.5 5h-11L5 10z"/>
-                        <path d="M3 15h18v4H3v-4z"/>
-                        <path d="M10 19v-4h4v4"/>
-                    </svg>
-                </div>
+                <img src="logo_mysejarah.png" alt="Logo MY SEJARAH" width="48" height="48" class="w-12 h-12 object-contain shrink-0">
                 <div>
                     <div class="font-brand font-extrabold text-lg sm:text-xl leading-none brand-title-color tracking-tight flex items-center gap-2">
                         <span>MY SEJARAH</span>
@@ -474,6 +534,8 @@
                         </div>
                     </div>
 
+                    <p class="text-[11px] theme-muted font-semibold">Pertama kali membuka? Klik <b>Daftar</b>, pilih kelas dan nama lengkap Anda, lalu buat username dan password sendiri.</p>
+
                     <div class="grid sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-extrabold theme-muted mb-1">1. Jenjang</label>
@@ -496,6 +558,7 @@
                         <select id="daftar-nama-select" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
                             <option value="">-- Pilih Nama Siswa --</option>
                         </select>
+                        <p id="daftar-nama-hint" class="text-[11px] theme-muted font-semibold mt-1"></p>
                     </div>
 
                     <div class="grid sm:grid-cols-2 gap-3">
@@ -508,6 +571,12 @@
                             <input type="password" id="auth-password" autocomplete="new-password" placeholder="Password siswa..." class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
                         </div>
                     </div>
+
+                    <div id="wrap-daftar-pass2" class="hidden">
+                        <label class="block text-xs font-extrabold theme-muted mb-1">Ulangi Password</label>
+                        <input type="password" id="auth-password2" autocomplete="new-password" placeholder="Ketik ulang password..." class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+                    </div>
+                    <label class="flex items-center gap-2 text-[11px] font-bold theme-muted cursor-pointer"><input type="checkbox" onchange="window.togglePasswordVisibility(this.checked)"><span>Tampilkan password</span></label>
 
                     <button type="button" id="btn-submit-siswa-auth" onclick="window.handleSiswaAuth()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3.5 rounded-2xl text-xs shadow-lg transition">
                         Masuk Ruang Belajar Siswa
@@ -619,7 +688,6 @@
                                     <th class="py-3 px-3">NO</th>
                                     <th class="py-3 px-3">NAMA SISWA</th>
                                     <th class="py-3 px-3">USERNAME</th>
-                                    <th class="py-3 px-3">PASSWORD</th>
                                     <th class="py-3 px-3">STATUS AKUN</th>
                                     <th class="py-3 px-3 text-right">AKSI</th>
                                 </tr>
@@ -1051,6 +1119,7 @@
                 semesterLabel: 'Ganjil 2026/2027',
                 guruPinHash: null,
                 guruPin: null,
+                accountsV2: false,
                 kkm: 70,
                 currentClassId: 'XI-AK-1',
                 selectedBab: 'BAB 1',
@@ -1060,11 +1129,11 @@
                 ],
                 students: {
                     'XI-AK-1': [
-                        { name: 'Citra Dewi', username: 'citra', passHash: null, registered: true },
-                        { name: 'CIKA', username: 'cika', passHash: null, registered: true }
+                        { name: 'Citra Dewi', username: 'citra', passHash: null, registered: false },
+                        { name: 'CIKA', username: 'cika', passHash: null, registered: false }
                     ],
                     'X-AK-1': [
-                        { name: 'Ahmad Dahlan', username: 'ahmad', passHash: null, registered: true },
+                        { name: 'Ahmad Dahlan', username: 'ahmad', passHash: null, registered: false },
                         { name: 'Budi Santoso', username: 'budi', passHash: null, registered: false }
                     ]
                 },
@@ -1212,6 +1281,7 @@
                     const snapshot = JSON.stringify({
                         semesterLabel: state.semesterLabel,
                         guruPinHash: state.guruPinHash,
+                        accountsV2: state.accountsV2,
                         guruPin: state.guruPin,
                         kkm: state.kkm,
                         currentClassId: state.currentClassId,
@@ -1252,11 +1322,19 @@
                     if (data.semesterLabel) state.semesterLabel = String(data.semesterLabel);
                     if (data.guruPin) state.guruPin = String(data.guruPin);
                     if (data.guruPinHash) state.guruPinHash = String(data.guruPinHash);
+                    if (data.accountsV2) state.accountsV2 = true;
                     if (typeof data.kkm === 'number' && data.kkm > 0) state.kkm = data.kkm;
                     if (data.currentClassId) state.currentClassId = String(data.currentClassId);
                     if (data.selectedBab) state.selectedBab = String(data.selectedBab);
                     if (Array.isArray(data.classes) && data.classes.length > 0) state.classes = data.classes;
-                    if (data.students && typeof data.students === 'object') state.students = data.students;
+                    if (data.students && typeof data.students === 'object') {
+                        state.students = data.students;
+                        Object.keys(state.students).forEach((cid) => {
+                            const v = state.students[cid];
+                            if (Array.isArray(v)) state.students[cid] = v.filter(Boolean);
+                            else state.students[cid] = (v && typeof v === 'object') ? Object.keys(v).sort((a, b) => Number(a) - Number(b)).map((k) => v[k]).filter(Boolean) : [];
+                        });
+                    }
                     if (Array.isArray(data.meetings) && data.meetings.length > 0) state.meetings = data.meetings;
                     if (data.attendance && typeof data.attendance === 'object') state.attendance = data.attendance;
                     if (Array.isArray(data.gradeColumns) && data.gradeColumns.length > 0) state.gradeColumns = data.gradeColumns;
@@ -1289,6 +1367,7 @@
                         if (!data.studentPhotos) state.studentPhotos = {};
                         if (!data.guruPinHash) state.guruPinHash = null;
                         if (!data.guruPin) state.guruPin = null;
+                        if (!data.accountsV2) state.accountsV2 = false;
                         if (!Array.isArray(data.materi)) state.materi = [];
                         if (!Array.isArray(data.tugas)) state.tugas = [];
                         if (!Array.isArray(data.gradeColumns)) state.gradeColumns = [];
@@ -1324,6 +1403,7 @@
                 return {
                     semesterLabel: state.semesterLabel,
                     guruPinHash: state.guruPinHash,
+                    accountsV2: state.accountsV2,
                     kkm: state.kkm,
                     currentClassId: state.currentClassId,
                     selectedBab: state.selectedBab,
@@ -1348,7 +1428,21 @@
                 const flat = {};
                 Object.keys(payload).forEach((key) => {
                     const val = payload[key];
-                    if (SYNC_MAP_KEYS.includes(key) && val && typeof val === 'object' && !Array.isArray(val)) {
+                    if (key === 'students' && val && typeof val === 'object' && !Array.isArray(val)) {
+                        // satu siswa = satu jalur data, supaya pendaftaran siswa tidak saling menimpa
+                        Object.keys(val).forEach((cid) => {
+                            const arr = val[cid];
+                            if (Array.isArray(arr)) {
+                                arr.forEach((st, i) => {
+                                    const s = JSON.stringify(st);
+                                    flat['students/' + cid + '/' + i] = s === undefined ? 'null' : s;
+                                });
+                            } else {
+                                const s = JSON.stringify(arr);
+                                flat['students/' + cid] = s === undefined ? 'null' : s;
+                            }
+                        });
+                    } else if (SYNC_MAP_KEYS.includes(key) && val && typeof val === 'object' && !Array.isArray(val)) {
                         Object.keys(val).forEach((child) => {
                             const s = JSON.stringify(val[child]);
                             flat[key + '/' + child] = s === undefined ? 'null' : s;
@@ -1497,6 +1591,7 @@
                 const isDaftar = mode === 'daftar';
                 document.getElementById('siswa-auth-heading').textContent = isDaftar ? 'Daftar Siswa' : 'Login Siswa';
                 document.getElementById('wrap-daftar-nama').classList.toggle('hidden', !isDaftar);
+                document.getElementById('wrap-daftar-pass2')?.classList.toggle('hidden', !isDaftar);
                 document.getElementById('btn-submit-siswa-auth').textContent = isDaftar ? 'Daftar Akun Siswa' : 'Masuk Ruang Belajar Siswa';
                 document.getElementById('tab-siswa-masuk').className = isDaftar ? 'px-3 py-1 rounded-lg theme-muted' : 'px-3 py-1 rounded-lg bg-emerald-600 text-white';
                 document.getElementById('tab-siswa-daftar').className = isDaftar ? 'px-3 py-1 rounded-lg bg-emerald-700 text-white' : 'px-3 py-1 rounded-lg theme-muted';
@@ -1515,20 +1610,58 @@
             window.onAuthKelasChange = () => {
                 const cid = document.getElementById('auth-kelas').value;
                 const nSel = document.getElementById('daftar-nama-select');
-                nSel.innerHTML = '<option value="">-- Pilih Nama Siswa --</option>';
-                (state.students[cid] || []).forEach((s, idx) => {
-                    nSel.innerHTML += `<option value="${idx}">${escapeHtml(s.name)}</option>`;
+                const list = state.students[cid] || [];
+                const open = list.map((s, idx) => ({ s, idx })).filter((x) => !x.s.registered);
+                nSel.innerHTML = '<option value="">-- Pilih Nama Siswa --</option>' +
+                    open.map((x) => `<option value="${x.idx}">${escapeHtml(x.s.name)}</option>`).join('');
+                const hint = document.getElementById('daftar-nama-hint');
+                if (hint) {
+                    hint.textContent = !cid ? '' : (list.length > 0 && open.length === 0
+                        ? 'Semua siswa di kelas ini sudah mendaftar. Jika ada yang belum, minta guru mereset.'
+                        : open.length + ' nama belum mendaftar. Nama yang sudah mendaftar tidak ditampilkan.');
+                }
+            };
+
+            window.togglePasswordVisibility = (show) => {
+                ['auth-password', 'auth-password2'].forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) el.type = show ? 'text' : 'password';
                 });
             };
+
+            function completeSiswaLogin(cid, found, pass) {
+                state.activeSession = { role: 'siswa', cid, username: found.username, name: found.name };
+                saveSession({ role: 'siswa', cid, username: found.username, secret: pass, tab: 'game' });
+                ['auth-password', 'auth-password2', 'auth-username'].forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+                if (!state.gameProgress[found.username]) {
+                    state.gameProgress[found.username] = { passedLevel: 0, gamePts: 0, loginPts: 1, bonusPts: 0 };
+                    persistAll(true);
+                }
+                showSection('view-siswa');
+                renderSiswaDashboard();
+                window.showToast(`Selamat datang, ${found.name}!`);
+            }
 
             window.handleSiswaAuth = async () => {
                 const cid = document.getElementById('auth-kelas').value;
                 const uname = (document.getElementById('auth-username').value || '').trim().toLowerCase();
                 const pass = (document.getElementById('auth-password').value || '').trim();
+                const pass2 = (document.getElementById('auth-password2')?.value || '').trim();
+                if (!cid) return window.showToast('Pilih jenjang dan kelas terlebih dahulu.');
 
-                if (!cid || !uname || !pass) return window.showToast('Lengkapi kelas, username, dan password.');
+                // Catat nama yang dipilih SEBELUM data disegarkan dari Firebase
+                let selName = '';
+                if (siswaAuthMode === 'daftar') {
+                    const iv = document.getElementById('daftar-nama-select').value;
+                    if (iv === '') return window.showToast('Pilih nama lengkap Anda.');
+                    selName = ((state.students[cid] || [])[Number(iv)] || {}).name || '';
+                    if (!selName) return window.showToast('Pilih nama lengkap Anda.');
+                }
+                if (!uname || !pass) return window.showToast('Lengkapi username dan password.');
 
-                // Ambil data terbaru dari Firebase sebelum memeriksa akun
                 await window.syncCloudState(false);
                 if (firebaseConfig.databaseUrl && !cloudReady) {
                     return window.showToast('Belum bisa terhubung ke server. Periksa internet lalu coba lagi.');
@@ -1536,40 +1669,14 @@
                 const list = state.students[cid] || [];
 
                 if (siswaAuthMode === 'daftar') {
-                    const idxVal = document.getElementById('daftar-nama-select').value;
-                    if (idxVal === '') return window.showToast('Pilih nama lengkap Anda.');
-                    const target = list[Number(idxVal)];
-                    if (!target) return window.showToast('Data siswa tidak ditemukan.');
-                    if (target.registered && isPersonalized(target)) {
-                        return window.showToast('Akun ini sudah diaktifkan. Jika lupa password, minta guru mereset.');
-                    }
-                    if (!/^[a-z0-9_-]+$/.test(uname)) {
-                        return window.showToast('Username hanya boleh huruf kecil, angka, tanda - dan _ (tanpa spasi/titik).');
-                    }
-
-                    // Cegah username ganda di kelas yang sama
-                    const duplicate = list.some((item, idx) => idx !== Number(idxVal) && item.username.toLowerCase() === uname);
-                    if (duplicate) return window.showToast('Username sudah dipakai siswa lain di kelas ini.');
-
-                    if (pass.length < 4) return window.showToast('Password minimal 4 karakter.');
-                    try {
-                        target.passHash = await hashSecret(pass);
-                    } catch (e) {
-                        return window.showToast('Browser tidak mendukung pengamanan password. Gunakan browser terbaru dan alamat https.');
-                    }
-                    delete target.password;
-                    target.username = uname;
-                    target.registered = true;
-                    persistAll(true);
-                    window.onAuthKelasChange();
-                    document.getElementById('auth-password').value = '';
-                    window.setSiswaAuthMode('masuk');
-                    return window.showToast(`Akun ${target.name} terdaftar! Silakan masuk.`);
+                    const created = await registerStudent(cid, selName, uname, pass, pass2);
+                    if (!created) return;
+                    return completeSiswaLogin(cid, created, pass);
                 }
 
                 const lockMsg = loginLockMessage('siswa');
                 if (lockMsg) return window.showToast(lockMsg);
-                const found = list.find((s) => (s.username || '').trim().toLowerCase() === uname);
+                const found = list.find((s) => s.registered !== false && (s.username || '').trim().toLowerCase() === uname);
                 let passOk = false;
                 try {
                     passOk = found ? await verifyStudentPassword(found, pass) : false;
@@ -1578,32 +1685,22 @@
                 }
                 if (!passOk) {
                     registerLoginFail('siswa');
-                    return window.showToast('Username atau password salah.');
+                    return window.showToast('Username atau password salah. Belum punya akun? Klik Daftar.');
                 }
                 registerLoginOk('siswa');
+                let changed = finalizeRename(cid, found);
                 if (!found.passHash && found.password) {
                     // migrasi password lama (teks biasa) menjadi hash
                     let newHash = null;
-                    if (found.password !== '123') {
-                        try { newHash = await hashSecret(pass); } catch (e) { newHash = undefined; }
-                    }
-                    if (newHash !== undefined) {
+                    try { newHash = await hashSecret(pass); } catch (e) { newHash = undefined; }
+                    if (newHash !== undefined && newHash !== null) {
                         found.passHash = newHash;
                         delete found.password;
-                        persistAll(true);
+                        changed = true;
                     }
                 }
-
-                state.activeSession = { role: 'siswa', cid, username: found.username, name: found.name };
-                saveSession({ role: 'siswa', cid, username: found.username, secret: pass, tab: 'game' });
-                document.getElementById('auth-password').value = '';
-                if (!state.gameProgress[found.username]) {
-                    state.gameProgress[found.username] = { passedLevel: 0, gamePts: 0, loginPts: 1, bonusPts: 0 };
-                    persistAll(true);
-                }
-                showSection('view-siswa');
-                renderSiswaDashboard();
-                window.showToast(`Selamat datang, ${found.name}!`);
+                if (changed) persistAll(true);
+                completeSiswaLogin(cid, found, pass);
             };
 
             window.handleGuruLogin = async () => {
@@ -1631,6 +1728,7 @@
                 showSection('view-guru');
                 window.switchGuruTab('kelas');
                 window.showToast('Masuk Dashboard Guru / Pengajar.');
+                maybeMigrateAccountsV2();
                 secureLegacyData(pin);
                 updatePinWarning(true);
             };
@@ -1640,9 +1738,8 @@
                 clearSession();
                 activeQuizObj = null;
                 activeQuizRuntime = [];
-                document.removeEventListener('visibilitychange', onQuizHidden);
-                window.onbeforeunload = null;
-                ['auth-username', 'auth-password', 'auth-pin-guru', 'dialog-input'].forEach((id) => {
+                removeQuizListeners();
+                ['auth-username', 'auth-password', 'auth-password2', 'auth-pin-guru', 'dialog-input'].forEach((id) => {
                     const el = document.getElementById(id);
                     if (el) el.value = '';
                 });
@@ -1742,29 +1839,29 @@
             function renderGuruKelasTab() {
                 syncClassDropdowns();
                 const list = state.students[state.currentClassId] || [];
-                document.getElementById('daftar-siswa-heading').textContent = `Daftar Siswa (${state.currentClassId})`;
-                document.getElementById('daftar-siswa-count-pill').textContent = `${list.length} Siswa`;
+                const nReg = list.filter((s) => s.registered).length;
+                document.getElementById('daftar-siswa-heading').textContent = `Daftar Siswa (${state.currentClassId || '-'})`;
+                document.getElementById('daftar-siswa-count-pill').textContent = `${list.length} Siswa • ${nReg} sudah mendaftar`;
 
                 const tbody = document.getElementById('guru-students-tbody');
                 tbody.innerHTML = list.length === 0
-                    ? `<tr><td colspan="6" class="py-6 text-center theme-muted font-bold">Belum ada siswa di kelas ini.</td></tr>`
+                    ? `<tr><td colspan="5" class="py-6 text-center theme-muted font-bold">Belum ada siswa di kelas ini.</td></tr>`
                     : list.map((s, i) => `
                         <tr>
                             <td class="py-3 px-3 font-bold">${i + 1}</td>
                             <td class="py-3 px-3 font-black"><div class="flex items-center gap-2">${tinyAvatar(s.username)}<span>${escapeHtml(s.name)}</span></div></td>
-                            <td class="py-3 px-3 font-mono">${escapeHtml(s.username)}</td>
-                            <td class="py-3 px-3 text-[11px] font-bold theme-muted">${isPersonalized(s) ? 'Sudah diganti siswa' : 'Password awal: 123'}</td>
+                            <td class="py-3 px-3 font-mono">${s.registered ? escapeHtml(s.username) : '<span class="theme-muted">—</span>'}</td>
                             <td class="py-3 px-3">
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-black ${s.registered ? 'bg-emerald-500/20 text-emerald-800' : 'bg-amber-500/20 text-amber-800'}">
-                                    ${s.registered ? 'Terdaftar' : 'Belum Aktif'}
+                                    ${s.registered ? 'Sudah mendaftar' : 'Belum mendaftar'}
                                 </span>
+                                ${s.registered && s.registeredAt ? `<div class="text-[10px] theme-muted font-semibold mt-0.5">${escapeHtml(formatDateTime(s.registeredAt))}</div>` : ''}
                             </td>
                             <td class="py-3 px-3 text-right">
-                                <div class="inline-flex items-center gap-1.5">
+                                <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
                                     ${getSafePhoto(s.username) ? `<button type="button" onclick="window.removeStudentPhoto(${i})" title="Hapus Foto Profil" class="w-8 h-8 rounded-xl bg-red-500/20 text-red-700 inline-flex items-center justify-center hover:opacity-80"><i data-lucide="image-off" class="w-3.5 h-3.5"></i></button>` : ''}
-                                    <button type="button" onclick="window.resetStudentPassword(${i})" title="Reset Password ke 123" class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-800 inline-flex items-center justify-center hover:opacity-80">
-                                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                                    </button>
+                                    <button type="button" onclick="window.resetStudentPassword(${i})" title="Kosongkan akun: siswa mendaftar ulang" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-800 text-[11px] font-black hover:opacity-80">Reset Password</button>
+                                    <button type="button" onclick="window.openResetNilai(${i})" title="Hapus nilai/poin siswa ini" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 text-sky-800 text-[11px] font-black hover:opacity-80">Reset Nilai</button>
                                     <button type="button" onclick="window.removeStudent(${i})" title="Hapus Siswa" class="w-8 h-8 rounded-xl bg-red-500/20 text-red-700 inline-flex items-center justify-center hover:opacity-80">
                                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                     </button>
@@ -1812,33 +1909,91 @@
                 if (!raw) return window.showToast('Isi nama siswa terlebih dahulu.');
                 if (!state.currentClassId) return window.showToast('Pilih kelas terlebih dahulu.');
                 if (!state.students[state.currentClassId]) state.students[state.currentClassId] = [];
-                const existingUsernames = new Set(state.students[state.currentClassId].map((x) => (x.username || '').toLowerCase()));
-
-                raw.split('\n').map((x) => x.trim()).filter(Boolean).forEach((name, i) => {
-                    const base = name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'siswa';
-                    let candidate = base;
-                    let counter = i + 1;
-                    while (existingUsernames.has(candidate)) {
-                        candidate = `${base}${counter++}`;
-                    }
-                    existingUsernames.add(candidate);
-                    state.students[state.currentClassId].push({ name, username: candidate, passHash: null, registered: true });
+                raw.split('\n').map((x) => x.trim()).filter(Boolean).forEach((name) => {
+                    state.students[state.currentClassId].push({ name, username: newPlaceholderUsername(), passHash: null, registered: false });
                 });
                 document.getElementById('bulk-student-names').value = '';
                 window.toggleAddStudentsModal(false);
                 persistAll(true);
                 renderGuruKelasTab();
-                window.showToast('Siswa berhasil ditambahkan ke kelas.');
+                window.showToast('Siswa ditambahkan. Mereka mendaftar sendiri lewat tombol Daftar di halaman depan.');
             };
 
             window.resetStudentPassword = (idx) => {
+                const cid = state.currentClassId;
+                const s = (state.students[cid] || [])[idx];
+                if (!s) return;
+                window.openDialog('Reset Password?',
+                    'Akun ' + s.name + ' akan dikosongkan. Siswa harus mendaftar ulang (pilih nama lagi lalu buat username dan password baru). Nama, nilai, dan poin tetap aman. Lanjutkan?',
+                    false, () => {
+                        const nu = newPlaceholderUsername();
+                        if (s.username) renameStudentUsername(cid, s.username, nu);
+                        s.username = nu;
+                        s.passHash = null;
+                        delete s.password;
+                        delete s.prevUsername;
+                        s.registered = false;
+                        delete s.registeredAt;
+                        persistAll(true);
+                        renderGuruKelasTab();
+                        window.showToast('Akun ' + s.name + ' dikosongkan. Siswa bisa mendaftar ulang.');
+                    });
+            };
+
+            let resetNilaiIdx = -1;
+            window.openResetNilai = (idx) => {
                 const s = (state.students[state.currentClassId] || [])[idx];
                 if (!s) return;
-                s.passHash = null;
-                delete s.password;
+                resetNilaiIdx = idx;
+                document.getElementById('reset-nilai-name').textContent = s.name;
+                document.getElementById('rn-quiz').checked = true;
+                document.getElementById('rn-poin').checked = true;
+                document.getElementById('rn-manual').checked = false;
+                document.getElementById('rn-hadir').checked = false;
+                document.getElementById('modal-reset-nilai').classList.remove('hidden');
+            };
+            window.closeResetNilai = () => {
+                resetNilaiIdx = -1;
+                document.getElementById('modal-reset-nilai').classList.add('hidden');
+            };
+            window.confirmResetNilai = () => {
+                const cid = state.currentClassId;
+                const s = (state.students[cid] || [])[resetNilaiIdx];
+                if (!s) return window.closeResetNilai();
+                const u = s.username;
+                const done = [];
+                if (document.getElementById('rn-quiz').checked) {
+                    const subRe = new RegExp('^\\d+_' + escRe(u) + '$');
+                    Object.keys(state.submissions).forEach((k) => {
+                        if (!subRe.test(k)) return;
+                        const sub = state.submissions[k];
+                        if (!sub || !sub.cid || sub.cid === cid) delete state.submissions[k];
+                    });
+                    const g = state.grades[cid + '_' + u];
+                    if (g && g.cols) state.tugas.forEach((t) => { delete g.cols[tugasColKey(t)]; });
+                    done.push('hasil kuis/tugas');
+                }
+                if (document.getElementById('rn-poin').checked) {
+                    delete state.gameProgress[u];
+                    Object.keys(state.dailyClaimed).forEach((k) => { if (k.indexOf(u + '_') === 0) delete state.dailyClaimed[k]; });
+                    done.push('poin game');
+                }
+                if (document.getElementById('rn-manual').checked) {
+                    delete state.grades[cid + '_' + u];
+                    done.push('nilai manual (UTS, UAS, Diversi, kolom tugas)');
+                }
+                if (document.getElementById('rn-hadir').checked) {
+                    const attRe = new RegExp('^' + escRe(cid) + '_m_?\\d+_' + escRe(u) + '$');
+                    Object.keys(state.attendance).forEach((k) => { if (attRe.test(k)) delete state.attendance[k]; });
+                    if (draftAttendance) Object.keys(draftAttendance).forEach((k) => { if (attRe.test(k)) delete draftAttendance[k]; });
+                    done.push('presensi');
+                }
+                window.closeResetNilai();
+                if (!done.length) return window.showToast('Tidak ada yang dipilih.');
                 persistAll(true);
                 renderGuruKelasTab();
-                window.showToast(`Password ${s.name} direset menjadi 123.`);
+                renderGuruPenilaianTab();
+                window.showToast('Reset untuk ' + s.name + ': ' + done.join(', ') + '.');
             };
 
             window.removeStudent = (idx) => {
@@ -2161,6 +2316,7 @@
                 if (link && !safeLink(link)) return window.showToast('Link harus diawali http:// atau https://');
 
                 const files = pendingMateriFiles.slice();
+                const modes = pendingMateriModes.slice();
                 const metas = [];
                 const btn = document.getElementById('btn-add-materi');
                 if (files.length) {
@@ -2176,7 +2332,7 @@
                             if (prepared.size > MATERI_MAX_FILE) throw new Error('toobig:' + files[i].name);
                             const fid = 'f' + Date.now().toString(36) + '_' + i + Math.random().toString(36).slice(2, 7);
                             await uploadFileToCloud(fid, prepared);
-                            metas.push({ id: fid, name: prepared.name, size: prepared.size });
+                            metas.push({ id: fid, name: prepared.name, size: prepared.size, mode: isViewableExt(fileExt(prepared.name)) ? (modes[i] || 'both') : 'download' });
                         }
                     } catch (e) {
                         metas.forEach((m) => deleteFileFromCloud(m.id));
@@ -2194,6 +2350,7 @@
                 document.getElementById('materi-desc-input').value = '';
                 document.getElementById('materi-link-input').value = '';
                 pendingMateriFiles = [];
+                pendingMateriModes = [];
                 renderPendingMateriFiles();
                 persistAll(true);
                 renderGuruMateriTab();
@@ -2274,6 +2431,12 @@
                             </div>
                             <h4 class="font-black text-sm">${escapeHtml(t.title)}</h4>
                             <p class="text-xs theme-muted">${t.questions.length} Soal • ${Math.max(1, Number(t.maxAttempts) || 1)}× kesempatan • Kolom Penilaian: <strong>${escapeHtml(t.colName || t.title)}</strong></p>
+                            <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                                <span class="theme-muted">Batas pengerjaan:</span>
+                                <input type="datetime-local" id="dl-${t.id}" value="${toLocalInput(t.deadline)}" class="theme-input border rounded-lg px-2 py-1 font-bold">
+                                <button type="button" onclick="window.saveDeadline(${t.id})" class="theme-pill border px-2.5 py-1 rounded-lg font-black">Simpan</button>
+                                ${t.deadline ? `<button type="button" onclick="window.clearDeadline(${t.id})" class="text-red-700 font-black">Hapus batas</button>` : '<span class="theme-muted">(tanpa batas)</span>'}
+                            </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="window.openTugasResults(${t.id})" class="theme-primary-btn text-xs font-black px-3 py-1.5 rounded-xl">Hasil &amp; Koreksi (${tugasSubmissionCount(t)})${tugasPendingCount(t) ? ` • ${tugasPendingCount(t)} menunggu` : ''}</button>
@@ -2325,6 +2488,7 @@
                     type,
                     weight,
                     maxAttempts: Math.max(1, Math.min(10, Number(document.getElementById('tugas-attempts-input')?.value) || 1)),
+                    deadline: parseDeadline(document.getElementById('tugas-deadline-input')?.value),
                     acakSoal: !!document.getElementById('tugas-acak-soal')?.checked,
                     acakOpsi: !!document.getElementById('tugas-acak-opsi')?.checked,
                     questions
@@ -2483,10 +2647,13 @@
                 state.semesterLabel = newLabel;
                 document.getElementById('active-semester-badge').textContent = newLabel;
                 if (document.getElementById('sem-reset-nilai').checked) {
+                    try { window.downloadBackupJson(); } catch (e) {}   // cadangan otomatis sebelum dikosongkan
                     state.grades = {};
                     state.attendance = {};
                     draftAttendance = {};
                     state.submissions = {};
+                    state.meetings = [{ id: 'm_' + Date.now(), date: localDateStr(), jp: 2 }];
+                    attendanceDirty = false;
                 }
                 window.toggleSemesterModal(false);
                 persistAll(true);
@@ -2863,13 +3030,80 @@
                 window.showToast(changingUser ? 'Username' + (p1 ? ' dan password' : '') + ' berhasil diubah. Gunakan username baru saat masuk.' : 'Password berhasil diubah.');
             };
 
-            function onQuizHidden() {
-                if (!activeQuizObj || !document.hidden) return;
+            // ================= DETEKSI MENINGGALKAN HALAMAN KUIS =================
+            let quizAway = false;
+            let quizAwayKind = '';
+            function recordQuizViolation(kind) {
+                if (!activeQuizObj || !state.activeSession || quizAway) return;
+                quizAway = true;
+                quizAwayKind = kind;
                 quizViolations += 1;
-                document.getElementById('runner-violations').textContent = String(quizViolations);
-                window.showToast(`Peringatan pindah layar (${quizViolations}/3)!`);
-                if (quizViolations >= 3) window.submitSiswaQuiz(true);
+                const counter = document.getElementById('runner-violations');
+                if (counter) counter.textContent = String(quizViolations);
+                const key = `${activeQuizObj.id}_${state.activeSession.username}`;
+                const sub = state.submissions[key];
+                if (sub) {
+                    sub.viol = Array.isArray(sub.viol) ? sub.viol : [];
+                    sub.viol.push({ t: Date.now(), k: kind, a: Number(sub.attempts) || 1 });
+                    if (sub.viol.length > 30) sub.viol.shift();
+                    sub.violations = quizViolations;
+                    persistAll(true);
+                }
+                if (quizViolations >= 3) {
+                    window.showToast('Jawaban dikumpulkan otomatis karena 3 kali meninggalkan halaman kuis.');
+                    window.submitSiswaQuiz(true);
+                }
             }
+            function onQuizBack() {
+                if (!quizAway) return;
+                quizAway = false;
+                if (!activeQuizObj) return;
+                const left = Math.max(0, 3 - quizViolations);
+                const txt = document.getElementById('quiz-warning-text');
+                if (txt) {
+                    txt.textContent = 'Anda terdeteksi meninggalkan halaman kuis (' + (quizAwayKind === 'tab' ? 'pindah tab atau keluar aplikasi' : 'membuka jendela lain') +
+                        '). Pelanggaran ' + quizViolations + ' dari 3. ' + (left > 0 ? 'Jika mencapai 3, jawaban otomatis dikumpulkan.' : '');
+                }
+                document.getElementById('modal-quiz-warning')?.classList.remove('hidden');
+            }
+            function onQuizVisibility() {
+                if (document.hidden) recordQuizViolation('tab');
+                else onQuizBack();
+            }
+            function onQuizBlur() { recordQuizViolation(document.hidden ? 'tab' : 'fokus'); }
+            function onQuizFocus() { onQuizBack(); }
+            function removeQuizListeners() {
+                document.removeEventListener('visibilitychange', onQuizVisibility);
+                window.removeEventListener('blur', onQuizBlur);
+                window.removeEventListener('focus', onQuizFocus);
+                window.onbeforeunload = null;
+                quizAway = false;
+                document.getElementById('modal-quiz-warning')?.classList.add('hidden');
+            }
+            window.closeQuizWarning = () => {
+                document.getElementById('modal-quiz-warning')?.classList.add('hidden');
+            };
+
+            // ================= BATAS PENGERJAAN =================
+            window.saveDeadline = (id) => {
+                const t = state.tugas.find((x) => x.id === id);
+                if (!t) return;
+                const v = document.getElementById('dl-' + id)?.value;
+                const ms = parseDeadline(v);
+                if (!ms) return window.showToast('Pilih tanggal dan jam batas pengerjaan dulu.');
+                t.deadline = ms;
+                persistAll(true);
+                renderGuruTugasTab();
+                window.showToast('Batas pengerjaan disimpan: ' + formatDateTime(ms));
+            };
+            window.clearDeadline = (id) => {
+                const t = state.tugas.find((x) => x.id === id);
+                if (!t) return;
+                t.deadline = 0;
+                persistAll(true);
+                renderGuruTugasTab();
+                window.showToast('Batas pengerjaan dihapus.');
+            };
 
             window.submitSiswaQuiz = (force) => {
                 if (!activeQuizObj || !state.activeSession) return;
@@ -2892,8 +3126,7 @@
                     return window.showToast('Isi minimal satu jawaban essay sebelum mengumpulkan.');
                 }
 
-                document.removeEventListener('visibilitychange', onQuizHidden);
-                window.onbeforeunload = null;
+                removeQuizListeners();
                 const sess = state.activeSession;
                 const u = sess.username;
                 const cid = sess.cid;
@@ -2904,6 +3137,8 @@
                 sub.name = sess.name;
                 sub.violations = quizViolations;
                 sub.submittedAt = Date.now();
+                const tFresh = state.tugas.find((x) => x.id === t.id) || t;
+                sub.late = !!(tFresh.deadline && sub.submittedAt > Number(tFresh.deadline));
 
                 let msg;
                 if (t.type === 'PG') {
@@ -3186,9 +3421,12 @@
                             status = `Sudah dikumpulkan • Nilai: <strong>${sub.score}</strong>`;
                         }
                         const exhausted = used >= allowed;
+                        const closed = !!t.deadline && Date.now() > Number(t.deadline);
                         const btn = exhausted
                             ? `<span class="theme-pill border px-4 py-2 rounded-2xl text-xs font-black opacity-75">Kesempatan habis</span>`
-                            : `<button type="button" onclick="window.startSiswaQuiz(${t.id})" class="theme-primary-btn px-4 py-2 rounded-2xl text-xs font-black">${used > 0 ? 'Kerjakan Lagi' : 'Mulai'}</button>`;
+                            : closed
+                                ? `<span class="theme-pill border px-4 py-2 rounded-2xl text-xs font-black opacity-75">Ditutup</span>`
+                                : `<button type="button" onclick="window.startSiswaQuiz(${t.id})" class="theme-primary-btn px-4 py-2 rounded-2xl text-xs font-black">${used > 0 ? 'Kerjakan Lagi' : 'Mulai'}</button>`;
                         return `
                             <div class="theme-card border rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
                                 <div>
@@ -3196,6 +3434,7 @@
                                     <h4 class="font-black text-sm mt-1">${escapeHtml(t.title)}</h4>
                                     <p class="text-xs theme-muted">${status}</p>
                                     <p class="text-[11px] theme-muted font-semibold">Kesempatan: ${Math.min(used, allowed)} dari ${allowed} terpakai</p>
+                                    ${t.deadline ? `<p class="text-[11px] font-bold ${closed ? 'text-red-700' : 'text-amber-800'}">Batas pengerjaan: ${escapeHtml(formatDateTime(t.deadline))}${closed ? ' (sudah lewat)' : ''}</p>` : ''}
                                 </div>
                                 ${btn}
                             </div>
@@ -3210,6 +3449,9 @@
                 if (attemptInfo.used >= attemptInfo.allowed) {
                     return window.showToast('Kesempatan mengerjakan sudah habis. Minta guru menambah kesempatan.');
                 }
+                if (t.deadline && Date.now() > Number(t.deadline)) {
+                    return window.showToast('Batas pengerjaan sudah lewat (' + formatDateTime(t.deadline) + '). Hubungi guru.');
+                }
                 window.openDialog('Kode Rahasia Ujian', `Masukkan kode ujian untuk "${t.title}":`, true, (code) => {
                     if (code.toUpperCase() !== t.passcode) return window.showToast('Kode rahasia ujian salah.');
                     {
@@ -3218,6 +3460,7 @@
                         const key = `${t.id}_${sessNow.username}`;
                         const subNow = state.submissions[key] || {};
                         subNow.attempts = attemptInfo.used + 1;
+                        subNow.startedAt = Date.now();
                         subNow.u = sessNow.username;
                         subNow.cid = sessNow.cid;
                         subNow.name = sessNow.name;
@@ -3254,7 +3497,10 @@
                         </div>
                     `).join('');
                     document.getElementById('siswa-quiz-runner').classList.remove('hidden');
-                    document.addEventListener('visibilitychange', onQuizHidden);
+                    quizAway = false;
+                    document.addEventListener('visibilitychange', onQuizVisibility);
+                    window.addEventListener('blur', onQuizBlur);
+                    window.addEventListener('focus', onQuizFocus);
                     window.onbeforeunload = (ev) => { ev.preventDefault(); ev.returnValue = ''; return ''; };
                 });
             };
@@ -3270,6 +3516,7 @@
                     const res = await fetch(restUrl, { cache: 'no-store' });
                     if (res.ok) {
                         const remoteData = await res.json();
+                        const authSel = captureAuthSelection();
                         if (remoteData && typeof remoteData === 'object' && !remoteData.error) {
                             applyExternalState(remoteData, true);
                             saveLocalState();
@@ -3280,14 +3527,7 @@
                         }
                         cloudReady = true;
 
-                        // Segarkan pilihan kelas di halaman login (data kelas bisa berbeda dari bawaan)
-                        const kSel = document.getElementById('auth-kelas');
-                        const prevK = kSel ? kSel.value : '';
-                        window.onAuthJenjangChange();
-                        if (kSel && prevK && Array.from(kSel.options).some((o) => o.value === prevK)) {
-                            kSel.value = prevK;
-                            window.onAuthKelasChange();
-                        }
+                        restoreAuthSelection(authSel);
 
                         if (state.activeSession?.role === 'guru') {
                             renderGuruKelasTab();
@@ -3346,7 +3586,7 @@
             async function verifyStudentPassword(s, pass) {
                 if (s.passHash) return verifyHash(pass, s.passHash);
                 if (s.password) return s.password === pass;   // data lama (teks biasa), dimigrasi setelah login
-                return pass === '123';                         // password awal
+                return false;
             }
             async function verifyGuruPin(pin) {
                 if (state.guruPinHash) return verifyHash(pin, state.guruPinHash);
@@ -3382,6 +3622,11 @@
                         state.guruPin = null;
                         pendingLegacyCleanup = true;
                         changed = true;
+                    }
+                    if (!state.accountsV2) {
+                        // Akun siswa akan dikosongkan oleh pembaruan sistem akun; jangan diproses dulu
+                        if (changed) persistAll(true);
+                        return;
                     }
                     let needHash = false;
                     Object.keys(state.students).forEach((cid) => {
@@ -3609,53 +3854,153 @@
             function tugasSubmissionCount(t) { return tugasSubEntries(t).filter((e) => isSubmittedSub(e.sub)).length; }
             function tugasPendingCount(t) { return tugasSubEntries(t).filter((e) => e.sub.status === 'pending').length; }
 
+            let resultsJenjang = 'ALL';
+            let resultsClass = 'ALL';
+            let resultsSort = 'absen';
+            function violCount(sub) {
+                return Array.isArray(sub.viol) ? sub.viol.length : (Number(sub.violations) || 0);
+            }
+            function violKindLabel(k) {
+                return k === 'tab' ? 'pindah tab / keluar aplikasi' : 'membuka jendela lain';
+            }
+            function resultsClassesFor(t) {
+                return state.classes.filter((c) => (c.jenjang === 'X' || c.jenjang === 'XI') &&
+                    (!t.jenjang || t.jenjang === 'ALL' || c.jenjang === t.jenjang) &&
+                    (resultsJenjang === 'ALL' || c.jenjang === resultsJenjang));
+            }
             function renderTugasResults() {
                 const t = state.tugas.find((x) => x.id === resultsTugasId);
                 const box = document.getElementById('results-list');
                 if (!t || !box) return;
                 document.getElementById('results-title').textContent = 'Hasil & Koreksi: ' + t.title;
-                const entries = tugasSubEntries(t).sort((a, b) =>
-                    ((b.sub.status === 'pending') - (a.sub.status === 'pending')) || String(a.name).localeCompare(String(b.name)));
+
+                const jopts = (!t.jenjang || t.jenjang === 'ALL')
+                    ? [['ALL', 'Semua Jenjang'], ['X', 'Kelas X'], ['XI', 'Kelas XI']]
+                    : [[t.jenjang, jenjangLabel(t.jenjang)]];
+                if (!jopts.some((o) => o[0] === resultsJenjang)) resultsJenjang = jopts[0][0];
+                const jSel = document.getElementById('results-jenjang');
+                if (jSel) {
+                    jSel.innerHTML = jopts.map((o) => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
+                    jSel.value = resultsJenjang;
+                }
+                const classes = resultsClassesFor(t);
+                if (resultsClass !== 'ALL' && !classes.some((c) => c.id === resultsClass)) resultsClass = 'ALL';
+                const cSel = document.getElementById('results-class');
+                if (cSel) {
+                    cSel.innerHTML = '<option value="ALL">Semua kelas</option>' + classes.map((c) => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
+                    cSel.value = resultsClass;
+                }
+                const sSel = document.getElementById('results-sort');
+                if (sSel) sSel.value = resultsSort;
+
+                const classIds = new Set(classes.map((c) => c.id));
+                const inScope = (cid) => classIds.has(cid) && (resultsClass === 'ALL' || cid === resultsClass);
+
+                const entries = tugasSubEntries(t).filter((e) => inScope(e.cid));
+                entries.forEach((e) => {
+                    const sl = state.students[e.cid] || [];
+                    e.abs = sl.findIndex((s) => s.username === e.u);
+                    if (e.abs < 0) e.abs = 9999;
+                    e.classOrder = state.classes.findIndex((c) => c.id === e.cid);
+                });
+                const byAbsen = (a, b) => (a.classOrder - b.classOrder) || (a.abs - b.abs);
+                const BIG = Number.MAX_SAFE_INTEGER;
+                const tsOf = (e) => Number(e.sub.submittedAt) || BIG;
+                const scOf = (e) => (typeof e.sub.score === 'number' ? e.sub.score : null);
+                const sorters = {
+                    absen: byAbsen,
+                    first: (a, b) => (tsOf(a) - tsOf(b)) || byAbsen(a, b),
+                    last: (a, b) => ((Number(b.sub.submittedAt) || 0) - (Number(a.sub.submittedAt) || 0)) || byAbsen(a, b),
+                    scoreDesc: (a, b) => ((scOf(b) === null ? -1 : scOf(b)) - (scOf(a) === null ? -1 : scOf(a))) || byAbsen(a, b),
+                    scoreAsc: (a, b) => ((scOf(a) === null ? 1e9 : scOf(a)) - (scOf(b) === null ? 1e9 : scOf(b))) || byAbsen(a, b),
+                    name: (a, b) => String(a.name).localeCompare(String(b.name)),
+                    viol: (a, b) => (violCount(b.sub) - violCount(a.sub)) || byAbsen(a, b),
+                    pending: (a, b) => (((b.sub.status === 'pending') ? 1 : 0) - ((a.sub.status === 'pending') ? 1 : 0)) || byAbsen(a, b)
+                };
+                entries.sort(sorters[resultsSort] || byAbsen);
                 resultsCache = entries;
+
                 document.getElementById('results-sub').textContent =
                     entries.length + ' siswa sudah memulai • ' + entries.filter((e) => e.sub.status === 'pending').length + ' menunggu koreksi';
 
                 if (entries.length === 0) {
-                    box.innerHTML = '<div class="theme-input border rounded-2xl p-5 text-center theme-muted font-bold">Belum ada siswa yang mengerjakan.</div>';
-                    return;
+                    box.innerHTML = '<div class="theme-input border rounded-2xl p-5 text-center theme-muted font-bold">Belum ada siswa yang mengerjakan pada pilihan ini.</div>';
+                } else {
+                    box.innerHTML = entries.map((e, i) => {
+                        const allowed = Math.max(1, Number(t.maxAttempts) || 1) + (Number(e.sub.bonus) || 0);
+                        const used = Number(e.sub.attempts) || 1;
+                        const hasScore = typeof e.sub.score === 'number';
+                        const statusLabel = e.sub.status === 'pending' ? 'Menunggu koreksi' : hasScore ? 'Nilai: ' + e.sub.score : 'Belum selesai';
+                        const cls = state.classes.find((c) => c.id === e.cid);
+                        const submitted = Number(e.sub.submittedAt) || 0;
+                        const started = Number(e.sub.startedAt) || 0;
+                        const dur = submitted && started && submitted > started ? formatDuration(submitted - started) : '';
+                        const vc = violCount(e.sub);
+                        const violBadge = vc > 0
+                            ? '<span class="bg-red-500/20 text-red-800 px-2 py-0.5 rounded-full text-[11px] font-black">⚠️ ' + vc + 'x pelanggaran</span>'
+                            : '<span class="bg-emerald-500/20 text-emerald-800 px-2 py-0.5 rounded-full text-[11px] font-black">Tanpa pelanggaran</span>';
+                        const lateBadge = e.sub.late ? '<span class="bg-red-500/20 text-red-800 px-2 py-0.5 rounded-full text-[11px] font-black">Terlambat</span>' : '';
+                        const violList = (Array.isArray(e.sub.viol) && e.sub.viol.length)
+                            ? '<div class="text-[11px] text-red-800 font-semibold">' + e.sub.viol.map((v) => escapeHtml(formatDateTime(v.t) + ' — ' + violKindLabel(v.k))).join('<br>') + '</div>'
+                            : '';
+                        let answersHtml = '';
+                        let scoring = '';
+                        if (t.type === 'ESSAY') {
+                            answersHtml = t.questions.map((q, qi) =>
+                                '<div class="theme-input border rounded-xl p-3"><p class="font-black">' + (qi + 1) + '. ' + escapeHtml(q.q) + '</p>' +
+                                '<p class="mt-1 whitespace-pre-wrap theme-muted font-semibold">' + escapeHtml((e.sub.answers && e.sub.answers[qi]) || '(kosong)') + '</p></div>'
+                            ).join('');
+                            scoring = '<div class="flex items-center gap-2"><input type="number" min="0" max="100" id="essay-score-' + i + '" value="' + (hasScore ? e.sub.score : '') + '" placeholder="0-100" class="theme-input border rounded-xl px-3 py-1.5 w-24 font-black text-center">' +
+                                '<button type="button" onclick="window.saveEssayScore(' + i + ')" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl font-black">Simpan Nilai</button></div>';
+                        }
+                        return '<div class="theme-card border rounded-2xl p-4 space-y-2">' +
+                            '<div class="flex flex-wrap items-center justify-between gap-2"><div>' +
+                            '<div class="font-black text-sm">' + escapeHtml(e.name) + '</div>' +
+                            '<div class="theme-muted text-[11px] font-bold">' + escapeHtml(cls ? cls.name : e.cid) + ' • Percobaan ' + used + '/' + allowed + '</div></div>' +
+                            '<div class="flex flex-wrap items-center gap-1.5">' + lateBadge + violBadge + '<span class="theme-pill border px-2.5 py-0.5 rounded-full text-[11px] font-black">' + escapeHtml(statusLabel) + '</span></div></div>' +
+                            '<div class="text-[11px] font-semibold theme-muted">Dikirim: <b>' + (submitted ? escapeHtml(formatDateTime(submitted)) : 'belum dikirim') + '</b>' +
+                            (started ? ' • Mulai: ' + escapeHtml(formatDateTime(started)) : '') + (dur ? ' • Lama mengerjakan: <b>' + escapeHtml(dur) + '</b>' : '') + '</div>' +
+                            violList + answersHtml +
+                            '<div class="flex flex-wrap items-center justify-between gap-2">' + (scoring || '<span></span>') +
+                            '<button type="button" onclick="window.grantRetake(' + i + ')" class="theme-input border px-3 py-1.5 rounded-xl font-black">+1 Kesempatan Ulang</button></div></div>';
+                    }).join('');
                 }
-                box.innerHTML = entries.map((e, i) => {
-                    const allowed = Math.max(1, Number(t.maxAttempts) || 1) + (Number(e.sub.bonus) || 0);
-                    const used = Number(e.sub.attempts) || 1;
-                    const hasScore = typeof e.sub.score === 'number';
-                    const statusLabel = e.sub.status === 'pending' ? 'Menunggu koreksi'
-                        : hasScore ? 'Nilai: ' + e.sub.score
-                        : 'Belum selesai';
-                    const cls = state.classes.find((c) => c.id === e.cid);
-                    let answersHtml = '';
-                    let scoring = '';
-                    if (t.type === 'ESSAY') {
-                        answersHtml = t.questions.map((q, qi) =>
-                            '<div class="theme-input border rounded-xl p-3"><p class="font-black">' + (qi + 1) + '. ' + escapeHtml(q.q) + '</p>' +
-                            '<p class="mt-1 whitespace-pre-wrap theme-muted font-semibold">' + escapeHtml((e.sub.answers && e.sub.answers[qi]) || '(kosong)') + '</p></div>'
-                        ).join('');
-                        scoring = '<div class="flex items-center gap-2"><input type="number" min="0" max="100" id="essay-score-' + i + '" value="' + (hasScore ? e.sub.score : '') + '" placeholder="0-100" class="theme-input border rounded-xl px-3 py-1.5 w-24 font-black text-center">' +
-                            '<button type="button" onclick="window.saveEssayScore(' + i + ')" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl font-black">Simpan Nilai</button></div>';
-                    }
-                    return '<div class="theme-card border rounded-2xl p-4 space-y-2">' +
-                        '<div class="flex flex-wrap items-center justify-between gap-2"><div>' +
-                        '<div class="font-black text-sm">' + escapeHtml(e.name) + '</div>' +
-                        '<div class="theme-muted text-[11px] font-bold">' + escapeHtml(cls ? cls.name : e.cid) + ' • Percobaan ' + used + '/' + allowed + ' • Pelanggaran: ' + (Number(e.sub.violations) || 0) + '</div></div>' +
-                        '<span class="theme-pill border px-2.5 py-0.5 rounded-full text-[11px] font-black">' + escapeHtml(statusLabel) + '</span></div>' +
-                        answersHtml +
-                        '<div class="flex flex-wrap items-center justify-between gap-2">' + (scoring || '<span></span>') +
-                        '<button type="button" onclick="window.grantRetake(' + i + ')" class="theme-input border px-3 py-1.5 rounded-xl font-black">+1 Kesempatan Ulang</button></div></div>';
-                }).join('');
+
+                const missingBox = document.getElementById('results-missing');
+                if (missingBox) {
+                    const missing = [];
+                    classes.filter((c) => resultsClass === 'ALL' || c.id === resultsClass).forEach((c) => {
+                        const co = state.classes.findIndex((x) => x.id === c.id);
+                        (state.students[c.id] || []).forEach((s, i) => {
+                            if (!state.submissions[t.id + '_' + s.username]) missing.push({ name: s.name, cls: c.name, i, co, reg: !!s.registered });
+                        });
+                    });
+                    missing.sort(resultsSort === 'name' ? (a, b) => String(a.name).localeCompare(String(b.name)) : (a, b) => (a.co - b.co) || (a.i - b.i));
+                    missingBox.innerHTML = missing.length === 0
+                        ? '<div class="theme-input border rounded-2xl p-3 font-bold text-emerald-800">Semua siswa pada pilihan ini sudah mengerjakan.</div>'
+                        : '<div class="font-black text-sm">Belum mengerjakan (' + missing.length + ')</div><div class="flex flex-wrap gap-1.5">' +
+                            missing.map((m) => '<span class="theme-input border rounded-full px-2.5 py-1 font-bold">' + (m.i + 1) + '. ' + escapeHtml(m.name) +
+                                ' <span class="theme-muted font-semibold">(' + escapeHtml(m.cls) + (m.reg ? '' : ', belum mendaftar') + ')</span></span>').join('') + '</div>';
+                }
             }
             window.openTugasResults = (id) => {
                 resultsTugasId = id;
+                resultsJenjang = 'ALL';
+                resultsClass = 'ALL';
+                resultsSort = 'absen';
                 renderTugasResults();
                 document.getElementById('modal-tugas-results').classList.remove('hidden');
+            };
+            window.onResultsFilter = (which) => {
+                if (which === 'jenjang') {
+                    resultsJenjang = document.getElementById('results-jenjang').value;
+                    resultsClass = 'ALL';
+                } else if (which === 'class') {
+                    resultsClass = document.getElementById('results-class').value;
+                } else if (which === 'sort') {
+                    resultsSort = document.getElementById('results-sort').value;
+                }
+                renderTugasResults();
             };
             window.closeTugasResults = () => {
                 resultsTugasId = null;
@@ -3666,6 +4011,7 @@
                 await window.syncCloudState(false);
                 renderTugasResults();
             };
+
             window.saveEssayScore = (i) => {
                 const e = resultsCache[i];
                 const t = state.tugas.find((x) => x.id === resultsTugasId);
@@ -3725,6 +4071,7 @@
                         const tabs = ['kelas', 'absensi', 'penilaian', 'materi', 'tugas', 'poin', 'profil'];
                         window.switchGuruTab(tabs.includes(s.tab) ? s.tab : 'kelas');
                         updatePinWarning(false);
+                        maybeMigrateAccountsV2();
                     } else if (s.role === 'siswa') {
                         const found = (state.students[s.cid] || []).find((x) => x.username === s.username);
                         if (!found || !(await verifyStudentPassword(found, String(s.secret || '')))) { clearSession(); return; }
@@ -3843,12 +4190,24 @@
                 const s = String(u || '').trim();
                 return /^https?:\/\//i.test(s) ? s : '';
             }
+            function isViewableExt(ext) { return ext === 'pdf' || IMAGE_EXT.includes(ext); }
+            let pendingMateriModes = [];
             function renderPendingMateriFiles() {
                 const box = document.getElementById('materi-file-list');
                 if (!box) return;
-                box.innerHTML = pendingMateriFiles.map((f, i) =>
-                    '<div class="flex items-center justify-between gap-2 theme-input border rounded-xl px-3 py-1.5"><span class="break-all">' + escapeHtml(f.name) + ' (' + formatSize(f.size) + ')</span>' +
-                    '<button type="button" onclick="window.removeMateriPending(' + i + ')" class="text-red-700 font-black px-1">×</button></div>').join('');
+                box.innerHTML = pendingMateriFiles.map((f, i) => {
+                    const viewable = isViewableExt(fileExt(f.name));
+                    const m = pendingMateriModes[i];
+                    const sel = viewable
+                        ? '<select onchange="window.setPendingMode(' + i + ', this.value)" class="theme-card border rounded-lg px-2 py-1 text-[11px] font-black">' +
+                            '<option value="both"' + (m === 'both' ? ' selected' : '') + '>Lihat &amp; Unduh</option>' +
+                            '<option value="view"' + (m === 'view' ? ' selected' : '') + '>Hanya Lihat</option>' +
+                            '<option value="download"' + (m === 'download' ? ' selected' : '') + '>Hanya Unduh</option></select>'
+                        : '<span class="text-[11px] font-black theme-muted">Hanya Unduh <span class="font-semibold">(simpan sebagai PDF agar bisa dilihat langsung di aplikasi)</span></span>';
+                    return '<div class="theme-input border rounded-xl px-3 py-2 space-y-1"><div class="flex items-center justify-between gap-2"><span class="break-all font-bold">' +
+                        escapeHtml(f.name) + ' (' + formatSize(f.size) + ')</span>' +
+                        '<button type="button" onclick="window.removeMateriPending(' + i + ')" class="text-red-700 font-black px-1">×</button></div>' + sel + '</div>';
+                }).join('');
             }
             window.onMateriFilesChosen = (input) => {
                 const incoming = Array.from((input && input.files) || []);
@@ -3860,12 +4219,17 @@
                     if (isImg && f.size > 25 * 1024 * 1024) return window.showToast(f.name + ': gambar terlalu besar (maksimal 25 MB).');
                     if (pendingMateriFiles.length >= 10) return window.showToast('Maksimal 10 file untuk satu materi.');
                     pendingMateriFiles.push(f);
+                    pendingMateriModes.push(isViewableExt(ext) ? 'both' : 'download');
                 });
                 if (input) input.value = '';
                 renderPendingMateriFiles();
             };
+            window.setPendingMode = (i, v) => {
+                if (['both', 'view', 'download'].includes(v)) pendingMateriModes[i] = v;
+            };
             window.removeMateriPending = (i) => {
                 pendingMateriFiles.splice(i, 1);
+                pendingMateriModes.splice(i, 1);
                 renderPendingMateriFiles();
             };
             async function fileToArrayBuffer(f) {
@@ -3970,6 +4334,10 @@
                     window.showToast('Gagal mengunduh file. Periksa koneksi internet.');
                 }
             };
+            function canDownloadFile(f) {
+                const teacher = !!state.activeSession && state.activeSession.role === 'guru';
+                return teacher || (f.mode || 'both') !== 'view' || !isViewableExt(fileExt(f.name));
+            }
             window.viewMateriImage = async (fid) => {
                 const f = findMateriFile(fid);
                 if (!f) return window.showToast('File tidak ditemukan.');
@@ -3980,6 +4348,7 @@
                     currentViewFileId = fid;
                     document.getElementById('file-view-title').textContent = f.name;
                     document.getElementById('file-view-img').src = currentViewUrl;
+                    document.getElementById('file-view-download').classList.toggle('hidden', !canDownloadFile(f));
                     document.getElementById('modal-file-view').classList.remove('hidden');
                 } catch (e) {
                     window.showToast('Gagal membuka gambar. Periksa koneksi internet.');
@@ -3994,17 +4363,117 @@
             window.downloadCurrentViewFile = () => {
                 if (currentViewFileId) window.downloadMateriFile(currentViewFileId);
             };
+
+            // Penampil PDF di dalam aplikasi (PDF.js dimuat hanya saat dibutuhkan)
+            const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+            let pdfLibPromise = null;
+            let pdfViewToken = 0;
+            function loadPdfLib() {
+                if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+                if (pdfLibPromise) return pdfLibPromise;
+                pdfLibPromise = new Promise((resolve, reject) => {
+                    try {
+                        const s = document.createElement('script');
+                        s.src = PDFJS_BASE + 'pdf.min.js';
+                        s.onload = () => {
+                            if (window.pdfjsLib) {
+                                window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
+                                resolve(window.pdfjsLib);
+                            } else { pdfLibPromise = null; reject(new Error('nolib')); }
+                        };
+                        s.onerror = () => { pdfLibPromise = null; reject(new Error('load')); };
+                        document.head.appendChild(s);
+                    } catch (e) { pdfLibPromise = null; reject(e); }
+                });
+                return pdfLibPromise;
+            }
+            window.viewMateriPdf = async (fid) => {
+                const f = findMateriFile(fid);
+                if (!f) return window.showToast('File tidak ditemukan.');
+                const my = ++pdfViewToken;
+                const status = document.getElementById('pdf-view-status');
+                const pagesBox = document.getElementById('pdf-view-pages');
+                document.getElementById('pdf-view-title').textContent = f.name;
+                document.getElementById('pdf-view-download').classList.toggle('hidden', !canDownloadFile(f));
+                currentViewFileId = fid;
+                pagesBox.innerHTML = '';
+                status.textContent = 'Memuat penampil PDF...';
+                document.getElementById('modal-pdf-view').classList.remove('hidden');
+                let lib;
+                try { lib = await loadPdfLib(); } catch (e) {
+                    status.textContent = 'Penampil PDF tidak bisa dimuat. Periksa koneksi internet lalu coba lagi.';
+                    return;
+                }
+                let bytes;
+                try {
+                    const blob = await fetchCloudFileBlob(f);
+                    bytes = new Uint8Array(await blob.arrayBuffer());
+                } catch (e) {
+                    status.textContent = 'Gagal memuat file. Periksa koneksi internet.';
+                    return;
+                }
+                try {
+                    const pdf = await lib.getDocument({ data: bytes }).promise;
+                    const width = Math.max(240, pagesBox.clientWidth - 24);
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    for (let n = 1; n <= pdf.numPages; n++) {
+                        if (my !== pdfViewToken) return;
+                        status.textContent = 'Memuat halaman ' + n + ' dari ' + pdf.numPages + '...';
+                        const page = await pdf.getPage(n);
+                        const vp0 = page.getViewport({ scale: 1 });
+                        const vp = page.getViewport({ scale: (width / vp0.width) * dpr });
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.floor(vp.width);
+                        canvas.height = Math.floor(vp.height);
+                        canvas.style.width = width + 'px';
+                        canvas.style.maxWidth = '100%';
+                        canvas.className = 'mx-auto rounded-lg border theme-border bg-white';
+                        pagesBox.appendChild(canvas);
+                        await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+                    }
+                    if (my === pdfViewToken) status.textContent = pdf.numPages + ' halaman';
+                } catch (e) {
+                    status.textContent = 'File PDF tidak bisa ditampilkan. Coba unduh file-nya.';
+                }
+            };
+            window.closePdfView = () => {
+                pdfViewToken++;
+                document.getElementById('modal-pdf-view').classList.add('hidden');
+                document.getElementById('pdf-view-pages').innerHTML = '';
+            };
+            window.setMateriFileMode = (mid, fid, mode) => {
+                const m = state.materi.find((x) => String(x.id) === String(mid));
+                if (!m) return;
+                const f = (m.files || []).find((x) => x.id === fid);
+                if (!f) return;
+                f.mode = isViewableExt(fileExt(f.name)) ? (['both', 'view', 'download'].includes(mode) ? mode : 'both') : 'download';
+                persistAll(true);
+                renderGuruMateriTab();
+                window.showToast('Pengaturan file disimpan.');
+            };
             function fileChipsHtml(m) {
+                const teacher = !!state.activeSession && state.activeSession.role === 'guru';
                 return (m.files || []).filter((f) => f && isSafeFileId(f.id)).map((f) => {
                     const ext = fileExt(f.name);
-                    const isImg = IMAGE_EXT.includes(ext);
-                    return '<div class="flex items-center justify-between gap-2 theme-input border rounded-xl px-3 py-2">' +
+                    const viewable = isViewableExt(ext);
+                    const mode = viewable ? (f.mode || 'both') : 'download';
+                    const showView = viewable && (teacher || mode === 'both' || mode === 'view');
+                    const showDown = teacher || mode === 'both' || mode === 'download';
+                    let btns = '';
+                    if (showView) btns += '<button type="button" onclick="window.' + (ext === 'pdf' ? 'viewMateriPdf' : 'viewMateriImage') + '(\'' + f.id + '\')" class="theme-pill border px-2.5 py-1 rounded-lg text-[11px] font-black">Lihat</button>';
+                    if (showDown) btns += '<button type="button" onclick="window.downloadMateriFile(\'' + f.id + '\')" class="theme-primary-btn px-2.5 py-1 rounded-lg text-[11px] font-black">Unduh</button>';
+                    const modeSel = teacher
+                        ? (viewable
+                            ? '<select onchange="window.setMateriFileMode(\'' + m.id + '\', \'' + f.id + '\', this.value)" class="theme-card border rounded-lg px-2 py-1 text-[11px] font-black">' +
+                                '<option value="both"' + (mode === 'both' ? ' selected' : '') + '>Lihat &amp; Unduh</option>' +
+                                '<option value="view"' + (mode === 'view' ? ' selected' : '') + '>Hanya Lihat</option>' +
+                                '<option value="download"' + (mode === 'download' ? ' selected' : '') + '>Hanya Unduh</option></select>'
+                            : '<span class="text-[11px] theme-muted font-bold">Hanya Unduh</span>')
+                        : '';
+                    return '<div class="flex flex-wrap items-center justify-between gap-2 theme-input border rounded-xl px-3 py-2">' +
                         '<div class="min-w-0"><div class="font-black text-xs break-all">' + escapeHtml(f.name) + '</div>' +
                         '<div class="text-[11px] theme-muted font-semibold">' + escapeHtml(ext.toUpperCase()) + ' • ' + formatSize(f.size) + '</div></div>' +
-                        '<div class="flex gap-1.5 shrink-0">' +
-                        (isImg ? '<button type="button" onclick="window.viewMateriImage(\'' + f.id + '\')" class="theme-pill border px-2.5 py-1 rounded-lg text-[11px] font-black">Lihat</button>' : '') +
-                        '<button type="button" onclick="window.downloadMateriFile(\'' + f.id + '\')" class="theme-primary-btn px-2.5 py-1 rounded-lg text-[11px] font-black">Unduh</button>' +
-                        '</div></div>';
+                        '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' + modeSel + btns + '</div></div>';
                 }).join('');
             }
 
@@ -4337,6 +4806,196 @@
                 document.getElementById('quiz-builder-questions-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 window.showToast(items.length + ' soal dimasukkan ke formulir. Periksa lagi lalu klik Simpan & Terbitkan.');
             };
+
+            // ================= UTILITAS BARU =================
+            const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+            function randomId(n) {
+                const a = new Uint8Array(n);
+                crypto.getRandomValues(a);
+                return Array.from(a).map((b) => (b % 36).toString(36)).join('');
+            }
+            function usernameExists(u, except) {
+                const x = String(u || '').toLowerCase();
+                return Object.keys(state.students).some((cid) => (state.students[cid] || []).some((s) => s !== except && String(s.username || '').toLowerCase() === x));
+            }
+            function newPlaceholderUsername() {
+                let nu;
+                do { nu = '_' + randomId(8); } while (usernameExists(nu));
+                return nu;
+            }
+            async function flushCloud() {
+                clearTimeout(cloudSaveTimer);
+                for (let i = 0; i < 100 && pushing; i++) await sleepMs(30);
+                await pushCloudState(false);
+                for (let i = 0; i < 100 && (pushing || pushAgain); i++) await sleepMs(30);
+            }
+            function parseDeadline(v) {
+                if (!v) return 0;
+                const ms = new Date(v).getTime();
+                return Number.isNaN(ms) ? 0 : ms;
+            }
+            function toLocalInput(ts) {
+                if (!ts) return '';
+                const d = new Date(Number(ts));
+                if (Number.isNaN(d.getTime())) return '';
+                const p = (n) => String(n).padStart(2, '0');
+                return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+            }
+            function formatDateTime(ts) {
+                if (!ts) return '-';
+                try {
+                    return new Date(Number(ts)).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':');
+                } catch (e) { return String(ts); }
+            }
+            function formatDuration(ms) {
+                if (!(ms > 0)) return '';
+                const s = Math.round(ms / 1000);
+                if (s < 60) return s + ' detik';
+                const m = Math.floor(s / 60);
+                if (m < 60) return m + ' menit' + (s % 60 ? ' ' + (s % 60) + ' detik' : '');
+                return Math.floor(m / 60) + ' jam ' + (m % 60) + ' menit';
+            }
+
+            // ================= AKUN SISWA V2: semua mendaftar sendiri =================
+            function migrateAccountsV2() {
+                const seen = new Set();
+                Object.keys(state.students).forEach((cid) => {
+                    (state.students[cid] || []).forEach((s) => {
+                        let nu;
+                        do { nu = '_' + randomId(8); } while (seen.has(nu) || usernameExists(nu));
+                        seen.add(nu);
+                        if (s.username) renameStudentUsername(cid, s.username, nu);
+                        s.username = nu;
+                        s.passHash = null;
+                        delete s.password;
+                        delete s.prevUsername;
+                        s.registered = false;
+                        delete s.registeredAt;
+                    });
+                });
+                state.accountsV2 = true;
+                persistAll(true);
+                renderGuruKelasTab();
+                window.showToast('Semua akun siswa dikosongkan. Nama, nilai, dan poin tetap aman. Siswa kini mendaftar lewat tombol Daftar.');
+            }
+            function maybeMigrateAccountsV2() {
+                if (state.accountsV2) return;
+                window.openDialog('Pembaruan Sistem Akun Siswa',
+                    'Semua username dan password siswa akan DIKOSONGKAN. Nama siswa, kelas, nilai, presensi, dan poin TETAP AMAN. Setelah ini setiap siswa mendaftar sendiri lewat tombol Daftar: pilih kelas dan nama, lalu buat username dan password. Lanjutkan?',
+                    false, () => { migrateAccountsV2(); });
+            }
+            function finalizeRename(cid, s) {
+                if (!s || !s.prevUsername) return false;
+                const oldU = s.prevUsername;
+                delete s.prevUsername;
+                if (oldU !== s.username) renameStudentUsername(cid, oldU, s.username);
+                return true;
+            }
+            function captureAuthSelection() {
+                const kSel = document.getElementById('auth-kelas');
+                const nSel = document.getElementById('daftar-nama-select');
+                const cid = kSel ? kSel.value : '';
+                let name = '';
+                if (cid && nSel && nSel.value !== '') name = ((state.students[cid] || [])[Number(nSel.value)] || {}).name || '';
+                return { cid, name };
+            }
+            function restoreAuthSelection(sel) {
+                window.onAuthJenjangChange();
+                const kSel = document.getElementById('auth-kelas');
+                const nSel = document.getElementById('daftar-nama-select');
+                if (kSel && sel.cid && Array.from(kSel.options || []).some((o) => o.value === sel.cid)) {
+                    kSel.value = sel.cid;
+                    window.onAuthKelasChange();
+                    if (sel.name && nSel) {
+                        const idx = (state.students[sel.cid] || []).findIndex((s) => s.name === sel.name && !s.registered);
+                        if (idx >= 0) nSel.value = String(idx);
+                    }
+                }
+            }
+            async function verifyRegistrationClaim(uname, hash, name) {
+                const url = firebaseConfig.databaseUrl ? firebaseConfig.databaseUrl + '/' + firebaseConfig.rootPath + '/state/students.json' : '';
+                if (!url) return { ok: true };
+                let data;
+                try {
+                    const res = await fetch(url, { cache: 'no-store' });
+                    if (!res.ok) return { ok: false, reason: 'net' };
+                    data = await res.json();
+                } catch (e) { return { ok: false, reason: 'net' }; }
+                const matches = [];
+                Object.keys(data || {}).forEach((cid) => {
+                    const v = data[cid];
+                    const arr = Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.keys(v).map((k) => v[k]) : []);
+                    arr.forEach((s) => { if (s && String(s.username || '').toLowerCase() === uname) matches.push({ cid, s }); });
+                });
+                const mine = matches.find((m) => m.s.passHash === hash && m.s.name === name);
+                if (!mine) return { ok: false, reason: 'lost' };
+                if (matches.length > 1) {
+                    const sorted = matches.slice().sort((a, b) => ((a.s.registeredAt || 0) - (b.s.registeredAt || 0)) || String(a.cid + a.s.name).localeCompare(String(b.cid + b.s.name)));
+                    if (sorted[0] !== mine) return { ok: false, reason: 'dup' };
+                }
+                return { ok: true };
+            }
+            // Mengembalikan data siswa bila berhasil, atau null (setelah menampilkan pesan)
+            async function registerStudent(cid, selName, uname, pass, pass2) {
+                const list = state.students[cid] || [];
+                const idx = list.findIndex((s) => s.name === selName && !s.registered);
+                if (idx < 0) {
+                    window.showToast('Nama ini sudah terdaftar. Bila itu nama Anda dan bukan Anda yang mendaftar, minta guru mereset.');
+                    return null;
+                }
+                if (!/^[a-z0-9][a-z0-9_-]{2,19}$/.test(uname)) {
+                    window.showToast('Username 3-20 karakter: huruf kecil, angka, tanda - dan _ (diawali huruf/angka, tanpa spasi atau titik).');
+                    return null;
+                }
+                if (usernameExists(uname)) { window.showToast('Username sudah dipakai siswa lain. Pilih yang lain.'); return null; }
+                if (pass.length < 4) { window.showToast('Password minimal 4 karakter.'); return null; }
+                if (pass !== pass2) { window.showToast('Ulangi password dengan benar. Isi kedua kolom password harus sama.'); return null; }
+
+                const target = list[idx];
+                const oldU = target.username;
+                let hash;
+                try { hash = await hashSecret(pass); } catch (e) {
+                    window.showToast('Browser tidak mendukung pengamanan password. Gunakan browser terbaru dan alamat https.');
+                    return null;
+                }
+                const rollback = () => {
+                    target.username = oldU;
+                    target.passHash = null;
+                    target.registered = false;
+                    delete target.registeredAt;
+                    delete target.prevUsername;
+                };
+                // Langkah 1: klaim nama dulu (data lama belum dipindah)
+                target.username = uname;
+                target.passHash = hash;
+                delete target.password;
+                target.registered = true;
+                target.registeredAt = Date.now();
+                if (oldU && oldU !== uname) target.prevUsername = oldU; else delete target.prevUsername;
+                persistAll(false);
+                await flushCloud();
+                const check = await verifyRegistrationClaim(uname, hash, target.name);
+                if (!check.ok) {
+                    if (check.reason === 'lost') {
+                        await window.syncCloudState(false);
+                        window.showToast('Pendaftaran bentrok dengan siswa lain. Pilih nama Anda lagi lalu coba kembali.');
+                    } else if (check.reason === 'dup') {
+                        rollback();
+                        persistAll(false);
+                        await flushCloud();
+                        window.showToast('Username sudah dipakai siswa lain. Pilih username yang lain.');
+                    } else {
+                        rollback();
+                        persistAll(false);
+                        window.showToast('Koneksi bermasalah saat mendaftar. Coba lagi.');
+                    }
+                    return null;
+                }
+                // Langkah 2: pindahkan nilai/presensi/poin lama ke username baru
+                finalizeRename(cid, target);
+                persistAll(true);
+                return target;
+            }
 
             function localDateStr(d) {
                 d = d || new Date();
