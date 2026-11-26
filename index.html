@@ -366,6 +366,24 @@
         </div>
     </div>
 
+    <!-- Modal Tempel Nilai dari Excel -->
+    <div id="modal-grade-paste" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between border-b theme-border pb-3">
+                <h3 class="font-black text-base">Tempel Nilai dari Excel</h3>
+                <button type="button" onclick="window.closeGradePaste()" class="theme-input border px-3 py-1 rounded-xl text-xs font-bold">Tutup</button>
+            </div>
+            <p class="text-[11px] theme-muted font-semibold">Di Excel, blok (copy) kolom nilai dari siswa nomor 1 sampai terakhir, lalu tempel di kotak ini. Urutan baris harus sama dengan urutan siswa di tabel. Boleh beberapa kolom sekaligus. Sel kosong dilewati dan tidak menghapus nilai lama.</p>
+            <div class="text-xs">
+                <label class="block font-extrabold mb-1">Mulai dari kolom</label>
+                <select id="gp-col" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold"></select>
+            </div>
+            <textarea id="gp-text" rows="8" oninput="window.onGradePasteInput()" placeholder="Tempel (Ctrl+V) nilai dari Excel di sini..." class="theme-input w-full border rounded-2xl p-3 text-xs font-bold"></textarea>
+            <div id="gp-preview" class="text-[11px] space-y-1"></div>
+            <button type="button" onclick="window.applyGradePasteModal()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-black py-3 rounded-2xl text-xs shadow-md">Tempel ke Tabel</button>
+        </div>
+    </div>
+
     <!-- Modal Reset Nilai Siswa -->
     <div id="modal-reset-nilai" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="theme-card border rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
@@ -757,18 +775,28 @@
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
                                 <span>Ekspor Excel</span>
                             </button>
+                            <button type="button" onclick="window.openGradePaste()" class="theme-pill border px-4 py-2 rounded-full text-xs font-black flex items-center gap-1.5 shadow-sm">
+                                <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+                                <span>Tempel dari Excel</span>
+                            </button>
+                            <button type="button" onclick="window.copyGradesTable()" class="theme-pill border px-4 py-2 rounded-full text-xs font-black flex items-center gap-1.5 shadow-sm">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Salin Tabel</span>
+                            </button>
                         </div>
                         <button type="button" onclick="window.saveAllGrades()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-full text-xs font-black flex items-center gap-1.5 shadow-sm">
                             <i data-lucide="save" class="w-3.5 h-3.5"></i>
                             <span>Simpan Semua Nilai</span>
                         </button>
+                        <span id="grade-save-status" class="text-[11px] font-bold theme-muted"></span>
+                        <button type="button" id="btn-undo-paste" onclick="window.undoGradePaste()" class="hidden theme-pill border px-3 py-1.5 rounded-full text-[11px] font-black">Urungkan tempel terakhir</button>
                     </div>
                 </div>
 
                 <div class="theme-card border rounded-3xl p-5 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b theme-border pb-3">
                         <h4 class="font-black text-xs uppercase tracking-wide">REKAPITULASI NILAI TUGAS, UTS, UAS, & DIVERSI</h4>
-                        <span class="text-[11px] font-bold text-red-700">*Nilai otomatis masuk dari kuis & dapat diisi langsung</span>
+                        <span class="text-[11px] font-bold text-red-700">Nilai akhir = Rata² Tugas 30% + UTS 35% + UAS 35% + Diversi (+1 per poin, maksimal 100). Kolom <u>kosong</u> = tidak ada tugas (tidak dihitung); isi <b>0</b> bila siswa tidak mengerjakan. Tanda * = sementara (ada komponen yang belum terisi). Tips: ketik nilai lalu <b>Enter</b> untuk ke siswa berikutnya; <b>Ctrl+V</b> menempel dari Excel. Tersimpan otomatis.</span>
                     </div>
                     <div id="penilaian-table-container" class="overflow-x-auto text-xs"></div>
                 </div>
@@ -1077,9 +1105,9 @@
             <!-- Siswa Tab 4: Info Saya (Sesuai Gambar 4) -->
             <div id="s-panel-info" class="hidden space-y-4">
                 <div class="theme-card border rounded-3xl p-6 text-center space-y-1.5 shadow-sm">
-                    <div class="text-[11px] font-black uppercase theme-muted">STATUS NILAI</div>
-                    <div id="info-tuntas-val" class="text-2xl sm:text-3xl font-black tracking-tight">BELUM ADA NILAI</div>
-                    <p id="info-tuntas-sub" class="text-xs theme-muted font-semibold">Belum ada nilai yang masuk. Kerjakan tugas dan kuis supaya nilaimu terisi.</p>
+                    <div class="text-[11px] font-black uppercase theme-muted">NILAI TUGAS</div>
+                    <div id="info-tuntas-val" class="text-2xl sm:text-3xl font-black tracking-tight">MEMERIKSA...</div>
+                    <p id="info-tuntas-sub" class="text-xs theme-muted font-semibold">Pemberitahuan jika ada nilai tugas yang masih kosong.</p>
                 </div>
 
                 <div class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
@@ -1145,6 +1173,7 @@
                     'XI-AK-1_m1_cika': 'Hadir'
                 },
                 gradeColumns: ['TUGAS 1', 'KUIS LATIHAN 1 - KERAJAAN MAJAPAHIT'],
+                gradeColumnsByClass: {},
                 grades: {},
                 materi: [
                     { id: 1, bab: 'BAB 1', jenjang: 'ALL', title: 'Konsep Berpikir Sejarah', desc: 'Kronologis, diakronik, sinkronik, dan kausalitas.', link: '' }
@@ -1291,6 +1320,7 @@
                         meetings: state.meetings,
                         attendance: state.attendance,
                         gradeColumns: state.gradeColumns,
+                        gradeColumnsByClass: state.gradeColumnsByClass,
                         grades: state.grades,
                         materi: state.materi,
                         tugas: state.tugas,
@@ -1338,6 +1368,7 @@
                     if (Array.isArray(data.meetings) && data.meetings.length > 0) state.meetings = data.meetings;
                     if (data.attendance && typeof data.attendance === 'object') state.attendance = data.attendance;
                     if (Array.isArray(data.gradeColumns) && data.gradeColumns.length > 0) state.gradeColumns = data.gradeColumns;
+                    if (data.gradeColumnsByClass && typeof data.gradeColumnsByClass === 'object') state.gradeColumnsByClass = data.gradeColumnsByClass;
                     if (data.grades && typeof data.grades === 'object') state.grades = data.grades;
                     if (Array.isArray(data.materi)) state.materi = data.materi;
                     if (Array.isArray(data.tugas)) state.tugas = data.tugas;
@@ -1371,6 +1402,7 @@
                         if (!Array.isArray(data.materi)) state.materi = [];
                         if (!Array.isArray(data.tugas)) state.tugas = [];
                         if (!Array.isArray(data.gradeColumns)) state.gradeColumns = [];
+                        if (!data.gradeColumnsByClass) state.gradeColumnsByClass = {};
                     }
                     Object.keys(state.grades).forEach((k) => {
                         const r = state.grades[k];
@@ -1397,7 +1429,7 @@
                 }
             }
 
-            const SYNC_MAP_KEYS = ['students', 'attendance', 'grades', 'submissions', 'gameProgress', 'dailyClaimed', 'studentBadges', 'studentPhotos'];
+            const SYNC_MAP_KEYS = ['students', 'attendance', 'grades', 'submissions', 'gameProgress', 'dailyClaimed', 'studentBadges', 'studentPhotos', 'gradeColumnsByClass'];
 
             function buildSyncPayload() {
                 return {
@@ -1412,6 +1444,7 @@
                     meetings: state.meetings,
                     attendance: state.attendance,
                     gradeColumns: state.gradeColumns,
+                    gradeColumnsByClass: state.gradeColumnsByClass,
                     grades: state.grades,
                     materi: state.materi,
                     tugas: state.tugas,
@@ -1440,6 +1473,24 @@
                             } else {
                                 const s = JSON.stringify(arr);
                                 flat['students/' + cid] = s === undefined ? 'null' : s;
+                            }
+                        });
+                    } else if ((key === 'grades' || key === 'submissions') && val && typeof val === 'object' && !Array.isArray(val)) {
+                        // satu isian = satu jalur data, supaya nilai yang diketik guru dan nilai kuis siswa tidak saling menimpa
+                        const leaf = (path, v) => { const s = JSON.stringify(v); flat[path] = s === undefined ? 'null' : s; };
+                        Object.keys(val).forEach((rk) => {
+                            const rec = val[rk];
+                            if (rec && typeof rec === 'object' && !Array.isArray(rec)) {
+                                Object.keys(rec).forEach((f) => {
+                                    const fv = rec[f];
+                                    if (fv && typeof fv === 'object' && !Array.isArray(fv)) {
+                                        Object.keys(fv).forEach((c) => leaf(key + '/' + rk + '/' + f + '/' + c, fv[c]));
+                                    } else {
+                                        leaf(key + '/' + rk + '/' + f, fv);
+                                    }
+                                });
+                            } else {
+                                leaf(key + '/' + rk, rec);
                             }
                         });
                     } else if (SYNC_MAP_KEYS.includes(key) && val && typeof val === 'object' && !Array.isArray(val)) {
@@ -1728,6 +1779,7 @@
                 showSection('view-guru');
                 window.switchGuruTab('kelas');
                 window.showToast('Masuk Dashboard Guru / Pengajar.');
+                materializeGradeColumns();
                 maybeMigrateAccountsV2();
                 secureLegacyData(pin);
                 updatePinWarning(true);
@@ -1882,6 +1934,7 @@
                 if (state.classes.some((c) => c.id === id)) return window.showToast('Kelas sudah ada.');
                 state.classes.push({ id, jenjang, name: fullName });
                 state.students[id] = [];
+                setClassCols(id, quizColumnsForJenjang(jenjang));
                 state.currentClassId = id;
                 guruJenjang = jenjang === 'XI' ? 'XI' : 'X';
                 document.getElementById('new-class-name').value = '';
@@ -2148,68 +2201,138 @@
             };
 
             // TAB 3: Penilaian & Diversi (Sesuai Gambar 1)
+            // ================= KOLOM TUGAS PER KELAS & RUMUS NILAI =================
+            const GRADE_WEIGHTS = { tugas: 30, uts: 35, uas: 35 };   // bobot nilai akhir (persen)
+
+            function classCols(cid) {
+                const e = state.gradeColumnsByClass && state.gradeColumnsByClass[cid];
+                if (e && typeof e === 'object') {
+                    const l = e.list;
+                    if (Array.isArray(l)) return l;
+                    if (l && typeof l === 'object') return Object.keys(l).sort((a, b) => Number(a) - Number(b)).map((k) => l[k]);
+                    return [];
+                }
+                return Array.isArray(state.gradeColumns) ? state.gradeColumns : [];   // turunan dari daftar lama
+            }
+            function setClassCols(cid, arr) {
+                if (!state.gradeColumnsByClass) state.gradeColumnsByClass = {};
+                state.gradeColumnsByClass[cid] = { v: 1, list: arr.slice() };
+            }
+            function addColumnToClass(cid, col) {
+                const cols = classCols(cid);
+                if (!cols.includes(col)) setClassCols(cid, cols.concat([col]));
+            }
+            function addColumnToClasses(col, jenjang) {
+                state.classes.forEach((c) => {
+                    if ((c.jenjang === 'X' || c.jenjang === 'XI') && (!jenjang || jenjang === 'ALL' || c.jenjang === jenjang)) addColumnToClass(c.id, col);
+                });
+            }
+            function quizColumnsForJenjang(j) {
+                const out = [];
+                state.tugas.forEach((t) => {
+                    if (!t.jenjang || t.jenjang === 'ALL' || t.jenjang === j) {
+                        const k = tugasColKey(t);
+                        if (!out.includes(k)) out.push(k);
+                    }
+                });
+                return out;
+            }
+            function numOrNull(raw) {
+                if (raw === undefined || raw === null || raw === '') return null;
+                const v = parseFloat(raw);
+                return Number.isNaN(v) ? null : v;
+            }
+            function gradeFieldOrder(cid) {
+                return classCols(cid || state.currentClassId).map((_, i) => 'c' + i).concat(['uts', 'uas', 'diversi']);
+            }
+            // Kosong = tidak ada tugas (tidak dihitung). Angka 0 = dikerjakan tapi nilainya 0 (dihitung).
+            function taskStats(cid, rec) {
+                const cols = classCols(cid);
+                const vals = [];
+                cols.forEach((c) => {
+                    const v = numOrNull(rec && rec.cols ? rec.cols[c] : null);
+                    if (v !== null) vals.push(v);
+                });
+                return { n: vals.length, total: cols.length, avg: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null };
+            }
+            function gradeResult(cid, rec) {
+                const ts = taskStats(cid, rec);
+                const uts = numOrNull(rec.uts);
+                const uas = numOrNull(rec.uas);
+                const parts = [];
+                if (ts.avg !== null) parts.push([ts.avg, GRADE_WEIGHTS.tugas]);
+                if (uts !== null) parts.push([uts, GRADE_WEIGHTS.uts]);
+                if (uas !== null) parts.push([uas, GRADE_WEIGHTS.uas]);
+                const wsum = parts.reduce((a, p) => a + p[1], 0);
+                const base = wsum > 0 ? parts.reduce((a, p) => a + p[0] * p[1], 0) / wsum : 0;
+                const bonus = parseFloat(rec.diversi) || 0;
+                const hasAny = parts.length > 0 || bonus > 0;
+                const akhir = hasAny ? Math.min(100, Math.round((base + bonus) * 10) / 10) : 0;
+                const predikat = !hasAny ? '-' : akhir >= 90 ? 'A' : akhir >= 80 ? 'B' : akhir >= 70 ? 'C' : 'D';
+                const provisional = hasAny && (ts.avg === null || uts === null || uas === null);
+                return { avg: ts.avg, n: ts.n, total: ts.total, akhir, predikat, provisional, bonus };
+            }
+            function fmtAvg(r) {
+                return r.avg === null ? '-' : String(Math.round(r.avg * 10) / 10);
+            }
+            function fmtAvgSub(r) {
+                return r.avg === null ? '' : r.n + ' dari ' + r.total;
+            }
+
+            function gradeInput(fk, row, key, value) {
+                return '<input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-grid="1" data-row="' + row + '" data-fk="' + fk +
+                    '" data-key="' + escapeHtml(key) + '" value="' + escapeHtml(value === undefined || value === null ? '' : value) +
+                    '" oninput="window.onGradeInput(this)" onchange="window.flushGradeSave()" onkeydown="window.gradeKeydown(event, this)" onpaste="window.gradePaste(event, this)" onfocus="this.select()" ' +
+                    'class="theme-input border rounded-xl px-2 py-1.5 w-16 text-center font-bold">';
+            }
+
             function renderGuruPenilaianTab() {
                 syncClassDropdowns();
-                const list = state.students[state.currentClassId] || [];
+                const cid = state.currentClassId;
+                const list = state.students[cid] || [];
+                const cols = classCols(cid);
                 const container = document.getElementById('penilaian-table-container');
 
                 let html = `<table class="w-full text-left"><thead><tr class="border-b theme-border theme-muted uppercase text-[11px]">
                     <th class="py-3 px-2">NO</th>
                     <th class="py-3 px-2">NAMA SISWA</th>
-                    ${state.gradeColumns.map((col, cIdx) => `
+                    ${cols.map((col, cIdx) => `
                         <th class="py-3 px-2 text-center">
                             <span>${escapeHtml(col)}</span>
                             <button type="button" onclick="window.removeGradeColumn(${cIdx})" class="ml-1 text-red-700 font-black">×</button>
                         </th>
                     `).join('')}
-                    <th class="py-3 px-2 text-center">UTS</th>
-                    <th class="py-3 px-2 text-center">UAS</th>
-                    <th class="py-3 px-2 text-center">DIVERSI</th>
+                    <th class="py-3 px-2 text-center">RATA² TUGAS<div class="normal-case font-semibold text-[10px]">(${GRADE_WEIGHTS.tugas}%)</div></th>
+                    <th class="py-3 px-2 text-center">UTS<div class="normal-case font-semibold text-[10px]">(${GRADE_WEIGHTS.uts}%)</div></th>
+                    <th class="py-3 px-2 text-center">UAS<div class="normal-case font-semibold text-[10px]">(${GRADE_WEIGHTS.uas}%)</div></th>
+                    <th class="py-3 px-2 text-center">DIVERSI<div class="normal-case font-semibold text-[10px]">(+1 poin)</div></th>
                     <th class="py-3 px-2 text-center">AKHIR</th>
                     <th class="py-3 px-2 text-center">PREDIKAT</th>
                 </tr></thead><tbody class="divide-y theme-border">`;
 
                 list.forEach((s, i) => {
-                    const key = `${state.currentClassId}_${s.username}`;
+                    const key = `${cid}_${s.username}`;
                     const rec = state.grades[key] || { cols: {}, uts: '', uas: '', diversi: '' };
-
-                    const nums = [];
-                    state.gradeColumns.forEach((c) => {
-                        const v = parseFloat(rec.cols[c]);
-                        if (!Number.isNaN(v)) nums.push(v);
-                    });
-                    const vUts = parseFloat(rec.uts);
-                    const vUas = parseFloat(rec.uas);
-                    if (!Number.isNaN(vUts)) nums.push(vUts);
-                    if (!Number.isNaN(vUas)) nums.push(vUas);
-
-                    const baseAvg = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0;
-                    const divBonus = parseFloat(rec.diversi) || 0;
-                    const akhir = nums.length || divBonus > 0 ? Math.min(100, Math.round((baseAvg + divBonus) * 10) / 10) : 0;
-                    const predikat = akhir === 0 ? '-' : akhir >= 90 ? 'A' : akhir >= 80 ? 'B' : akhir >= 70 ? 'C' : 'D';
+                    const rc = rec.cols || {};
+                    const res = gradeResult(cid, { cols: rc, uts: rec.uts, uas: rec.uas, diversi: rec.diversi });
 
                     html += `<tr>
                         <td class="py-3 px-2 font-bold">${i + 1}</td>
                         <td class="py-3 px-2 font-black">${escapeHtml(s.name)}</td>
-                        ${state.gradeColumns.map((c) => `
-                            <td class="py-3 px-2 text-center">
-                                <input type="number" value="${rec.cols[c] ?? ''}" onchange="window.setGradeCol('${key}', '${escapeAttr(c)}', this.value)" class="theme-input border rounded-xl px-2 py-1.5 w-16 text-center font-bold">
-                            </td>
+                        ${cols.map((c, ci) => `
+                            <td class="py-3 px-2 text-center">${gradeInput('c' + ci, i, key, rc[c])}</td>
                         `).join('')}
-                        <td class="py-3 px-2 text-center">
-                            <input type="number" value="${rec.uts ?? ''}" onchange="window.setGradeField('${key}', 'uts', this.value)" class="theme-input border rounded-xl px-2 py-1.5 w-16 text-center font-bold">
-                        </td>
-                        <td class="py-3 px-2 text-center">
-                            <input type="number" value="${rec.uas ?? ''}" onchange="window.setGradeField('${key}', 'uas', this.value)" class="theme-input border rounded-xl px-2 py-1.5 w-16 text-center font-bold">
-                        </td>
+                        <td class="py-3 px-2 text-center font-black"><span id="gavg-${i}">${fmtAvg(res)}</span><div id="gavgsub-${i}" class="text-[10px] theme-muted font-semibold">${fmtAvgSub(res)}</div></td>
+                        <td class="py-3 px-2 text-center">${gradeInput('uts', i, key, rec.uts)}</td>
+                        <td class="py-3 px-2 text-center">${gradeInput('uas', i, key, rec.uas)}</td>
                         <td class="py-3 px-2 text-center">
                             <div class="inline-flex items-center gap-1">
-                                <input type="number" value="${rec.diversi ?? ''}" onchange="window.setGradeField('${key}', 'diversi', this.value)" class="theme-input border rounded-xl px-2 py-1.5 w-16 text-center font-bold">
-                                <button type="button" onclick="window.incrementDiversi('${key}')" class="theme-pill border px-2 py-1 rounded-lg text-[11px] font-black hover:opacity-80">+1</button>
+                                ${gradeInput('diversi', i, key, rec.diversi)}
+                                <button type="button" onclick="window.incrementDiversi('${escapeHtml(key)}')" class="theme-pill border px-2 py-1 rounded-lg text-[11px] font-black hover:opacity-80">+1</button>
                             </div>
                         </td>
-                        <td class="py-3 px-2 text-center font-black text-emerald-700">${akhir}</td>
-                        <td class="py-3 px-2 text-center font-black">${predikat}</td>
+                        <td id="gakhir-${i}" class="py-3 px-2 text-center font-black text-emerald-700">${res.akhir}${res.provisional ? '*' : ''}</td>
+                        <td id="gpred-${i}" class="py-3 px-2 text-center font-black">${res.predikat}</td>
                     </tr>`;
                 });
 
@@ -2217,62 +2340,291 @@
                 container.innerHTML = html;
             }
 
+            // ---- simpan otomatis & navigasi dengan Enter ----
+            let gradeSaveTimer = null;
+            let gradeDirty = false;
+            let pasteUndo = [];
+            function setGradeStatus(txt, cls) {
+                const el = document.getElementById('grade-save-status');
+                if (el) { el.textContent = txt; el.className = 'text-[11px] font-bold ' + (cls || 'theme-muted'); }
+            }
+            function scheduleGradeSave() {
+                gradeDirty = true;
+                setGradeStatus('Menyimpan...', 'text-amber-700');
+                clearTimeout(gradeSaveTimer);
+                gradeSaveTimer = setTimeout(() => window.flushGradeSave(), 900);
+            }
+            window.flushGradeSave = () => {
+                clearTimeout(gradeSaveTimer);
+                if (!gradeDirty) return;
+                gradeDirty = false;
+                persistAll(true);
+                const d = new Date();
+                const p = (n) => String(n).padStart(2, '0');
+                setGradeStatus('Tersimpan otomatis ' + p(d.getHours()) + ':' + p(d.getMinutes()), 'text-emerald-700');
+            };
+            function refreshGradeRow(row, rec) {
+                const r = gradeResult(state.currentClassId, { cols: rec.cols || {}, uts: rec.uts, uas: rec.uas, diversi: rec.diversi });
+                const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+                set('gakhir-' + row, String(r.akhir) + (r.provisional ? '*' : ''));
+                set('gpred-' + row, r.predikat);
+                set('gavg-' + row, fmtAvg(r));
+                set('gavgsub-' + row, fmtAvgSub(r));
+            }
+            // Mengubah satu isian; mengembalikan nilai lama
+            function setGradeValue(key, fk, v) {
+                if (!state.grades[key]) state.grades[key] = { cols: {}, uts: '', uas: '', diversi: '' };
+                const rec = state.grades[key];
+                if (!rec.cols) rec.cols = {};
+                const m = /^c(\d+)$/.exec(fk);
+                if (m) {
+                    const col = classCols(state.currentClassId)[Number(m[1])];
+                    if (col === undefined) return { old: undefined, col: undefined, skip: true };
+                    const old = rec.cols[col];
+                    rec.cols[col] = v;
+                    return { old, col };
+                }
+                const old = rec[fk];
+                rec[fk] = v;
+                return { old, col: null };
+            }
+            window.onGradeInput = (el) => {
+                let v = String(el.value || '').replace(/,/g, '.').replace(/[^0-9.]/g, '');
+                const dot = v.indexOf('.');
+                if (dot >= 0) v = v.slice(0, dot + 1) + v.slice(dot + 1).replace(/\./g, '');
+                if (v !== el.value) el.value = v;
+                const key = el.getAttribute('data-key');
+                setGradeValue(key, el.getAttribute('data-fk'), v);
+                refreshGradeRow(el.getAttribute('data-row'), state.grades[key]);
+                scheduleGradeSave();
+            };
+            window.gradeKeydown = (ev, el) => {
+                const k = ev.key;
+                if (k !== 'Enter' && k !== 'ArrowDown' && k !== 'ArrowUp') return;
+                ev.preventDefault();
+                const up = k === 'ArrowUp' || (k === 'Enter' && ev.shiftKey);
+                const row = Number(el.getAttribute('data-row'));
+                const fk = el.getAttribute('data-fk');
+                window.flushGradeSave();
+                const target = document.querySelector('input[data-grid="1"][data-fk="' + fk + '"][data-row="' + (up ? row - 1 : row + 1) + '"]');
+                if (target) {
+                    target.focus();
+                    if (target.select) target.select();
+                } else if (k === 'Enter' && !up) {
+                    window.showToast('Itu siswa terakhir. Nilai sudah tersimpan.');
+                }
+            };
+
+            // ---- tempel dari Excel ----
+            function parsePasteMatrix(text) {
+                const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+                while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+                return lines.map((l) => l.split('\t'));
+            }
+            function cleanPasteCell(raw) {
+                return String(raw === undefined || raw === null ? '' : raw).trim().replace(/^"+|"+$/g, '').trim().replace(/%$/, '').trim();
+            }
+            // Sel kosong dilewati (tidak menghapus nilai lama). Sel bukan angka & angka > 100 (selain Diversi) dilewati.
+            function applyGradeMatrix(matrix, startRow, startFieldIdx) {
+                const cid = state.currentClassId;
+                const list = state.students[cid] || [];
+                const order = gradeFieldOrder(cid);
+                let applied = 0, skippedText = 0, skippedBig = 0, extraRows = 0, extraCols = 0;
+                const undo = [];
+                const touched = new Set();
+                matrix.forEach((cells, ri) => {
+                    const r = startRow + ri;
+                    if (r >= list.length) { extraRows++; return; }
+                    cells.forEach((raw, ci) => {
+                        const txt = cleanPasteCell(raw);
+                        const fi = startFieldIdx + ci;
+                        if (fi >= order.length) { if (txt !== '') extraCols++; return; }
+                        if (txt === '') return;
+                        const v = txt.replace(/,/g, '.');
+                        if (!/^\d+(\.\d+)?$/.test(v)) { skippedText++; return; }
+                        const fk = order[fi];
+                        if (fk !== 'diversi' && parseFloat(v) > 100) { skippedBig++; return; }
+                        const key = cid + '_' + list[r].username;
+                        const res = setGradeValue(key, fk, v);
+                        if (res.skip) return;
+                        undo.push({ key, fk, col: res.col, old: res.old });
+                        applied++;
+                        touched.add(r);
+                    });
+                });
+                return { applied, skippedText, skippedBig, extraRows, extraCols, undo, rows: touched.size };
+            }
+            function finishPaste(res, focusRow, focusFk) {
+                const msg = [];
+                if (res.applied === 0) {
+                    msg.push('Tidak ada nilai yang bisa ditempel. Pastikan yang disalin berupa angka.');
+                } else {
+                    msg.push('Berhasil menempel ' + res.applied + ' nilai pada ' + res.rows + ' siswa.');
+                    pasteUndo = res.undo;
+                    document.getElementById('btn-undo-paste')?.classList.remove('hidden');
+                    renderGuruPenilaianTab();
+                    scheduleGradeSave();
+                    if (focusFk) {
+                        const t = document.querySelector('input[data-grid="1"][data-fk="' + focusFk + '"][data-row="' + focusRow + '"]');
+                        if (t) t.focus();
+                    }
+                }
+                if (res.skippedText) msg.push(res.skippedText + ' sel bukan angka dilewati.');
+                if (res.skippedBig) msg.push(res.skippedBig + ' nilai di atas 100 dilewati.');
+                if (res.extraRows) msg.push(res.extraRows + ' baris melebihi jumlah siswa diabaikan.');
+                if (res.extraCols) msg.push(res.extraCols + ' kolom melebihi tabel diabaikan.');
+                window.showToast(msg.join(' '));
+            }
+            window.gradePaste = (ev, el) => {
+                const cd = ev.clipboardData || window.clipboardData;
+                const text = cd ? cd.getData('text') : '';
+                if (!text || !/[\t\n\r]/.test(text.trim())) return;   // satu nilai biasa: perilaku normal
+                ev.preventDefault();
+                const row = Number(el.getAttribute('data-row'));
+                const fk = el.getAttribute('data-fk');
+                const startIdx = gradeFieldOrder().indexOf(fk);
+                finishPaste(applyGradeMatrix(parsePasteMatrix(text), row, startIdx), row, fk);
+            };
+            window.undoGradePaste = () => {
+                if (!pasteUndo.length) return;
+                pasteUndo.forEach((u) => {
+                    const rec = state.grades[u.key];
+                    if (!rec) return;
+                    const old = u.old === undefined || u.old === null ? '' : u.old;
+                    if (u.col) { if (!rec.cols) rec.cols = {}; rec.cols[u.col] = old; } else rec[u.fk] = old;
+                });
+                const n = pasteUndo.length;
+                pasteUndo = [];
+                document.getElementById('btn-undo-paste')?.classList.add('hidden');
+                renderGuruPenilaianTab();
+                scheduleGradeSave();
+                window.showToast('Tempel terakhir dibatalkan (' + n + ' nilai dikembalikan).');
+            };
+
+            window.openGradePaste = () => {
+                const cid = state.currentClassId;
+                const labels = classCols(cid).concat(['UTS', 'UAS', 'DIVERSI']);
+                document.getElementById('gp-col').innerHTML = labels.map((l, i) => '<option value="' + i + '">' + escapeHtml(l) + '</option>').join('');
+                document.getElementById('gp-text').value = '';
+                document.getElementById('gp-preview').innerHTML = '';
+                document.getElementById('modal-grade-paste').classList.remove('hidden');
+            };
+            window.closeGradePaste = () => {
+                document.getElementById('modal-grade-paste').classList.add('hidden');
+            };
+            window.onGradePasteInput = () => {
+                const matrix = parsePasteMatrix(document.getElementById('gp-text').value);
+                const prev = document.getElementById('gp-preview');
+                if (!matrix.length) { prev.innerHTML = ''; return; }
+                const cid = state.currentClassId;
+                const list = state.students[cid] || [];
+                const maxCols = matrix.reduce((a, r) => Math.max(a, r.length), 0);
+                let html = '<div class="font-black">Terbaca ' + matrix.length + ' baris × ' + maxCols + ' kolom. Siswa di kelas ini: ' + list.length + '.</div>';
+                if (matrix.length !== list.length) html += '<div class="text-amber-800 font-bold">⚠️ Jumlah baris (' + matrix.length + ') tidak sama dengan jumlah siswa (' + list.length + '). Periksa urutannya agar nilai tidak bergeser.</div>';
+                html += '<div class="theme-muted font-semibold">Pratinjau 5 baris pertama:</div>' + matrix.slice(0, 5).map((r, i) =>
+                    '<div>' + (i + 1) + '. ' + escapeHtml(list[i] ? list[i].name : '(tidak ada siswa)') + ' ← ' + escapeHtml(r.map((x) => cleanPasteCell(x) || '(kosong)').join(' | ')) + '</div>').join('');
+                prev.innerHTML = html;
+            };
+            window.applyGradePasteModal = () => {
+                const matrix = parsePasteMatrix(document.getElementById('gp-text').value);
+                if (!matrix.length) return window.showToast('Tempel dulu nilai dari Excel di kotak.');
+                const startIdx = Number(document.getElementById('gp-col').value) || 0;
+                window.closeGradePaste();
+                finishPaste(applyGradeMatrix(matrix, 0, startIdx), 0, gradeFieldOrder()[startIdx]);
+            };
+
+            // ---- salin tabel & ekspor ----
+            function buildGradesRows() {
+                const cid = state.currentClassId;
+                const cols = classCols(cid);
+                const rows = [['NO', 'NAMA SISWA', ...cols, 'RATA-RATA TUGAS', 'UTS', 'UAS', 'DIVERSI', 'NILAI AKHIR', 'PREDIKAT', 'KETERANGAN']];
+                (state.students[cid] || []).forEach((s, idx) => {
+                    const rec = state.grades[`${cid}_${s.username}`] || { cols: {}, uts: '', uas: '', diversi: '' };
+                    const res = gradeResult(cid, { cols: rec.cols || {}, uts: rec.uts, uas: rec.uas, diversi: rec.diversi });
+                    rows.push([
+                        idx + 1,
+                        s.name,
+                        ...cols.map((c) => (rec.cols && rec.cols[c] !== undefined && rec.cols[c] !== null) ? rec.cols[c] : ''),
+                        res.avg === null ? '' : Math.round(res.avg * 10) / 10,
+                        rec.uts ?? '',
+                        rec.uas ?? '',
+                        rec.diversi ?? '',
+                        res.akhir,
+                        res.predikat,
+                        res.provisional ? 'sementara' : ''
+                    ]);
+                });
+                return rows;
+            }
+            window.copyGradesTable = async () => {
+                const tsv = buildGradesRows().map((r) => r.join('\t')).join('\n');
+                try {
+                    await navigator.clipboard.writeText(tsv);
+                    window.showToast('Tabel disalin. Tempel di Excel dengan Ctrl+V.');
+                } catch (e) {
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = tsv;
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        ta.remove();
+                        window.showToast('Tabel disalin. Tempel di Excel dengan Ctrl+V.');
+                    } catch (e2) {
+                        window.showToast('Penyalinan ditolak browser. Gunakan tombol Ekspor Excel.');
+                    }
+                }
+            };
+
             window.addGradeColumn = () => {
-                window.openDialog('Tambah Kolom Tugas', 'Masukkan nama kolom penilaian baru:', true, (val) => {
+                window.openDialog('Tambah Kolom Tugas', 'Masukkan nama kolom penilaian baru untuk kelas ini:', true, (val) => {
                     if (!val) return;
                     const up = safeKey(val).toUpperCase();
                     if (!up) return;
-                    if (!state.gradeColumns.includes(up)) state.gradeColumns.push(up);
+                    if (classCols(state.currentClassId).includes(up)) return window.showToast('Kolom itu sudah ada di kelas ini.');
+                    addColumnToClass(state.currentClassId, up);
+                    persistAll(true);
                     renderGuruPenilaianTab();
                 });
             };
 
             window.removeGradeColumn = (idx) => {
-                state.gradeColumns.splice(idx, 1);
-                renderGuruPenilaianTab();
-            };
-
-            window.setGradeCol = (key, col, val) => {
-                if (!state.grades[key]) state.grades[key] = { cols: {}, uts: '', uas: '', diversi: '' };
-                state.grades[key].cols[col] = val;
-                renderGuruPenilaianTab();
-            };
-
-            window.setGradeField = (key, field, val) => {
-                if (!state.grades[key]) state.grades[key] = { cols: {}, uts: '', uas: '', diversi: '' };
-                state.grades[key][field] = val;
-                renderGuruPenilaianTab();
+                const cid = state.currentClassId;
+                const col = classCols(cid)[idx];
+                if (col === undefined) return;
+                window.openDialog('Hapus Kolom?', 'Hapus kolom "' + col + '" dari kelas ini? Kolom di kelas lain tidak berubah, dan nilai di kolom ini tidak akan tampil lagi.', false, () => {
+                    setClassCols(cid, classCols(cid).filter((_, i) => i !== idx));
+                    persistAll(true);
+                    renderGuruPenilaianTab();
+                });
             };
 
             window.incrementDiversi = (key) => {
-                if (!state.grades[key]) state.grades[key] = { cols: {}, uts: '', uas: '', diversi: 0 };
-                const cur = parseFloat(state.grades[key].diversi) || 0;
-                state.grades[key].diversi = cur + 1;
+                if (!state.grades[key]) state.grades[key] = { cols: {}, uts: '', uas: '', diversi: '' };
+                const rec = state.grades[key];
+                if (!rec.cols) rec.cols = {};
+                rec.diversi = (parseFloat(rec.diversi) || 0) + 1;
+                const el = document.querySelector('input[data-grid="1"][data-fk="diversi"][data-key="' + key + '"]');
+                if (el) {
+                    el.value = String(rec.diversi);
+                    refreshGradeRow(el.getAttribute('data-row'), rec);
+                }
                 persistAll(true);
-                renderGuruPenilaianTab();
+                setGradeStatus('Tersimpan otomatis', 'text-emerald-700');
             };
 
             window.saveAllGrades = () => {
+                gradeDirty = false;
+                clearTimeout(gradeSaveTimer);
                 persistAll(true);
+                setGradeStatus('Tersimpan', 'text-emerald-700');
                 window.showToast('Semua nilai & poin diversi berhasil disimpan.');
             };
 
             window.exportGradesExcel = () => {
                 if (!window.XLSX) return window.showToast('Library Excel belum siap.');
-                const rows = [['NO', 'NAMA SISWA', ...state.gradeColumns, 'UTS', 'UAS', 'DIVERSI']];
-                (state.students[state.currentClassId] || []).forEach((s, idx) => {
-                    const rec = state.grades[`${state.currentClassId}_${s.username}`] || { cols: {}, uts: '', uas: '', diversi: 0 };
-                    rows.push([
-                        idx + 1,
-                        s.name,
-                        ...state.gradeColumns.map((c) => rec.cols[c] ?? ''),
-                        rec.uts ?? '',
-                        rec.uas ?? '',
-                        rec.diversi ?? 0
-                    ]);
-                });
                 const wb = XLSX.utils.book_new();
-                const ws = XLSX.utils.aoa_to_sheet(rows);
+                const ws = XLSX.utils.aoa_to_sheet(buildGradesRows());
                 XLSX.utils.book_append_sheet(wb, ws, 'Penilaian');
                 XLSX.writeFile(wb, `Penilaian_${state.currentClassId}.xlsx`);
             };
@@ -2475,9 +2827,7 @@
                 }
 
                 const colName = safeKey(colInput || title).toUpperCase() || 'TUGAS';
-                if (!state.gradeColumns.includes(colName)) {
-                    state.gradeColumns.push(colName);
-                }
+                addColumnToClasses(colName, jenjang);
 
                 state.tugas.unshift({
                     id: Date.now(),
@@ -2529,7 +2879,7 @@
                 state.classes.filter((c) => c.jenjang === jen).forEach((c) => {
                     (state.students[c.id] || []).forEach((s) => {
                         const gRec = state.grades[`${c.id}_${s.username}`] || { cols: {}, diversi: 0 };
-                        const tugasPts = Object.values(gRec.cols || {}).reduce((acc, v) => acc + (parseFloat(v) || 0), 0);
+                        const tugasPts = Math.round((taskStats(c.id, gRec).avg || 0) * 10) / 10;
                         const aktifPts = parseFloat(gRec.diversi) || 0;
                         const prog = state.gameProgress[s.username] || { passedLevel: 0, gamePts: 0, loginPts: 0, bonusPts: 0 };
 
@@ -2883,7 +3233,7 @@
 
             function computeStudentPoints(cid, s) {
                 const gRec = state.grades[`${cid}_${s.username}`] || { cols: {}, diversi: 0 };
-                const tugasPts = Object.values(gRec.cols || {}).reduce((acc, v) => acc + (parseFloat(v) || 0), 0);
+                const tugasPts = Math.round((taskStats(cid, gRec).avg || 0) * 10) / 10;
                 const aktifPts = parseFloat(gRec.diversi) || 0;
                 const prog = state.gameProgress[s.username] || { passedLevel: 0, gamePts: 0, loginPts: 0, bonusPts: 0 };
 
@@ -3338,14 +3688,36 @@
             function renderSiswaInfo() {
                 const u = state.activeSession.username;
                 const cid = state.activeSession.cid;
-                const g = state.grades[`${cid}_${u}`] || { cols: {}, diversi: 0 };
-                const vals = Object.values(g.cols || {}).map((x) => parseFloat(x)).filter((n) => !Number.isNaN(n));
-                const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
-
-                document.getElementById('info-tuntas-val').textContent = vals.length ? (avg >= state.kkm ? `TUNTAS (${avg.toFixed(1)})` : `REMEDIAL (${avg.toFixed(1)})`) : 'BELUM ADA NILAI';
-                document.getElementById('info-tuntas-sub').textContent = vals.length
-                    ? `Rata-rata nilai sementara dari ${vals.length} penilaian (KKM ${state.kkm}).`
-                    : 'Belum ada nilai yang masuk. Kerjakan tugas dan kuis supaya nilaimu terisi.';
+                const rec = state.grades[`${cid}_${u}`] || { cols: {} };
+                const cols = classCols(cid);
+                // Kosong = belum ada nilai. (Angka 0 dihitung sebagai sudah ada nilai.)
+                const empty = cols.filter((c) => numOrNull(rec.cols ? rec.cols[c] : null) === null);
+                const lines = empty.map((c) => {
+                    const t = state.tugas.find((x) => tugasColKey(x) === c);
+                    let why = 'belum ada nilai dari guru';
+                    if (t) {
+                        const sub = state.submissions[`${t.id}_${u}`];
+                        if (sub && sub.status === 'pending') why = 'menunggu koreksi guru';
+                        else if (!isSubmittedSub(sub)) why = 'belum kamu kerjakan di aplikasi';
+                        else why = 'belum ada nilai';
+                    }
+                    return { c, why };
+                });
+                const valEl = document.getElementById('info-tuntas-val');
+                const subEl = document.getElementById('info-tuntas-sub');
+                if (cols.length === 0) {
+                    valEl.textContent = 'BELUM ADA TUGAS';
+                    valEl.className = 'text-2xl sm:text-3xl font-black tracking-tight';
+                    subEl.textContent = 'Belum ada tugas yang dicatat guru untuk kelasmu.';
+                } else if (lines.length === 0) {
+                    valEl.textContent = 'SEMUA NILAI TUGAS SUDAH TERISI';
+                    valEl.className = 'text-xl sm:text-2xl font-black tracking-tight text-emerald-700';
+                    subEl.textContent = 'Tidak ada nilai tugas yang kosong. Tetap semangat!';
+                } else {
+                    valEl.textContent = 'ADA ' + lines.length + ' NILAI TUGAS YANG MASIH KOSONG';
+                    valEl.className = 'text-xl sm:text-2xl font-black tracking-tight text-amber-700';
+                    subEl.innerHTML = lines.map((x) => '• <b>' + escapeHtml(x.c) + '</b> — ' + x.why).join('<br>');
+                }
 
                 const myJen = state.classes.find((c) => c.id === cid)?.jenjang || 'XI';
                 const pending = state.tugas.filter((t) => (t.jenjang === 'ALL' || t.jenjang === myJen) && !isSubmittedSub(state.submissions[`${t.id}_${u}`]));
@@ -3507,6 +3879,10 @@
 
             window.syncCloudState = async (notify) => {
                 loadFirebaseConfig();
+                if (gradeDirty) {
+                    window.flushGradeSave();
+                    try { await flushCloud(); } catch (e) {}
+                }
                 const restUrl = getFirebaseRestUrl();
                 if (!restUrl) {
                     if (notify) window.showToast('Data lokal aktif. Masukkan URL Firebase di tab Profil & Keamanan PIN.');
@@ -4028,7 +4404,7 @@
                     const gKey = cid + '_' + e.u;
                     if (!state.grades[gKey]) state.grades[gKey] = { cols: {}, uts: '', uas: '', diversi: '' };
                     state.grades[gKey].cols[tugasColKey(t)] = sub.score;
-                    if (!state.gradeColumns.includes(tugasColKey(t))) state.gradeColumns.push(tugasColKey(t));
+                    addColumnToClass(cid, tugasColKey(t));
                 }
                 persistAll(true);
                 renderTugasResults();
@@ -4072,6 +4448,7 @@
                         window.switchGuruTab(tabs.includes(s.tab) ? s.tab : 'kelas');
                         updatePinWarning(false);
                         maybeMigrateAccountsV2();
+                        materializeGradeColumns();
                     } else if (s.role === 'siswa') {
                         const found = (state.students[s.cid] || []).find((x) => x.username === s.username);
                         if (!found || !(await verifyStudentPassword(found, String(s.secret || '')))) { clearSession(); return; }
@@ -4947,7 +5324,7 @@
                     window.showToast('Username 3-20 karakter: huruf kecil, angka, tanda - dan _ (diawali huruf/angka, tanpa spasi atau titik).');
                     return null;
                 }
-                if (usernameExists(uname)) { window.showToast('Username sudah dipakai siswa lain. Pilih yang lain.'); return null; }
+                if (usernameExists(uname, list[idx])) { window.showToast('Username sudah dipakai siswa lain. Pilih yang lain.'); return null; }
                 if (pass.length < 4) { window.showToast('Password minimal 4 karakter.'); return null; }
                 if (pass !== pass2) { window.showToast('Ulangi password dengan benar. Isi kedua kolom password harus sama.'); return null; }
 
@@ -4995,6 +5372,16 @@
                 finalizeRename(cid, target);
                 persistAll(true);
                 return target;
+            }
+
+            function materializeGradeColumns() {
+                let changed = false;
+                state.classes.forEach((c) => {
+                    if (c.jenjang !== 'X' && c.jenjang !== 'XI') return;
+                    const e = state.gradeColumnsByClass && state.gradeColumnsByClass[c.id];
+                    if (!e || typeof e !== 'object') { setClassCols(c.id, classCols(c.id)); changed = true; }
+                });
+                if (changed) persistAll(true);
             }
 
             function localDateStr(d) {
