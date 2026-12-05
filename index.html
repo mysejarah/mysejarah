@@ -625,6 +625,22 @@
         </div>
     </div>
 
+    <!-- Modal Rincian Aktivitas Siswa -->
+    <div id="modal-presence" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-start justify-between gap-3 border-b theme-border pb-3">
+                <div>
+                    <h3 class="font-black text-base">Rincian Lama Login</h3>
+                    <p id="pr-title" class="text-xs theme-muted font-bold"></p>
+                    <p id="pr-total" class="text-xs font-black"></p>
+                </div>
+                <button type="button" onclick="window.closePresenceDetail()" class="theme-input border px-3 py-1.5 rounded-xl text-xs font-bold">Tutup</button>
+            </div>
+            <div id="pr-days" class="space-y-1.5 text-xs"></div>
+            <p class="text-[11px] theme-muted font-semibold">Dihitung otomatis dari saat siswa membuka aplikasi dengan layar aktif. Akurat kira-kira dalam hitungan menit.</p>
+        </div>
+    </div>
+
     <!-- Modal Diversi +/- -->
     <div id="modal-diversi" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="theme-card border rounded-3xl max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
@@ -800,9 +816,9 @@
                         </div>
                     </div>
 
-                    <p class="text-[11px] theme-muted font-semibold">Pertama kali membuka? Klik <b>Daftar</b>, pilih kelas dan nama lengkap Anda, lalu buat username dan password sendiri.</p>
+                    <p class="text-[11px] theme-muted font-semibold">Sudah punya akun? Cukup isi username dan password. Pertama kali membuka? Klik <b>Daftar</b>, pilih kelas dan nama lengkap Anda, lalu buat username dan password sendiri (username tidak boleh sama dengan siswa lain).</p>
 
-                    <div class="grid sm:grid-cols-2 gap-3">
+                    <div id="wrap-daftar-kelas" class="hidden grid sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-extrabold theme-muted mb-1">1. Jenjang</label>
                             <select id="auth-jenjang" onchange="window.onAuthJenjangChange()" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
@@ -879,6 +895,10 @@
                 <button type="button" id="g-tab-kelas" onclick="window.switchGuruTab('kelas')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 shadow-sm transition theme-primary-btn">
                     <i data-lucide="users" class="w-4 h-4"></i>
                     <span class="sb-lbl">Daftar Siswa & Kelas</span>
+                </button>
+                <button type="button" id="g-tab-online" onclick="window.switchGuruTab('online')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 border transition theme-pill">
+                    <i data-lucide="radio" class="w-4 h-4"></i>
+                    <span class="sb-lbl">Siswa Online</span>
                 </button>
                 <button type="button" id="g-tab-absensi" onclick="window.switchGuruTab('absensi')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 border transition theme-pill">
                     <i data-lucide="calendar" class="w-4 h-4"></i>
@@ -978,12 +998,40 @@
                                     <th class="py-3 px-3">USERNAME</th>
                                     <th class="py-3 px-3">PASSWORD</th>
                                     <th class="py-3 px-3">STATUS AKUN</th>
+                                    <th class="py-3 px-3">AKTIVITAS</th>
                                     <th class="py-3 px-3 text-right">AKSI</th>
                                 </tr>
                             </thead>
                             <tbody id="guru-students-tbody" class="divide-y theme-border"></tbody>
                         </table>
                     </div>
+                </div>
+            </div>
+
+            <!-- TAB: SISWA ONLINE -->
+            <div id="g-panel-online" class="hidden space-y-4">
+                <div class="theme-card border rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+                    <div class="space-y-1 max-w-lg">
+                        <h3 class="font-black text-sm flex items-center gap-2"><i data-lucide="radio" class="w-4 h-4"></i><span>Siswa Online</span></h3>
+                        <p class="text-xs theme-muted font-semibold">Siswa dianggap online bila membuka MY SEJARAH dalam 2,5 menit terakhir. Lama login per siswa ada di tab Daftar Siswa &amp; Kelas, kolom Aktivitas.</p>
+                        <p id="on-status" class="text-[11px] font-bold theme-muted"></p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="on-class" onchange="window.refreshOnline()" class="theme-input border rounded-2xl px-4 py-2 text-xs font-black min-w-[170px]"></select>
+                        <button type="button" onclick="window.refreshOnline()" class="theme-pill border px-4 py-2 rounded-full text-xs font-black flex items-center gap-1.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Muat Ulang</span></button>
+                    </div>
+                </div>
+                <div class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
+                    <h4 class="font-black text-xs uppercase tracking-wide">SEDANG ONLINE (<span id="on-count">0</span>)</h4>
+                    <div id="on-list" class="grid sm:grid-cols-2 gap-2"></div>
+                </div>
+                <div class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
+                    <h4 class="font-black text-xs uppercase tracking-wide">TERAKHIR AKTIF</h4>
+                    <div id="off-list" class="grid sm:grid-cols-2 gap-2"></div>
+                </div>
+                <div class="theme-card border rounded-3xl p-5 space-y-2 shadow-sm">
+                    <h4 class="font-black text-xs uppercase tracking-wide">BELUM PERNAH MASUK (<span id="never-count">0</span>)</h4>
+                    <p id="never-list" class="text-xs theme-muted font-semibold"></p>
                 </div>
             </div>
 
@@ -1084,10 +1132,25 @@
                     </div>
                 </div>
 
+                <div class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
+                    <h4 class="font-black text-xs uppercase tracking-wide flex items-center gap-2"><i data-lucide="percent" class="w-4 h-4"></i><span>BOBOT NILAI (berlaku untuk semua kelas)</span></h4>
+                    <div class="grid grid-cols-3 gap-3 text-xs max-w-xl">
+                        <div><label class="block font-extrabold mb-1">Rata² Tugas (%)</label><input type="text" id="bw-tugas" inputmode="decimal" oninput="window.bwInput()" class="theme-input w-full border rounded-2xl px-3 py-2.5 font-black text-center"></div>
+                        <div><label class="block font-extrabold mb-1">UTS (%)</label><input type="text" id="bw-uts" inputmode="decimal" oninput="window.bwInput()" class="theme-input w-full border rounded-2xl px-3 py-2.5 font-black text-center"></div>
+                        <div><label class="block font-extrabold mb-1">UAS (%)</label><input type="text" id="bw-uas" inputmode="decimal" oninput="window.bwInput()" class="theme-input w-full border rounded-2xl px-3 py-2.5 font-black text-center"></div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span id="bw-total" class="text-xs font-black"></span>
+                        <button type="button" onclick="window.saveBobot()" class="theme-primary-btn px-4 py-2 rounded-full text-xs font-black">Simpan Bobot</button>
+                        <button type="button" onclick="window.resetBobot()" class="theme-pill border px-4 py-2 rounded-full text-xs font-black">Kembalikan ke 30 / 35 / 35</button>
+                    </div>
+                    <p class="text-[11px] theme-muted font-semibold">Total harus 100%. Mengubah bobot langsung menghitung ulang semua nilai akhir; nilai yang sudah diketik tidak berubah. Bila ada komponen yang belum terisi (misal UAS), komponen lain dihitung proporsional seperti sebelumnya.</p>
+                </div>
+
                 <div class="theme-card border rounded-3xl p-5 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b theme-border pb-3">
                         <h4 class="font-black text-xs uppercase tracking-wide">REKAPITULASI NILAI TUGAS, UTS, UAS, & DIVERSI</h4>
-                        <span class="text-[11px] font-bold text-red-700">Nilai akhir = Rata² Tugas 30% + UTS 35% + UAS 35% + Diversi (+1 per poin, maksimal 100). Kolom <u>kosong</u> = tidak ada tugas (tidak dihitung); isi <b>0</b> bila siswa tidak mengerjakan. Tanda * = sementara (ada komponen yang belum terisi). Tips: ketik nilai lalu <b>Enter</b> untuk ke siswa berikutnya; <b>Ctrl+V</b> menempel dari Excel. Tersimpan otomatis. Kolom % Hadir: merah di bawah 65%, kuning 65-70%, hijau 71-100% (Izin/Sakit tidak dihitung hadir).</span>
+                        <span class="text-[11px] font-bold text-red-700">Nilai akhir = Rata² Tugas <span id="rk-w-tugas">30</span>% + UTS <span id="rk-w-uts">35</span>% + UAS <span id="rk-w-uas">35</span>% + Diversi (+1 per poin, maksimal 100). Kolom <u>kosong</u> = tidak ada tugas (tidak dihitung); isi <b>0</b> bila siswa tidak mengerjakan. Tanda * = sementara (ada komponen yang belum terisi). Tips: ketik nilai lalu <b>Enter</b> untuk ke siswa berikutnya; <b>Ctrl+V</b> menempel dari Excel. Tersimpan otomatis. Kolom % Hadir: merah di bawah 65%, kuning 65-70%, hijau 71-100% (Izin/Sakit tidak dihitung hadir).</span>
                     </div>
                     <div id="penilaian-table-container" class="overflow-x-auto text-xs"></div>
                 </div>
@@ -1208,6 +1271,7 @@
                             <div><label class="block font-extrabold mb-1">Jam mulai</label><input type="time" id="jd-start" class="theme-input w-full border rounded-2xl px-3 py-2.5 font-bold"></div>
                             <div><label class="block font-extrabold mb-1">Jam selesai</label><input type="time" id="jd-end" class="theme-input w-full border rounded-2xl px-3 py-2.5 font-bold"></div>
                         </div>
+                        <div><label class="block font-extrabold mb-1">Jumlah JP (opsional)</label><input type="number" id="jd-jp" min="1" max="12" placeholder="contoh: 1" class="theme-input w-full border rounded-2xl px-3 py-2.5 font-bold"></div>
                         <input type="text" id="jd-note" maxlength="60" placeholder="Keterangan (opsional), misal: Ruang 12 / JP 3-4" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 font-bold">
                         <button type="button" onclick="window.addJadwal()" class="w-full theme-primary-btn font-black py-2.5 rounded-2xl">+ Tambah ke Jadwal</button>
                     </div>
@@ -1682,6 +1746,7 @@
                     <div>
                         <div class="font-extrabold theme-muted mb-1">Pratinjau pesan yang akan dikirim</div>
                         <div id="kontak-preview" class="theme-input border rounded-2xl p-3 font-semibold whitespace-pre-wrap"></div>
+                        <div id="kontak-wa-note" class="text-[11px] theme-muted font-semibold mt-1"></div>
                     </div>
                     <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="kontak-agree"><span>Saya sudah membaca tata cara menghubungi guru.</span></label>
                     <div class="grid sm:grid-cols-2 gap-2">
@@ -1823,6 +1888,8 @@
                 publishNilai: {},
                 schedule: {},
                 diversiLog: {},
+                waContacted: {},
+                weights: { tugas: 30, uts: 35, uas: 35 },
                 activeSession: null
             };
 
@@ -1938,6 +2005,8 @@
                         publishNilai: state.publishNilai,
                         schedule: state.schedule,
                         diversiLog: state.diversiLog,
+                        waContacted: state.waContacted,
+                        weights: state.weights,
                         theme: document.documentElement.getAttribute('data-theme') || 'history'
                     });
                     localStorage.setItem(STORAGE_KEY, snapshot);
@@ -2003,6 +2072,8 @@
                     if (data.publishNilai && typeof data.publishNilai === 'object') state.publishNilai = data.publishNilai;
                     if (data.schedule && typeof data.schedule === 'object') state.schedule = data.schedule;
                     if (data.diversiLog && typeof data.diversiLog === 'object') state.diversiLog = data.diversiLog;
+                    if (data.waContacted && typeof data.waContacted === 'object') state.waContacted = data.waContacted;
+                    if (data.weights && typeof data.weights === 'object') state.weights = data.weights;
                     if (data.theme && !fromCloud) window.changeTheme(String(data.theme), false);
 
                     if (fromCloud) {
@@ -2024,6 +2095,8 @@
                         if (!data.publishNilai) state.publishNilai = {};
                         if (!data.schedule) state.schedule = {};
                         if (!data.diversiLog) state.diversiLog = {};
+                        if (!data.waContacted) state.waContacted = {};
+                        if (!data.weights) state.weights = { tugas: 30, uts: 35, uas: 35 };
                         if (!data.guruPinHash) state.guruPinHash = null;
                         if (!data.guruPin) state.guruPin = null;
                         if (!data.accountsV2) state.accountsV2 = false;
@@ -2057,7 +2130,7 @@
                 }
             }
 
-            const SYNC_MAP_KEYS = ['students', 'attendance', 'grades', 'submissions', 'gameProgress', 'dailyClaimed', 'studentBadges', 'studentPhotos', 'gradeColumnsByClass', 'katrol', 'finalGrades', 'publishNilai', 'schedule', 'diversiLog'];
+            const SYNC_MAP_KEYS = ['students', 'attendance', 'grades', 'submissions', 'gameProgress', 'dailyClaimed', 'studentBadges', 'studentPhotos', 'gradeColumnsByClass', 'katrol', 'finalGrades', 'publishNilai', 'schedule', 'diversiLog', 'waContacted'];
 
             function buildSyncPayload() {
                 return {
@@ -2091,7 +2164,9 @@
                     finalGrades: state.finalGrades,
                     publishNilai: state.publishNilai,
                     schedule: state.schedule,
-                    diversiLog: state.diversiLog
+                    diversiLog: state.diversiLog,
+                    waContacted: state.waContacted,
+                    weights: state.weights
                 };
             }
 
@@ -2281,6 +2356,7 @@
                 const isDaftar = mode === 'daftar';
                 document.getElementById('siswa-auth-heading').textContent = isDaftar ? 'Daftar Siswa' : 'Login Siswa';
                 document.getElementById('wrap-daftar-nama').classList.toggle('hidden', !isDaftar);
+                document.getElementById('wrap-daftar-kelas')?.classList.toggle('hidden', !isDaftar);
                 document.getElementById('wrap-daftar-pass2')?.classList.toggle('hidden', !isDaftar);
                 document.getElementById('btn-submit-siswa-auth').textContent = isDaftar ? 'Daftar Akun Siswa' : 'Masuk Ruang Belajar Siswa';
                 document.getElementById('tab-siswa-masuk').className = isDaftar ? 'px-3 py-1 rounded-lg theme-muted' : 'px-3 py-1 rounded-lg bg-emerald-600 text-white';
@@ -2337,11 +2413,11 @@
             }
 
             window.handleSiswaAuth = async () => {
-                const cid = document.getElementById('auth-kelas').value;
+                let cid = document.getElementById('auth-kelas').value;
                 const uname = (document.getElementById('auth-username').value || '').trim().toLowerCase();
                 const pass = (document.getElementById('auth-password').value || '').trim();
                 const pass2 = (document.getElementById('auth-password2')?.value || '').trim();
-                if (!cid) return window.showToast('Pilih jenjang dan kelas terlebih dahulu.');
+                if (siswaAuthMode === 'daftar' && !cid) return window.showToast('Pilih jenjang dan kelas terlebih dahulu.');
 
                 // Catat nama yang dipilih SEBELUM data disegarkan dari Firebase
                 let selName = '';
@@ -2367,10 +2443,17 @@
 
                 const lockMsg = loginLockMessage('siswa');
                 if (lockMsg) return window.showToast(lockMsg);
-                const found = list.find((s) => s.registered !== false && (s.username || '').trim().toLowerCase() === uname);
+                // Login hanya dengan username + password: cari di semua kelas (username sudah unik antar siswa)
+                let found = null;
                 let passOk = false;
                 try {
-                    passOk = found ? await verifyStudentPassword(found, pass) : false;
+                    const cands = [];
+                    Object.keys(state.students).forEach((k) => (state.students[k] || []).forEach((s) => {
+                        if (s && s.registered !== false && String(s.username || '').trim().toLowerCase() === uname) cands.push({ k, s });
+                    }));
+                    for (const c of cands) {
+                        if (await verifyStudentPassword(c.s, pass)) { found = c.s; cid = c.k; passOk = true; break; }
+                    }
                 } catch (e) {
                     return window.showToast('Browser tidak mendukung pengamanan password. Gunakan browser terbaru dan alamat https.');
                 }
@@ -2438,6 +2521,7 @@
                 removeQuizListeners();
                 window.closeReader();
                 stopPolling();
+                stopOnlineTimer();
                 teacherPriv = null;
                 ['auth-username', 'auth-password', 'auth-password2', 'auth-pin-guru', 'dialog-input'].forEach((id) => {
                     const el = document.getElementById(id);
@@ -2461,6 +2545,7 @@
                 document.body.classList.remove('sb-mobile-open');
                 if (typeof window.gsClose === 'function') window.gsClose();
                 if (id === 'view-login') stopPolling(); else startPolling();
+                if (id === 'view-siswa') startHeartbeat(); else stopHeartbeat();
                 lucide.createIcons();
             }
 
@@ -2521,7 +2606,7 @@
 
             // Navigasi 7 Tab Guru
             window.switchGuruTab = (tab) => {
-                const tabs = ['kelas', 'absensi', 'penilaian', 'jadwal', 'materi', 'tugas', 'poin', 'bacaan', 'pesan', 'profil'];
+                const tabs = ['kelas', 'online', 'absensi', 'penilaian', 'jadwal', 'materi', 'tugas', 'poin', 'bacaan', 'pesan', 'profil'];
                 tabs.forEach((t) => {
                     document.getElementById(`g-panel-${t}`)?.classList.toggle('hidden', t !== tab);
                     const btn = document.getElementById(`g-tab-${t}`);
@@ -2543,6 +2628,7 @@
                 if (tab === 'bacaan') renderBacaanTab();
                 if (tab === 'pesan') renderPesanTab();
                 if (tab === 'jadwal') renderJadwalGuru();
+                if (tab === 'online') startOnlineTimer(); else stopOnlineTimer();
                 window.sbAfterTab();
                 lucide.createIcons();
             };
@@ -2557,7 +2643,7 @@
 
                 const tbody = document.getElementById('guru-students-tbody');
                 tbody.innerHTML = list.length === 0
-                    ? `<tr><td colspan="6" class="py-6 text-center theme-muted font-bold">Belum ada siswa di kelas ini.</td></tr>`
+                    ? `<tr><td colspan="7" class="py-6 text-center theme-muted font-bold">Belum ada siswa di kelas ini.</td></tr>`
                     : list.map((s, i) => `
                         <tr>
                             <td class="py-3 px-3 font-bold">${i + 1}</td>
@@ -2570,6 +2656,7 @@
                                 </span>
                                 ${s.registered && s.registeredAt ? `<div class="text-[10px] theme-muted font-semibold mt-0.5">${escapeHtml(formatDateTime(s.registeredAt))}</div>` : ''}
                             </td>
+                            <td class="py-3 px-3">${s.registered ? presenceCell(state.currentClassId, s.username) : '<span class="theme-muted">—</span>'}</td>
                             <td class="py-3 px-3 text-right">
                                 <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
                                     ${getSafePhoto(s.username) ? `<button type="button" onclick="window.removeStudentPhoto(${i})" title="Hapus Foto Profil" class="w-8 h-8 rounded-xl bg-red-500/20 text-red-700 inline-flex items-center justify-center hover:opacity-80"><i data-lucide="image-off" class="w-3.5 h-3.5"></i></button>` : ''}
@@ -2584,6 +2671,7 @@
                         </tr>
                     `).join('');
                 lucide.createIcons();
+                ensurePresence();
             }
 
             window.addClass = () => {
@@ -3039,7 +3127,17 @@
 
             // TAB 3: Penilaian & Diversi (Sesuai Gambar 1)
             // ================= KOLOM TUGAS PER KELAS & RUMUS NILAI =================
-            const GRADE_WEIGHTS = { tugas: 30, uts: 35, uas: 35 };   // bobot nilai akhir (persen)
+            const DEFAULT_WEIGHTS = { tugas: 30, uts: 35, uas: 35 };   // bobot bawaan (persen); bisa diubah guru
+            function wOf(k) {
+                const w = state.weights;
+                const v = w && typeof w === 'object' && w[k] !== undefined && w[k] !== null && w[k] !== '' ? Number(w[k]) : NaN;
+                return Number.isNaN(v) ? DEFAULT_WEIGHTS[k] : v;
+            }
+            const GRADE_WEIGHTS = {
+                get tugas() { return wOf('tugas'); },
+                get uts() { return wOf('uts'); },
+                get uas() { return wOf('uas'); }
+            };
 
             function classCols(cid) {
                 const e = state.gradeColumnsByClass && state.gradeColumnsByClass[cid];
@@ -3181,6 +3279,7 @@
                 container.innerHTML = html;
                 renderNilaiAkhir();
                 renderPublishNilai();
+                renderBobotUI();
             }
 
             // ---- simpan otomatis & navigasi dengan Enter ----
@@ -4932,7 +5031,7 @@
                 { name: 'Pejuang Proklamasi', emoji: '🚩', min: 50 },
                 { name: 'Cendekia Majapahit', emoji: '📖', min: 100 },
                 { name: 'Pahlawan Digital', emoji: '🏅', min: 150 },
-                { name: 'Guru Besar Sejarah', emoji: '🎓', min: 250 },
+                { name: 'Guru Besar Sejarah', label: 'Legenda Nusantara', emoji: '🏆', min: 250 },
                 { name: 'Pembaca Pemula', emoji: '📚', min: 0, bab: 3 },
                 { name: 'Kutu Buku Sejarah', emoji: '🐛', min: 0, bab: 10 },
                 { name: 'Pustakawan Nusantara', emoji: '🏛️', min: 0, bab: 25 }
@@ -4943,7 +5042,7 @@
 
             function badgeLabel(name) {
                 const b = BADGE_CATALOG.find((x) => x.name === name);
-                return b ? b.emoji + ' ' + b.name : String(name || '');
+                return b ? b.emoji + ' ' + (b.label || b.name) : String(name || '');
             }
             function getSafePhoto(u) {
                 const p = state.studentPhotos && state.studentPhotos[u];
@@ -5022,7 +5121,7 @@
                     const sel = pendingBadge === b.name;
                     return '<button type="button" ' + (locked ? 'disabled ' : '') + 'onclick="window.selectProfilBadge(' + i + ')" class="rounded-2xl px-3 py-2.5 flex items-center gap-3 text-left border ' + (sel ? 'theme-primary-btn' : 'theme-input') + (locked ? ' opacity-50 cursor-not-allowed' : '') + '">' +
                         '<span class="text-xl">' + b.emoji + '</span>' +
-                        '<span><span class="block font-black text-xs">' + escapeHtml(b.name) + '</span>' +
+                        '<span><span class="block font-black text-xs">' + escapeHtml(b.label || b.name) + '</span>' +
                         '<span class="block text-[11px] font-bold opacity-80">' + (locked ? badgeNeedText(b) : (sel ? 'Sedang dipakai' : 'Tersedia')) + '</span></span></button>';
                 }).join('');
             }
@@ -5338,7 +5437,7 @@
                         await ensureTeacherKey(String(s.secret || ''));
                         state.activeSession = { role: 'guru' };
                         showSection('view-guru');
-                        const tabs = ['kelas', 'absensi', 'penilaian', 'jadwal', 'materi', 'tugas', 'poin', 'bacaan', 'pesan', 'profil'];
+                        const tabs = ['kelas', 'online', 'absensi', 'penilaian', 'jadwal', 'materi', 'tugas', 'poin', 'bacaan', 'pesan', 'profil'];
                         window.switchGuruTab(tabs.includes(s.tab) ? s.tab : 'kelas');
                         updatePinWarning(false);
                         maybeMigrateAccountsV2();
@@ -5390,6 +5489,8 @@
                 moveKey(state.grades, cid + '_' + oldU, cid + '_' + newU);
                 moveKey(state.finalGrades, cid + '_' + oldU, cid + '_' + newU);
                 moveKey(state.diversiLog, cid + '_' + oldU, cid + '_' + newU);
+                moveKey(state.waContacted, cid + '_' + oldU, cid + '_' + newU);
+                try { movePresence(cid, oldU, newU).catch(() => {}); } catch (e) {}
                 const attRe = new RegExp('^' + escRe(cid) + '_(m_?\\d+)_' + escRe(oldU) + '$');
                 Object.keys(state.attendance).forEach((k) => {
                     const m = attRe.exec(k);
@@ -6336,7 +6437,7 @@
                     '<ol class="list-decimal pl-5 space-y-1 font-semibold">' +
                     '<li>Hubungi hanya pada jam layanan: <b>' + escapeHtml(s.text) + '</b>.</li>' +
                     '<li>Awali dengan salam (Assalamualaikum atau Selamat pagi/siang/sore).</li>' +
-                    '<li>Perkenalkan diri: <b>nama lengkap</b> dan <b>kelas</b>.</li>' +
+                    '<li>Perkenalkan diri: <b>nama lengkap</b> dan <b>kelas</b> (cukup pada pesan WhatsApp pertama kali; pesan berikutnya tidak perlu).</li>' +
                     '<li>Sampaikan keperluan dengan jelas, singkat, dan sopan.</li>' +
                     '<li>Akhiri dengan ucapan terima kasih.</li>' +
                     '<li>Tunggu balasan. Jangan mengirim pesan berulang-ulang.</li></ol>' +
@@ -6451,13 +6552,17 @@
                 { id: 'lainnya', label: 'Lainnya (tulis topik sendiri)', hint: 'Tulis topik dan isi pesanmu dengan sopan.' }
             ];
             function kontakCat() { const id = document.getElementById('kontak-cat').value; return KONTAK_CATS.find((c) => c.id === id) || KONTAK_CATS[0]; }
-            function composeTeacherMessage(name, kelas, topic, body) {
+            function composeTeacherMessage(name, kelas, topic, body, short) {
                 const b = String(body || '').trim();
                 const end = /[.!?]$/.test(b) ? b : b + '.';
+                if (short) {
+                    return 'Assalamualaikum, mohon maaf Bapak mengganggu. Saya ingin menyampaikan terkait ' + topic + ': ' + end +
+                        ' Terima kasih, Pak. Wassalamualaikum. (' + name + ', ' + kelas + ')';
+                }
                 return 'Assalamualaikum, mohon maaf Bapak mengganggu. Perkenalkan saya ' + name + ' dari kelas ' + kelas +
                     '. Saya ingin menyampaikan terkait ' + topic + ': ' + end + ' Terima kasih, Pak. Wassalamualaikum.';
             }
-            function kontakCompose(requireAgree) {
+            function kontakCompose(requireAgree, channel) {
                 const sess = state.activeSession;
                 const cat = kontakCat();
                 const topic = cat.id === 'lainnya' ? (document.getElementById('kontak-topic').value || '').trim() : cat.label;
@@ -6466,7 +6571,7 @@
                 if (body.length < 10) return { err: 'Tulis isi pesan dengan jelas (minimal 10 karakter).' };
                 if (body.length > 400) return { err: 'Isi pesan terlalu panjang (maksimal 400 karakter).' };
                 if (requireAgree && !document.getElementById('kontak-agree').checked) return { err: 'Centang dulu bahwa kamu sudah membaca tata cara menghubungi guru.' };
-                return { text: composeTeacherMessage(sess.name, classNameOf(sess.cid), topic, body), cat: cat.id, topic, body };
+                return { text: composeTeacherMessage(sess.name, classNameOf(sess.cid), topic, body, channel === 'wa' && waKnown()), cat: cat.id, topic, body };
             }
             window.kontakUpdate = () => {
                 const cat = kontakCat();
@@ -6475,12 +6580,17 @@
                 const sess = state.activeSession;
                 const body = (document.getElementById('kontak-text').value || '').trim() || '(isi pesanmu di sini)';
                 const topic = cat.id === 'lainnya' ? ((document.getElementById('kontak-topic').value || '').trim() || '(topik)') : cat.label;
-                document.getElementById('kontak-preview').textContent = sess ? composeTeacherMessage(sess.name, classNameOf(sess.cid), topic, body) : '';
+                const waShort = waKnown();
+                document.getElementById('kontak-preview').textContent = sess ? composeTeacherMessage(sess.name, classNameOf(sess.cid), topic, body, waShort) : '';
+                const waNote = document.getElementById('kontak-wa-note');
+                if (waNote) waNote.textContent = waShort
+                    ? 'Kamu sudah pernah menghubungi guru lewat WhatsApp, jadi tidak perlu perkenalan lagi. Pesan lewat aplikasi tetap memuat identitas lengkap.'
+                    : 'Ini pesan pertamamu lewat WhatsApp, jadi ada perkenalan diri. Pesan berikutnya akan lebih singkat.';
             };
             window.kontakWhatsApp = () => {
-                const c = kontakCompose(true);
+                const c = kontakCompose(true, 'wa');
                 if (c.err) return window.showToast(c.err);
-                openWhatsApp(c.text);
+                if (openWhatsApp(c.text)) { markWaContacted(); window.kontakUpdate(); }
             };
             let lastAppMsg = 0;
             window.kontakSendApp = async () => {
@@ -7233,7 +7343,7 @@
                 const items = [];
                 if (!sess) return items;
                 if (sess.role === 'guru') {
-                    ['kelas', 'absensi', 'penilaian', 'jadwal', 'materi', 'tugas', 'poin', 'bacaan', 'pesan', 'profil'].forEach((id) => {
+                    ['kelas', 'online', 'absensi', 'penilaian', 'jadwal', 'materi', 'tugas', 'poin', 'bacaan', 'pesan', 'profil'].forEach((id) => {
                         items.push({ k: 'Menu', label: tabLabelOf('g', id), sub: 'Buka halaman', run: () => window.switchGuruTab(id) });
                     });
                     state.classes.filter((c) => c.jenjang === 'X' || c.jenjang === 'XI').forEach((c) => {
@@ -7691,7 +7801,7 @@
                     ? '<div class="theme-muted text-xs font-bold py-3">Belum ada jadwal untuk kelas ini.</div>'
                     : list.map((x) => '<div class="theme-input border rounded-2xl px-4 py-3 flex items-center justify-between gap-3"><div>' +
                         '<div class="text-[11px] font-black uppercase theme-muted">' + escapeHtml(DAY_NAMES[Number(x.day)] || '-') + '</div>' +
-                        '<div class="text-sm font-black">' + escapeHtml(x.start) + ' – ' + escapeHtml(x.end) + ' WIB</div>' +
+                        '<div class="text-sm font-black">' + escapeHtml(x.start) + ' – ' + escapeHtml(x.end) + ' WIB' + (Number(x.jp) ? ' • ' + Number(x.jp) + ' JP' : '') + '</div>' +
                         (x.note ? '<div class="text-xs theme-muted font-semibold">' + escapeHtml(x.note) + '</div>' : '') + '</div>' +
                         '<button type="button" onclick="window.deleteJadwal(\'' + escapeHtml(x.id) + '\')" class="text-red-700 text-[11px] font-black bg-red-500/10 px-3 py-1.5 rounded-xl">Hapus</button></div>').join('');
             }
@@ -7704,8 +7814,10 @@
                 if (!start || !end) return window.showToast('Isi jam mulai dan jam selesai.');
                 if (hhmmToMin(end) <= hhmmToMin(start)) return window.showToast('Jam selesai harus setelah jam mulai.');
                 const note = (document.getElementById('jd-note').value || '').trim().slice(0, 60);
+                const jp = Math.max(0, Math.min(12, Math.round(Number(document.getElementById('jd-jp').value) || 0)));
                 const arr = scheduleOf(cid).slice();
-                arr.push({ id: 'j' + Date.now().toString(36) + Math.floor(Math.random() * 100), day, start, end, note });
+                arr.push({ id: 'j' + Date.now().toString(36) + Math.floor(Math.random() * 100), day, start, end, note, jp });
+                document.getElementById('jd-jp').value = '';
                 if (!state.schedule || typeof state.schedule !== 'object') state.schedule = {};
                 state.schedule[cid] = arr;
                 document.getElementById('jd-note').value = '';
@@ -7737,7 +7849,7 @@
                     const isToday = d === today;
                     return '<div class="theme-card border ' + (isToday ? 'border-2 border-amber-500' : '') + ' rounded-3xl p-4 space-y-2 shadow-sm"><div class="flex items-center justify-between"><h4 class="font-black text-sm">' + DAY_NAMES[d] + '</h4>' +
                         (isToday ? '<span class="text-[10px] font-black bg-amber-500 text-white rounded-full px-2 py-0.5">HARI INI</span>' : '') + '</div>' +
-                        (items.length ? items.map((x) => '<div class="theme-input border rounded-xl px-3 py-2 text-xs font-bold"><div class="font-black">' + escapeHtml(x.start) + ' – ' + escapeHtml(x.end) + ' WIB</div>' +
+                        (items.length ? items.map((x) => '<div class="theme-input border rounded-xl px-3 py-2 text-xs font-bold"><div class="font-black">' + escapeHtml(x.start) + ' – ' + escapeHtml(x.end) + ' WIB' + (Number(x.jp) ? ' • ' + Number(x.jp) + ' JP' : '') + '</div>' +
                             (x.note ? '<div class="theme-muted font-semibold">' + escapeHtml(x.note) + '</div>' : '') + '</div>').join('') : '<div class="text-xs theme-muted font-semibold">Tidak ada pelajaran</div>') + '</div>';
                 }).join('');
             }
@@ -7843,9 +7955,246 @@
                 document.querySelectorAll('#ann-siswa-list input[type="checkbox"]').forEach((el) => { el.checked = !!on; });
             };
 
+            // =====================================================================
+            // ===== TAHAP 2: bobot nilai, kontak WhatsApp, siswa online & lama login
+            // =====================================================================
+
+            // ---------- Bobot nilai (satu bobot untuk semua kelas) ----------
+            function renderBobotUI() {
+                ['tugas', 'uts', 'uas'].forEach((k) => {
+                    const el = document.getElementById('bw-' + k);
+                    if (el && document.activeElement !== el) el.value = String(GRADE_WEIGHTS[k]);
+                    const sp = document.getElementById('rk-w-' + k);
+                    if (sp) sp.textContent = String(GRADE_WEIGHTS[k]);
+                });
+                window.bwInput();
+            }
+            function bwRead() {
+                const out = {};
+                ['tugas', 'uts', 'uas'].forEach((k) => {
+                    const raw = String(document.getElementById('bw-' + k)?.value || '').replace(',', '.').trim();
+                    out[k] = raw === '' ? NaN : parseFloat(raw);
+                });
+                return out;
+            }
+            window.bwInput = () => {
+                const w = bwRead();
+                const sum = ['tugas', 'uts', 'uas'].reduce((a, k) => a + (Number.isNaN(w[k]) ? 0 : w[k]), 0);
+                const ok = Math.abs(sum - 100) < 0.01;
+                const el = document.getElementById('bw-total');
+                if (el) {
+                    el.textContent = 'Total: ' + (Math.round(sum * 100) / 100) + '% ' + (ok ? '✓' : '(harus 100%)');
+                    el.className = 'text-xs font-black ' + (ok ? 'text-emerald-700' : 'text-red-700');
+                }
+            };
+            window.saveBobot = () => {
+                const w = bwRead();
+                const keys = ['tugas', 'uts', 'uas'];
+                if (keys.some((k) => Number.isNaN(w[k]) || w[k] < 0 || w[k] > 100)) return window.showToast('Isi ketiga bobot dengan angka 0 sampai 100.');
+                const sum = keys.reduce((a, k) => a + w[k], 0);
+                if (Math.abs(sum - 100) >= 0.01) return window.showToast('Total bobot harus tepat 100% (sekarang ' + (Math.round(sum * 100) / 100) + '%).');
+                state.weights = { tugas: w.tugas, uts: w.uts, uas: w.uas };
+                persistAll(true);
+                renderGuruPenilaianTab();
+                window.showToast('Bobot nilai disimpan. Semua nilai akhir dihitung ulang.');
+            };
+            window.resetBobot = () => {
+                state.weights = { tugas: DEFAULT_WEIGHTS.tugas, uts: DEFAULT_WEIGHTS.uts, uas: DEFAULT_WEIGHTS.uas };
+                persistAll(true);
+                renderGuruPenilaianTab();
+                window.showToast('Bobot dikembalikan ke ' + DEFAULT_WEIGHTS.tugas + ' / ' + DEFAULT_WEIGHTS.uts + ' / ' + DEFAULT_WEIGHTS.uas + '.');
+            };
+
+            // ---------- Hubungi Guru: perkenalan hanya pada WhatsApp pertama ----------
+            function waKey() {
+                const sess = state.activeSession;
+                return sess ? sess.cid + '_' + sess.username : '';
+            }
+            function waKnown() {
+                const k = waKey();
+                return !!(k && state.waContacted && state.waContacted[k]);
+            }
+            function markWaContacted() {
+                const k = waKey();
+                if (!k) return;
+                if (!state.waContacted || typeof state.waContacted !== 'object') state.waContacted = {};
+                if (!state.waContacted[k]) { state.waContacted[k] = Date.now(); persistAll(true); }
+            }
+
+            // ---------- Siswa online & lama login ----------
+            const ONLINE_MS = 150000;   // dianggap online bila penanda terakhir kurang dari 2,5 menit
+            let presenceCache = null;
+            let presenceAt = 0;
+            let presenceBusy = false;
+            let hbTimer = null;
+            let hbLast = 0;
+            let onlineTimer = null;
+
+            function presenceBase() {
+                return firebaseConfig.databaseUrl ? firebaseConfig.databaseUrl + '/' + firebaseConfig.rootPath : '';
+            }
+            async function presenceReq(method, path, body) {
+                const base = presenceBase();
+                if (!base) throw new Error('nocloud');
+                const res = await fetch(base + '/' + path + '.json', {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: body === undefined ? undefined : JSON.stringify(body),
+                    cache: 'no-store'
+                });
+                if (!res.ok) throw new Error('http');
+                return method === 'GET' ? res.json() : null;
+            }
+            function wibDayKey() { return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); }
+
+            // --- sisi siswa: penanda hadir otomatis, tanpa tampilan apa pun ---
+            async function hbBeat(first) {
+                const sess = state.activeSession;
+                if (!sess || sess.role !== 'siswa' || !presenceBase()) return;
+                if (document.hidden && !first) return;
+                const now = Date.now();
+                const inc = hbLast ? Math.max(0, Math.min(90, Math.round((now - hbLast) / 1000))) : 0;
+                hbLast = now;
+                const key = sess.cid + '_' + sess.username;
+                const body = { ts: { '.sv': 'timestamp' }, name: sess.name, cid: sess.cid, u: sess.username };
+                if (inc > 0) body.tot = { '.sv': { increment: inc } };
+                if (first) body.n = { '.sv': { increment: 1 } };
+                try {
+                    await presenceReq('PATCH', 'presence/' + key, body);
+                    if (inc > 0) await presenceReq('PATCH', 'presenceDays/' + key, { [wibDayKey()]: { '.sv': { increment: inc } } });
+                } catch (e) {}
+            }
+            function stopHeartbeat() {
+                if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+                hbLast = 0;
+            }
+            function startHeartbeat() {
+                stopHeartbeat();
+                hbBeat(true);
+                hbTimer = setInterval(() => hbBeat(false), 60000);
+            }
+            function initPresence() {
+                document.addEventListener('visibilitychange', () => {
+                    const sess = state.activeSession;
+                    if (!document.hidden && sess && sess.role === 'siswa' && hbTimer) { hbLast = Date.now(); hbBeat(false); }
+                });
+            }
+            async function movePresence(cid, oldU, newU) {
+                if (!presenceBase()) return;
+                for (const node of ['presence', 'presenceDays']) {
+                    const d = await presenceReq('GET', node + '/' + cid + '_' + oldU);
+                    if (!d) continue;
+                    if (node === 'presence') d.u = newU;
+                    await presenceReq('PUT', node + '/' + cid + '_' + newU, d);
+                    await presenceReq('DELETE', node + '/' + cid + '_' + oldU);
+                }
+            }
+
+            // --- sisi guru ---
+            async function loadPresence() {
+                try { presenceCache = (await presenceReq('GET', 'presence')) || {}; presenceAt = Date.now(); return true; }
+                catch (e) { if (!presenceCache) presenceCache = {}; presenceAt = Date.now(); return false; }
+            }
+            function presRec(cid, u) { return presenceCache ? presenceCache[cid + '_' + u] : null; }
+            function fmtDur(sec) {
+                sec = Math.round(Number(sec) || 0);
+                if (sec <= 0) return '—';
+                if (sec < 60) return '< 1 mnt';
+                const h = Math.floor(sec / 3600);
+                const m = Math.floor((sec % 3600) / 60);
+                return h ? h + ' j ' + m + ' mnt' : m + ' mnt';
+            }
+            function fmtAgo(ts) {
+                const d = (Date.now() - Number(ts)) / 1000;
+                if (d < 60) return 'baru saja';
+                if (d < 3600) return Math.floor(d / 60) + ' menit lalu';
+                if (d < 86400) return Math.floor(d / 3600) + ' jam lalu';
+                if (d < 7 * 86400) return Math.floor(d / 86400) + ' hari lalu';
+                return formatDateTime(ts);
+            }
+            function isOnlineRec(r) { return !!(r && r.ts && Date.now() - Number(r.ts) < ONLINE_MS); }
+            function presenceCell(cid, u) {
+                const r = presRec(cid, u);
+                if (!r || !r.ts) return '<span class="theme-muted text-[11px] font-semibold">Belum pernah masuk</span>';
+                const on = isOnlineRec(r);
+                return '<div class="text-[11px] font-black ' + (on ? 'text-emerald-700' : 'theme-muted') + '">' + (on ? '● Online' : 'Terakhir ' + escapeHtml(fmtAgo(r.ts))) + '</div>' +
+                    '<div class="text-[11px] font-bold">Total: ' + escapeHtml(fmtDur(r.tot)) + ' • ' + (Number(r.n) || 0) + '× masuk</div>' +
+                    '<button type="button" onclick="window.openPresenceDetail(\'' + escapeHtml(cid) + '\', \'' + escapeHtml(u) + '\')" class="underline text-[10px] font-black theme-muted">Rincian harian</button>';
+            }
+            async function ensurePresence() {
+                if (presenceBusy || !presenceBase()) return;
+                if (presenceCache && Date.now() - presenceAt < 60000) return;
+                presenceBusy = true;
+                try { await loadPresence(); } finally { presenceBusy = false; }
+                if (!document.getElementById('g-panel-kelas')?.classList.contains('hidden')) renderGuruKelasTab();
+            }
+            window.openPresenceDetail = async (cid, u) => {
+                const s = (state.students[cid] || []).find((x) => x.username === u);
+                document.getElementById('pr-title').textContent = (s ? s.name : u) + ' • ' + classNameOf(cid);
+                const box = document.getElementById('pr-days');
+                box.innerHTML = '<div class="theme-muted font-semibold">Memuat...</div>';
+                document.getElementById('modal-presence').classList.remove('hidden');
+                try {
+                    const days = (await presenceReq('GET', 'presenceDays/' + cid + '_' + u)) || {};
+                    const keys = Object.keys(days).sort().reverse().slice(0, 45);
+                    const r = presRec(cid, u);
+                    document.getElementById('pr-total').textContent = r ? 'Total ' + fmtDur(r.tot) + ' • ' + (Number(r.n) || 0) + '× masuk' : '';
+                    box.innerHTML = keys.length === 0 ? '<div class="theme-muted font-semibold">Belum ada catatan harian.</div>'
+                        : keys.map((k) => {
+                            const d = new Date(k + 'T00:00:00Z');
+                            const lbl = DAY_NAMES[d.getUTCDay()] + ', ' + d.getUTCDate() + '/' + (d.getUTCMonth() + 1) + '/' + d.getUTCFullYear();
+                            return '<div class="flex items-center justify-between border-b theme-border pb-1.5"><span class="font-bold">' + escapeHtml(lbl) + '</span><span class="font-black">' + escapeHtml(fmtDur(days[k])) + '</span></div>';
+                        }).join('');
+                } catch (e) {
+                    box.innerHTML = '<div class="text-red-700 font-bold">Gagal memuat. Periksa internet atau aturan (Rules) Firebase.</div>';
+                }
+            };
+            window.closePresenceDetail = () => { document.getElementById('modal-presence').classList.add('hidden'); };
+
+            function stopOnlineTimer() { if (onlineTimer) { clearInterval(onlineTimer); onlineTimer = null; } }
+            function startOnlineTimer() {
+                stopOnlineTimer();
+                renderOnlineTab();
+                onlineTimer = setInterval(() => {
+                    if (document.getElementById('g-panel-online')?.classList.contains('hidden')) stopOnlineTimer(); else renderOnlineTab();
+                }, 30000);
+            }
+            window.refreshOnline = () => renderOnlineTab();
+            async function renderOnlineTab() {
+                const sel = document.getElementById('on-class');
+                if (!sel) return;
+                const prev = sel.value || 'ALL';
+                const cls = state.classes.filter((c) => c.jenjang === 'X' || c.jenjang === 'XI');
+                sel.innerHTML = '<option value="ALL">Semua kelas</option>' + cls.map((c) => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
+                sel.value = Array.from(sel.options).some((o) => o.value === prev) ? prev : 'ALL';
+                const stEl = document.getElementById('on-status');
+                if (!presenceBase()) { stEl.textContent = 'URL Firebase belum diatur, daftar online tidak tersedia.'; return; }
+                stEl.textContent = 'Memuat...';
+                const ok = await loadPresence();
+                const f = sel.value;
+                const entries = [];
+                cls.filter((c) => f === 'ALL' || c.id === f).forEach((c) => (state.students[c.id] || []).forEach((s) => entries.push({ c, s, r: presRec(c.id, s.username) })));
+                const online = entries.filter((e) => isOnlineRec(e.r)).sort((a, b) => a.s.name.localeCompare(b.s.name));
+                const seen = entries.filter((e) => e.r && e.r.ts && !isOnlineRec(e.r)).sort((a, b) => Number(b.r.ts) - Number(a.r.ts));
+                const never = entries.filter((e) => !e.r || !e.r.ts);
+                const row = (e, on) => '<div class="theme-input border rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3"><div class="flex items-center gap-2 min-w-0">' + tinyAvatar(e.s.username) +
+                    '<div class="min-w-0"><div class="font-black text-xs truncate">' + escapeHtml(e.s.name) + '</div><div class="text-[11px] theme-muted font-semibold truncate">' + escapeHtml(e.c.name) + '</div></div></div>' +
+                    '<div class="text-right shrink-0"><div class="text-[11px] font-black ' + (on ? 'text-emerald-700' : 'theme-muted') + '">' + (on ? '● Online' : escapeHtml(fmtAgo(e.r.ts))) + '</div>' +
+                    '<div class="text-[10px] theme-muted font-semibold">Total ' + escapeHtml(fmtDur(e.r.tot)) + '</div></div></div>';
+                document.getElementById('on-count').textContent = String(online.length);
+                document.getElementById('on-list').innerHTML = online.length ? online.map((e) => row(e, true)).join('') : '<div class="theme-muted text-xs font-bold">Tidak ada siswa online sekarang.</div>';
+                document.getElementById('off-list').innerHTML = seen.length ? seen.slice(0, 100).map((e) => row(e, false)).join('') : '<div class="theme-muted text-xs font-bold">Belum ada catatan.</div>';
+                document.getElementById('never-list').textContent = never.length ? never.map((e) => e.s.name).join(', ') : 'Semua siswa sudah pernah masuk.';
+                document.getElementById('never-count').textContent = String(never.length);
+                const d = new Date();
+                const p = (n) => String(n).padStart(2, '0');
+                stEl.textContent = (ok ? 'Diperbarui ' : 'Gagal memuat, menampilkan data terakhir • ') + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + ' • otomatis tiap 30 detik';
+            }
+
             window.onload = async () => {
                 loadLocalState();
                 initSidebar();
+                initPresence();
                 loadFirebaseConfig();
                 window.onAuthJenjangChange();
                 showSection('view-login');
