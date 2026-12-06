@@ -174,6 +174,30 @@
             .app-content select, .app-content input[type="text"], .app-content input[type="datetime-local"], .app-content input[type="time"] { max-width: 100%; }
             main { padding-left: 0.75rem; padding-right: 0.75rem; }
         }
+
+        /* ===== Banner "Hari ini dalam sejarah" ===== */
+        .sj-banner { position: relative; overflow: hidden; border-radius: 1.5rem; color: #fff; box-shadow: 0 14px 30px -16px rgba(120, 53, 15, 0.7); touch-action: pan-y; }
+        .sj-track { display: flex; transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.3, 1); }
+        .sj-slide { min-width: 100%; position: relative; padding: 1.25rem 3rem 2.3rem 3rem; min-height: 12rem; display: flex; flex-direction: column; justify-content: center; gap: 0.4rem; overflow: hidden; background: linear-gradient(125deg, var(--sj-a), var(--sj-b)); }
+        .sj-slide > * { position: relative; z-index: 1; }
+        .sj-slide::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.18), transparent 55%); z-index: 0; }
+        .sj-slide .sj-year { position: absolute; right: 0.75rem; bottom: -0.9rem; font-size: 5.5rem; font-weight: 900; line-height: 1; letter-spacing: -0.04em; opacity: 0.17; z-index: 0; pointer-events: none; }
+        .sj-k-per { --sj-a: #7c2d12; --sj-b: #b45309; }
+        .sj-k-hari { --sj-a: #14532d; --sj-b: #0f766e; }
+        .sj-k-dunia { --sj-a: #1e293b; --sj-b: #3b5b92; }
+        .sj-k-fakta { --sj-a: #581c87; --sj-b: #be185d; }
+        .sj-chip { align-self: flex-start; font-size: 10px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; background: rgba(0, 0, 0, 0.3); padding: 0.25rem 0.65rem; border-radius: 999px; }
+        .sj-head { font-size: 1.15rem; font-weight: 900; line-height: 1.25; }
+        .sj-title { font-size: 1rem; font-weight: 800; opacity: 0.95; }
+        .sj-text { font-size: 0.78rem; font-weight: 600; line-height: 1.55; opacity: 0.95; max-width: 44rem; }
+        .sj-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 2rem; height: 2rem; border-radius: 999px; background: rgba(0, 0, 0, 0.32); color: #fff; font-weight: 900; font-size: 1.25rem; line-height: 1; z-index: 3; }
+        .sj-prev { left: 0.5rem; }
+        .sj-next { right: 0.5rem; }
+        .sj-dots { position: absolute; left: 0; right: 0; bottom: 0.6rem; display: flex; justify-content: center; gap: 0.35rem; z-index: 3; }
+        .sj-dot { width: 0.45rem; height: 0.45rem; border-radius: 99px; background: rgba(255, 255, 255, 0.45); transition: all 0.3s; padding: 0; }
+        .sj-dot.on { width: 1.4rem; background: #fff; }
+        @media (max-width: 639.98px) { .sj-slide { padding: 1rem 2.6rem 2.2rem 2.6rem; min-height: 11.5rem; } .sj-slide .sj-year { font-size: 4.2rem; } .sj-head { font-size: 1rem; } }
+        @media (prefers-reduced-motion: reduce) { .sj-track { transition: none; } }
     </style>
 </head>
 <body class="theme-bg min-h-screen flex flex-col justify-between antialiased relative">
@@ -625,6 +649,32 @@
         </div>
     </div>
 
+    <!-- Modal Naik Kelas -->
+    <div id="modal-naik" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-start justify-between gap-3 border-b theme-border pb-3">
+                <div>
+                    <h3 class="font-black text-base">Naik Kelas</h3>
+                    <p class="text-xs theme-muted font-semibold">Gunakan di awal tahun ajaran baru. Cadangan data (.json) otomatis diunduh sebelum perubahan.</p>
+                </div>
+                <button type="button" onclick="window.closeNaikKelas()" class="theme-input border px-3 py-1.5 rounded-xl text-xs font-bold">Tutup</button>
+            </div>
+            <div class="space-y-1.5 text-xs" id="nk-preview"></div>
+            <p class="text-[11px] theme-muted font-semibold">Kelas XII tidak lagi Bapak ajar: siswanya tetap bisa masuk, tetapi hanya melihat Materi (kelas X dan XI), Game Sejarah (semua level terbuka), dan Perpustakaan, tanpa menambah poin. Setelah ini, buat kelas X baru lewat tombol Buat Kelas Baru.</p>
+            <div id="nk-grad-wrap" class="hidden">
+                <label class="flex items-start gap-2 text-xs font-bold cursor-pointer bg-red-500/10 border border-red-500/30 rounded-2xl p-3"><input type="checkbox" id="nk-grad-ok" class="mt-0.5"><span>Saya mengerti: kelas XII lama dinyatakan lulus dan seluruh akun serta datanya DIHAPUS.</span></label>
+            </div>
+            <label class="flex items-start gap-2 text-xs font-bold cursor-pointer"><input type="checkbox" id="nk-reset" checked onchange="window.nkToggle()" class="mt-0.5"><span>Mulai tahun ajaran baru: kosongkan nilai, presensi, tugas terkumpul, jadwal, dan Nilai Akhir. (Level game siswa kelas X yang naik dimulai lagi dari level 1.)</span></label>
+            <div id="nk-reset-wrap" class="space-y-2">
+                <label class="block text-xs font-extrabold theme-muted">Nama semester / tahun ajaran baru</label>
+                <input type="text" id="nk-label" maxlength="40" placeholder="contoh: Ganjil 2027/2028" class="theme-input w-full border rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+            </div>
+            <label class="flex items-start gap-2 text-xs font-bold cursor-pointer"><input type="checkbox" id="nk-poin" class="mt-0.5"><span>Mulai poin dari nol untuk semua siswa yang naik (poin game, login, bonus). Poin bacaan tetap.</span></label>
+            <p class="text-[11px] theme-muted font-semibold">Periksa kembali daftar tugas setelah naik kelas: tugas yang dibuat khusus untuk satu kelas tetap menempel pada kelas itu.</p>
+            <button type="button" onclick="window.applyNaikKelas()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-black py-3 rounded-2xl text-xs shadow-md">Jalankan Naik Kelas</button>
+        </div>
+    </div>
+
     <!-- Modal Rincian Aktivitas Siswa -->
     <div id="modal-presence" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="theme-card border rounded-3xl max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
@@ -962,6 +1012,10 @@
                     <button type="button" onclick="window.toggleCreateClassModal(true)" class="theme-primary-btn px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-1.5 shadow-sm transition">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
                         <span>+ Buat Kelas Baru</span>
+                    </button>
+                    <button type="button" onclick="window.openNaikKelas()" class="theme-pill border px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-1.5">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                        <span>Naik Kelas</span>
                     </button>
                 </div>
             </div>
@@ -1508,6 +1562,7 @@
                     <button type="button" onclick="window.updateGuruPin()" class="theme-primary-btn font-black px-4 py-2.5 rounded-2xl text-xs">Simpan PIN</button>
                     <button type="button" onclick="window.downloadBackupJson()" class="theme-input border font-black px-4 py-2.5 rounded-2xl text-xs">Unduh Cadangan (.json)</button>
                     <button type="button" onclick="window.toggleSemesterModal(true)" class="bg-amber-700 text-white font-black px-4 py-2.5 rounded-2xl text-xs">Ganti Semester</button>
+                    <button type="button" onclick="window.openNaikKelas()" class="bg-emerald-700 text-white font-black px-4 py-2.5 rounded-2xl text-xs">Naik Kelas</button>
                 </div>
             </div>
         
@@ -1594,6 +1649,13 @@
 
             </div>
 
+            <div id="sejarah-banner" class="sj-banner" style="display:none" aria-live="polite">
+                <div id="sj-track" class="sj-track"></div>
+                <button type="button" class="sj-nav sj-prev" onclick="window.sjMove(-1)" aria-label="Sebelumnya">&#8249;</button>
+                <button type="button" class="sj-nav sj-next" onclick="window.sjMove(1)" aria-label="Berikutnya">&#8250;</button>
+                <div id="sj-dots" class="sj-dots"></div>
+            </div>
+
             <div id="siswa-announce" class="space-y-2"></div>
 
             <!-- Siswa Tab 1: Materi Pelajaran -->
@@ -1618,7 +1680,7 @@
             <!-- Siswa Tab 3: Game Sejarah (Sesuai Gambar 1, 2, dan 3) -->
             <div id="s-panel-game" class="hidden space-y-4">
                 <!-- Kartu POINMU & Peringkat Kelas -->
-                <div class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
+                <div id="game-card-poin" class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
                     <div class="flex items-start justify-between gap-4">
                         <div>
                             <div class="text-[11px] font-black uppercase theme-muted">POINMU</div>
@@ -1633,7 +1695,7 @@
                 </div>
 
                 <!-- Kartu KLAIM POIN -->
-                <div class="theme-card border rounded-3xl p-5 space-y-2.5 shadow-sm">
+                <div id="game-card-klaim" class="theme-card border rounded-3xl p-5 space-y-2.5 shadow-sm">
                     <h3 class="text-xs font-black uppercase flex items-center gap-1.5">
                         <i data-lucide="gift" class="w-4 h-4"></i>
                         <span>KLAIM POIN</span>
@@ -1656,6 +1718,14 @@
                         <p class="text-xs theme-muted font-semibold">
                             Jawab 10 soal acak dan harus benar semua untuk lulus. Poin hanya diberikan saat pertama kali lulus (10 poin per level, 20 untuk level penutup). Progres: <strong id="game-level-progress-text">0 / 9</strong>
                         </p>
+                    </div>
+
+                    <div id="game-xii-banner" class="hidden theme-input border rounded-2xl p-4 space-y-3">
+                        <p class="text-xs font-bold">Mode belajar kelas XII: semua level terbuka dan bisa diulang kapan saja untuk persiapan TKA. Mode ini tidak menambah poin. Pilih paket soal:</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="xii-pack-X" onclick="window.setXiiPack('X')" class="px-4 py-2 rounded-full text-xs font-black border theme-pill">Soal Kelas X</button>
+                            <button type="button" id="xii-pack-XI" onclick="window.setXiiPack('XI')" class="px-4 py-2 rounded-full text-xs font-black border theme-primary-btn">Soal Kelas XI</button>
+                        </div>
                     </div>
 
                     <!-- Arena Mengerjakan 10 Soal Acak Level (Muncul saat tombol Mulai diklik) -->
@@ -2403,7 +2473,7 @@
                     if (el) el.value = '';
                 });
                 if (!state.gameProgress[found.username]) {
-                    state.gameProgress[found.username] = { passedLevel: 0, gamePts: 0, loginPts: 1, bonusPts: 0 };
+                    state.gameProgress[found.username] = { passedLevel: 0, gamePts: 0, loginPts: loginPtsFor(cid), bonusPts: 0 };
                     persistAll(true);
                 }
                 showSection('view-siswa');
@@ -2546,6 +2616,7 @@
                 if (typeof window.gsClose === 'function') window.gsClose();
                 if (id === 'view-login') stopPolling(); else startPolling();
                 if (id === 'view-siswa') startHeartbeat(); else stopHeartbeat();
+                if (id !== 'view-siswa') sjStop();
                 lucide.createIcons();
             }
 
@@ -2679,9 +2750,10 @@
                 const rawName = (document.getElementById('new-class-name').value || '').trim().toUpperCase();
                 if (!rawName) return window.showToast('Nama kelas wajib diisi.');
                 const fullName = rawName.startsWith(jenjang + ' ') ? rawName : `${jenjang} ${rawName}`;
-                const id = fullName.replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+                let id = fullName.replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
                 if (!id) return window.showToast('Nama kelas tidak valid.');
-                if (state.classes.some((c) => c.id === id)) return window.showToast('Kelas sudah ada.');
+                if (state.classes.some((c) => c.name === fullName)) return window.showToast('Kelas sudah ada.');
+                { const baseId = id; let n = 2; while (state.classes.some((c) => c.id === id)) { id = baseId + '-' + n; n++; } }
                 state.classes.push({ id, jenjang, name: fullName });
                 state.students[id] = [];
                 setClassCols(id, quizColumnsForJenjang(jenjang));
@@ -4250,6 +4322,7 @@
             }
 
             window.switchSiswaTab = (tab) => {
+                if (isXiiSession() && !['materi', 'game', 'perpus'].includes(tab)) tab = 'game';
                 const tabs = ['materi', 'tugas', 'game', 'info', 'jadwal', 'kontak', 'perpus'];
                 updateSessionTab(tab);
                 tabs.forEach((t) => {
@@ -4268,6 +4341,7 @@
                 if (tab === 'kontak') renderSiswaKontak();
                 if (tab === 'perpus') renderSiswaPerpus();
                 if (tab === 'jadwal') renderSiswaJadwal();
+                { const sb = document.getElementById('sejarah-banner'); if (sb) sb.style.display = tab === 'game' ? '' : 'none'; }
                 window.sbAfterTab();
                 lucide.createIcons();
             };
@@ -4287,6 +4361,7 @@
                 document.getElementById('siswa-rank-header').textContent = `#${myIdx >= 0 ? myIdx + 1 : 1}`;
                 renderSiswaAvatarAndBadge();
                 renderSiswaAnnounce();
+                renderSejarahBanner();
                 window.switchSiswaTab('game');
             }
 
@@ -4504,6 +4579,8 @@
                 const sess = state.activeSession;
                 const cls = state.classes.find((c) => c.id === sess.cid);
                 const jen = cls ? cls.jenjang : 'XI';
+                applyAlumniUI(jen === 'XII');
+                if (jen === 'XII') { renderXiiGameLevels(); return; }
                 const board = getJenjangLeaderboard(jen);
                 const myIdx = board.findIndex((r) => r.username === sess.username);
                 const myStats = myIdx >= 0 ? board[myIdx] : { tugas: 0, hadir: 0, aktif: 0, login: 0, game: 0, bonus: 0, total: 0, passedLevel: 0 };
@@ -4581,12 +4658,13 @@
             window.startLevelChallenge = (levelNum) => {
                 const sess = state.activeSession;
                 const cls = state.classes.find((c) => c.id === sess.cid);
-                const jen = cls && cls.jenjang === 'X' ? 'X' : 'XI';
+                const isXii = !!cls && cls.jenjang === 'XII';
+                const jen = isXii ? xiiPack : (cls && cls.jenjang === 'X' ? 'X' : 'XI');
                 const levelsList = jen === 'X' ? state.gameConfig.levelsX : state.gameConfig.levelsXI;
                 const lvlObj = levelsList.find((x) => x.level === levelNum);
                 if (!lvlObj) return;
 
-                activeLevelChallenge = { ...lvlObj, jenjang: jen };
+                activeLevelChallenge = { ...lvlObj, jenjang: jen, noPoints: isXii };
                 const pool = getQuestionsForLevel(jen, levelNum);
                 activeLevelQuestions = shuffleArray(pool).slice(0, 10).map((item) => {
                     const order = shuffleArray(item.opts.map((_, i) => i));
@@ -4631,6 +4709,11 @@
                     return window.showToast(`Baru benar ${correct}/${activeLevelQuestions.length}. Harus benar semua untuk lulus level ini!`);
                 }
 
+                if (activeLevelChallenge.noPoints) {
+                    window.showToast('Sempurna 10/10! Mode belajar kelas XII tidak menambah poin.');
+                    window.closeLevelArena();
+                    return;
+                }
                 const u = state.activeSession.username;
                 if (!state.gameProgress[u]) state.gameProgress[u] = { passedLevel: 0, gamePts: 0, loginPts: 0, bonusPts: 0 };
                 const prevPassed = state.gameProgress[u].passedLevel || 0;
@@ -4650,6 +4733,7 @@
             };
 
             window.claimDailyGamePoint = () => {
+                if (isXiiSession()) return window.showToast('Poin tidak berlaku untuk kelas XII.');
                 const u = state.activeSession.username;
                 const now = new Date();
                 const today = localDateStr(now);
@@ -4740,7 +4824,7 @@
                 }
                 const grid = document.getElementById('siswa-materi-grid');
                 if (grid) {
-                    const items = state.materi.filter((m) => (m.jenjang === 'ALL' || m.jenjang === jen) && m.bab === state.selectedBab);
+                    const items = state.materi.filter((m) => materiVisibleFor(m, jen) && m.bab === state.selectedBab);
                     grid.innerHTML = items.length === 0
                         ? `<div class="col-span-full theme-card border rounded-3xl p-6 text-center text-xs theme-muted font-bold">Belum ada materi pada ${escapeHtml(state.selectedBab)}.</div>`
                         : items.map((m) => {
@@ -5447,7 +5531,7 @@
                         if (!found || !(await verifyStudentPassword(found, String(s.secret || '')))) { clearSession(); return; }
                         state.activeSession = { role: 'siswa', cid: s.cid, username: found.username, name: found.name };
                         if (!state.gameProgress[found.username]) {
-                            state.gameProgress[found.username] = { passedLevel: 0, gamePts: 0, loginPts: 1, bonusPts: 0 };
+                            state.gameProgress[found.username] = { passedLevel: 0, gamePts: 0, loginPts: loginPtsFor(s.cid), bonusPts: 0 };
                             persistAll(true);
                         }
                         showSection('view-siswa');
@@ -6975,7 +7059,7 @@
                 persistAll(true);
                 window.showToast('Pengaturan bab disimpan.');
             };
-            function jenjangOkForBook(b, jen) { return !b.jenjang || b.jenjang === 'ALL' || b.jenjang === jen; }
+            function jenjangOkForBook(b, jen) { return jen === 'XII' || !b.jenjang || b.jenjang === 'ALL' || b.jenjang === jen; }
 
             function renderBacaanTab() {
                 const books = Array.isArray(state.books) ? state.books : [];
@@ -7142,11 +7226,11 @@
                 const r = reader;
                 if (!r || r.done) return;
                 if (!readerCanFinish(r)) return window.showToast('Syarat belum terpenuhi: waktu minimal dan gulir sampai bawah.');
-                state.readProgress[r.key] = { sec: Math.floor(r.sec), done: Date.now(), pts: r.points, last: Date.now() };
+                state.readProgress[r.key] = { sec: Math.floor(r.sec), done: Date.now(), pts: isXiiSession() ? 0 : r.points, last: Date.now() };
                 r.done = true;
                 persistAll(true);
                 updateReaderUI();
-                window.showToast('Bab selesai! +' + r.points + ' poin bacaan.');
+                window.showToast(isXiiSession() ? 'Bab selesai! Kelas XII tidak menambah poin.' : 'Bab selesai! +' + r.points + ' poin bacaan.');
             };
             window.closeReader = () => {
                 if (readerTimer) { clearInterval(readerTimer); readerTimer = null; }
@@ -7359,13 +7443,13 @@
                 } else {
                     const cls = state.classes.find((c) => c.id === sess.cid);
                     const jen = cls ? cls.jenjang : 'XI';
-                    ['materi', 'tugas', 'game', 'info', 'jadwal', 'kontak', 'perpus'].forEach((id) => {
+                    ['materi', 'tugas', 'game', 'info', 'jadwal', 'kontak', 'perpus'].filter((id) => jen !== 'XII' || ['materi', 'game', 'perpus'].includes(id)).forEach((id) => {
                         items.push({ k: 'Menu', label: tabLabelOf('s', id), sub: 'Buka halaman', run: () => window.switchSiswaTab(id) });
                     });
-                    (state.materi || []).filter((m) => m.jenjang === 'ALL' || m.jenjang === jen).forEach((m) => {
+                    (state.materi || []).filter((m) => materiVisibleFor(m, jen)).forEach((m) => {
                         items.push({ k: 'Materi', label: m.title || '', sub: m.bab || '', run: () => { if (m.bab) state.selectedBab = m.bab; window.switchSiswaTab('materi'); } });
                     });
-                    (state.tugas || []).filter((t) => tugasAppliesTo(t, sess.cid)).forEach((t) => {
+                    (state.tugas || []).filter((t) => jen !== 'XII' && tugasAppliesTo(t, sess.cid)).forEach((t) => {
                         items.push({ k: 'Tugas', label: t.title || '', sub: t.type === 'PG' ? 'Pilihan ganda' : 'Essay', run: () => window.switchSiswaTab('tugas') });
                     });
                     asArr(state.books).filter((b) => jenjangOkForBook(b, jen)).forEach((b) => {
@@ -8050,7 +8134,7 @@
             // --- sisi siswa: penanda hadir otomatis, tanpa tampilan apa pun ---
             async function hbBeat(first) {
                 const sess = state.activeSession;
-                if (!sess || sess.role !== 'siswa' || !presenceBase()) return;
+                if (!sess || sess.role !== 'siswa' || !presenceBase() || isXiiSession()) return;
                 if (document.hidden && !first) return;
                 const now = Date.now();
                 const inc = hbLast ? Math.max(0, Math.min(90, Math.round((now - hbLast) / 1000))) : 0;
@@ -8189,6 +8273,340 @@
                 const d = new Date();
                 const p = (n) => String(n).padStart(2, '0');
                 stEl.textContent = (ok ? 'Diperbarui ' : 'Gagal memuat, menampilkan data terakhir • ') + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + ' • otomatis tiap 30 detik';
+            }
+
+            // =====================================================================
+            // ===== TAHAP 3: naik kelas, mode kelas XII, banner "hari ini dalam sejarah"
+            // =====================================================================
+
+            // ---------- Kelas XII (alumni): hanya Materi, Game, Perpustakaan, tanpa poin ----------
+            function isXiiSession() {
+                const sess = state.activeSession;
+                const c = sess && state.classes.find((x) => x.id === sess.cid);
+                return !!c && c.jenjang === 'XII';
+            }
+            function materiVisibleFor(m, jen) { return jen === 'XII' ? true : (m.jenjang === 'ALL' || m.jenjang === jen); }
+            function loginPtsFor(cid) {
+                const c = state.classes.find((x) => x.id === cid);
+                return c && c.jenjang === 'XII' ? 0 : 1;
+            }
+            let xiiPack = 'XI';
+            window.setXiiPack = (p) => { xiiPack = p === 'X' ? 'X' : 'XI'; renderSiswaGameLevels(); };
+            function applyAlumniUI(xii) {
+                ['tugas', 'info', 'jadwal', 'kontak'].forEach((id) => {
+                    const b = document.getElementById('s-tab-' + id);
+                    if (b) b.style.display = xii ? 'none' : '';
+                });
+                const poinP = document.getElementById('siswa-poin-header')?.closest('p');
+                if (poinP) poinP.style.display = xii ? 'none' : '';
+                ['game-card-poin', 'game-card-klaim', 'siswa-top10-card'].forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) el.style.display = xii ? 'none' : '';
+                });
+                const desc = document.getElementById('game-level-progress-text')?.closest('p');
+                if (desc) desc.style.display = xii ? 'none' : '';
+                document.getElementById('game-xii-banner')?.classList.toggle('hidden', !xii);
+            }
+            function renderXiiGameLevels() {
+                const list = xiiPack === 'X' ? state.gameConfig.levelsX : state.gameConfig.levelsXI;
+                ['X', 'XI'].forEach((p) => {
+                    const b = document.getElementById('xii-pack-' + p);
+                    if (b) b.className = 'px-4 py-2 rounded-full text-xs font-black border ' + (xiiPack === p ? 'theme-primary-btn' : 'theme-pill');
+                });
+                document.getElementById('game-level-progress-text').textContent = 'semua level terbuka';
+                document.getElementById('siswa-game-levels-box').innerHTML = list.map((item) =>
+                    '<div class="theme-input border rounded-2xl p-4 flex items-center justify-between gap-3"><div class="space-y-1">' +
+                    '<div class="text-[11px] font-black uppercase theme-muted">LEVEL ' + item.level + (item.isFinal ? ' • PENUTUP' : '') + '</div>' +
+                    '<div class="font-black text-sm">' + escapeHtml(item.title) + '</div></div>' +
+                    '<button type="button" onclick="window.startLevelChallenge(' + item.level + ')" class="theme-primary-btn px-4 py-2 rounded-xl text-xs font-black shrink-0 shadow-sm">Latihan</button></div>').join('');
+                lucide.createIcons();
+            }
+
+            // ---------- Naik kelas / tahun ajaran baru ----------
+            function nkNewName(name, from, to) {
+                const p = from + ' ';
+                return String(name).startsWith(p) ? to + ' ' + String(name).slice(p.length) : to + ' ' + name;
+            }
+            function nkPlan() {
+                return {
+                    grad: state.classes.filter((c) => c.jenjang === 'XII'),
+                    toXII: state.classes.filter((c) => c.jenjang === 'XI'),
+                    toXI: state.classes.filter((c) => c.jenjang === 'X')
+                };
+            }
+            function nkCount(c) { return (state.students[c.id] || []).length; }
+            window.nkToggle = () => {
+                document.getElementById('nk-reset-wrap').classList.toggle('hidden', !document.getElementById('nk-reset').checked);
+            };
+            window.openNaikKelas = () => {
+                const p = nkPlan();
+                const line = (c, to, note) => '<div class="theme-input border rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-1"><span class="font-black">' + escapeHtml(c.name) + ' <span class="theme-muted">→</span> ' + escapeHtml(to) + '</span><span class="text-[11px] theme-muted font-bold">' + nkCount(c) + ' siswa' + (note ? ' • ' + note : '') + '</span></div>';
+                let html = '';
+                p.toXI.forEach((c) => { html += line(c, nkNewName(c.name, 'X', 'XI'), 'naik ke XI'); });
+                p.toXII.forEach((c) => { html += line(c, nkNewName(c.name, 'XI', 'XII'), 'naik ke XII'); });
+                p.grad.forEach((c) => { html += line(c, 'LULUS (dihapus)', 'XII lama'); });
+                if (!html) html = '<div class="theme-muted font-bold">Belum ada kelas.</div>';
+                document.getElementById('nk-preview').innerHTML = html;
+                document.getElementById('nk-grad-wrap').classList.toggle('hidden', p.grad.length === 0);
+                document.getElementById('nk-grad-ok').checked = false;
+                document.getElementById('nk-reset').checked = true;
+                document.getElementById('nk-poin').checked = false;
+                document.getElementById('nk-label').value = '';
+                window.nkToggle();
+                document.getElementById('modal-naik').classList.remove('hidden');
+            };
+            window.closeNaikKelas = () => { document.getElementById('modal-naik').classList.add('hidden'); };
+            window.applyNaikKelas = async () => {
+                const p = nkPlan();
+                if (!p.grad.length && !p.toXI.length && !p.toXII.length) return window.showToast('Tidak ada kelas yang bisa dinaikkan.');
+                if (p.grad.length && !document.getElementById('nk-grad-ok').checked) return window.showToast('Centang dulu pernyataan bahwa kelas XII lama boleh dihapus.');
+                const doReset = document.getElementById('nk-reset').checked;
+                const resetPoin = document.getElementById('nk-poin').checked;
+                const label = (document.getElementById('nk-label').value || '').trim();
+                if (doReset && !label) return window.showToast('Isi nama semester atau tahun ajaran baru.');
+                await window.syncCloudState(false);
+                if (firebaseConfig.databaseUrl && !cloudReady) return window.showToast('Belum terhubung ke Firebase. Coba lagi setelah internet stabil.');
+                const plan = nkPlan();   // data terbaru setelah sinkron
+                try { window.downloadBackupJson(); } catch (e) {}   // cadangan otomatis sebelum perubahan
+
+                // 1. Kelas XII lama lulus: semua datanya dihapus
+                plan.grad.forEach((c) => {
+                    (state.students[c.id] || []).forEach((s) => {
+                        wipeStudentData(c.id, s.username, { quiz: true, poin: true, manual: true, hadir: true, baca: true, profil: true });
+                        deleteInboxThread(c.id, s.username);
+                        if (presenceBase()) {
+                            presenceReq('DELETE', 'presence/' + c.id + '_' + s.username).catch(() => {});
+                            presenceReq('DELETE', 'presenceDays/' + c.id + '_' + s.username).catch(() => {});
+                        }
+                    });
+                    delete state.students[c.id];
+                    if (state.gradeColumnsByClass) delete state.gradeColumnsByClass[c.id];
+                    ['katrol', 'publishNilai', 'schedule'].forEach((k) => { if (state[k]) delete state[k][c.id]; });
+                });
+                const gradIds = new Set(plan.grad.map((c) => c.id));
+                state.classes = state.classes.filter((c) => !gradIds.has(c.id));
+
+                // 2. XI naik ke XII (tidak lagi diajar: hanya Materi, Game, Perpustakaan tanpa poin)
+                plan.toXII.forEach((c) => {
+                    c.name = nkNewName(c.name, 'XI', 'XII');
+                    c.jenjang = 'XII';
+                });
+                // 3. X naik ke XI (progres level game dimulai lagi dari level 1 di soal kelas XI)
+                plan.toXI.forEach((c) => {
+                    c.name = nkNewName(c.name, 'X', 'XI');
+                    c.jenjang = 'XI';
+                    (state.students[c.id] || []).forEach((s) => {
+                        if (state.gameProgress[s.username]) state.gameProgress[s.username].passedLevel = 0;
+                        if (resetPoin) state.gameProgress[s.username] = { passedLevel: 0, gamePts: 0, loginPts: 1, bonusPts: 0 };
+                    });
+                });
+                if (resetPoin) {
+                    plan.toXII.forEach((c) => (state.students[c.id] || []).forEach((s) => {
+                        state.gameProgress[s.username] = { passedLevel: 0, gamePts: 0, loginPts: 0, bonusPts: 0 };
+                    }));
+                }
+
+                // 4. Tahun ajaran baru: kosongkan data nilai (poin permainan dan bacaan tetap, kecuali dipilih)
+                if (doReset) {
+                    state.grades = {};
+                    state.attendance = {};
+                    draftAttendance = {};
+                    state.submissions = {};
+                    state.finalGrades = {};
+                    state.diversiLog = {};
+                    state.katrol = {};
+                    state.publishNilai = {};
+                    state.schedule = {};
+                    state.meetings = [{ id: 'm_' + Date.now(), date: localDateStr(), jp: 2 }];
+                    attendanceDirty = false;
+                    state.semesterLabel = label;
+                    const badge = document.getElementById('active-semester-badge');
+                    if (badge) badge.textContent = label;
+                    state.classes.filter((c) => c.jenjang === 'X' || c.jenjang === 'XI').forEach((c) => setClassCols(c.id, quizColumnsForJenjang(c.jenjang)));
+                } else {
+                    materializeGradeColumns();
+                }
+
+                const first = state.classes.find((c) => c.jenjang === 'X' || c.jenjang === 'XI');
+                state.currentClassId = first ? first.id : '';
+                guruJenjang = first && first.jenjang === 'XI' ? 'XI' : 'X';
+                persistAll(true);
+                window.closeNaikKelas();
+                syncClassDropdowns();
+                renderGuruKelasTab();
+                renderGuruPenilaianTab();
+                window.showToast('Naik kelas selesai. Buat kelas X baru lewat tombol Buat Kelas Baru.');
+            };
+
+            // ---------- Banner "Hari ini dalam sejarah" ----------
+            // [tanggal MM-DD, tahun, judul, uraian, jenis (p = Indonesia, w = dunia, h = hari peringatan), nama hari]
+            const SEJARAH_DATA = [
+                ['01-03', 1946, 'Kementerian Agama dibentuk', 'Pemerintah RI membentuk Kementerian Agama pada 3 Januari 1946. Tanggal ini diperingati sebagai Hari Amal Bakti Kementerian Agama.', 'h', 'Hari Amal Bakti Kemenag'],
+                ['01-04', 1946, 'Ibu kota pindah ke Yogyakarta', 'Karena Jakarta tidak aman akibat kehadiran pasukan Sekutu dan NICA, pemerintah RI memindahkan ibu kota ke Yogyakarta pada 4 Januari 1946.', 'p'],
+                ['01-17', 1948, 'Perjanjian Renville ditandatangani', 'Perjanjian antara Indonesia dan Belanda ini ditandatangani di atas kapal USS Renville dan sangat mempersempit wilayah Republik Indonesia.', 'p'],
+                ['02-09', 1946, 'Persatuan Wartawan Indonesia berdiri', 'PWI didirikan di Surakarta pada 9 Februari 1946. Tanggal ini diperingati sebagai Hari Pers Nasional.', 'h', 'Hari Pers Nasional'],
+                ['02-11', 1899, 'Teuku Umar gugur', 'Pahlawan Aceh Teuku Umar gugur dalam pertempuran melawan Belanda di Meulaboh pada 11 Februari 1899.', 'p'],
+                ['02-14', 1945, 'Pemberontakan PETA di Blitar', 'Pasukan PETA di bawah pimpinan Supriyadi melawan pendudukan Jepang di Blitar pada 14 Februari 1945.', 'p'],
+                ['03-01', 1949, 'Serangan Umum 1 Maret', 'TNI menyerang Yogyakarta yang diduduki Belanda dan menguasai kota selama enam jam, membuktikan bahwa RI dan TNI masih ada.', 'p'],
+                ['03-08', 1942, 'Belanda menyerah kepada Jepang', 'Pemerintah Hindia Belanda menyerah tanpa syarat kepada Jepang di Kalijati, Subang. Inilah awal pendudukan Jepang di Indonesia.', 'p'],
+                ['03-09', 1903, 'W.R. Supratman lahir', 'Pencipta lagu Indonesia Raya, Wage Rudolf Supratman, lahir pada 9 Maret 1903. Hari lahirnya diperingati sebagai Hari Musik Nasional.', 'h', 'Hari Musik Nasional'],
+                ['03-11', 1966, 'Surat Perintah Sebelas Maret (Supersemar)', 'Presiden Soekarno menandatangani surat perintah yang memberi wewenang kepada Letjen Soeharto untuk memulihkan keamanan dan ketertiban.', 'p'],
+                ['03-20', 1602, 'VOC didirikan', 'Perserikatan Dagang Hindia Timur Belanda (VOC) dibentuk pada 20 Maret 1602 dan kemudian menguasai perdagangan rempah di Nusantara.', 'p'],
+                ['03-24', 1946, 'Bandung Lautan Api', 'Rakyat Bandung membakar kotanya sendiri sebelum meninggalkannya agar tidak dimanfaatkan Sekutu dan NICA.', 'p'],
+                ['03-25', 1947, 'Perjanjian Linggarjati ditandatangani', 'Belanda mengakui secara de facto kekuasaan Republik Indonesia atas Jawa, Madura, dan Sumatra.', 'p'],
+                ['03-28', 1830, 'Pangeran Diponegoro ditangkap', 'Pangeran Diponegoro ditangkap Belanda di Magelang saat perundingan, yang menjadi akhir Perang Jawa.', 'p'],
+                ['04-15', 1912, 'Kapal Titanic tenggelam', 'RMS Titanic tenggelam di Samudra Atlantik Utara setelah menabrak gunung es pada pelayaran perdananya.', 'w'],
+                ['04-18', 1955, 'Konferensi Asia Afrika dibuka', 'KAA dibuka di Bandung dan menghasilkan Dasasila Bandung, yang menjadi dasar solidaritas negara-negara Asia dan Afrika.', 'p'],
+                ['04-21', 1879, 'R.A. Kartini lahir', 'Raden Ajeng Kartini, pelopor emansipasi perempuan, lahir di Jepara pada 21 April 1879.', 'h', 'Hari Kartini'],
+                ['05-01', 1963, 'Irian Barat kembali ke Indonesia', 'Wilayah Irian Barat (kini Papua) diserahkan secara administratif dari UNTEA kepada Indonesia pada 1 Mei 1963.', 'p'],
+                ['05-02', 1889, 'Ki Hajar Dewantara lahir', 'Bapak Pendidikan Nasional ini lahir pada 2 Mei 1889. Hari lahirnya diperingati sebagai Hari Pendidikan Nasional.', 'h', 'Hari Pendidikan Nasional'],
+                ['05-07', 1949, 'Perjanjian Roem-Royen', 'Kesepakatan ini membuka jalan bagi dikembalikannya pemerintahan Republik Indonesia ke Yogyakarta.', 'p'],
+                ['05-08', 1945, 'Jerman menyerah dalam Perang Dunia II', 'Jerman Nazi menyerah tanpa syarat pada 8 Mei 1945, mengakhiri perang di Eropa.', 'w'],
+                ['05-20', 1908, 'Budi Utomo berdiri', 'Organisasi modern pertama di Indonesia ini didirikan para pelajar STOVIA. Tanggalnya diperingati sebagai Hari Kebangkitan Nasional.', 'h', 'Hari Kebangkitan Nasional'],
+                ['05-21', 1998, 'Soeharto mengundurkan diri', 'Presiden Soeharto menyatakan berhenti setelah berkuasa lebih dari 30 tahun, menandai awal Era Reformasi.', 'p'],
+                ['05-29', 1453, 'Konstantinopel jatuh', 'Kesultanan Utsmaniyah di bawah Sultan Mehmed II merebut Konstantinopel dan mengakhiri Kekaisaran Bizantium.', 'w'],
+                ['05-29', 1945, 'Sidang pertama BPUPKI dimulai', 'Badan Penyelidik Usaha-usaha Persiapan Kemerdekaan Indonesia memulai sidang pertamanya di Jakarta yang berlangsung hingga 1 Juni 1945.', 'p'],
+                ['06-01', 1945, 'Lahirnya Pancasila', 'Ir. Soekarno menyampaikan pidato tentang dasar negara dalam sidang BPUPKI. Tanggal ini diperingati sebagai Hari Lahir Pancasila.', 'h', 'Hari Lahir Pancasila'],
+                ['06-06', 1901, 'Soekarno lahir', 'Proklamator dan Presiden pertama Republik Indonesia lahir pada 6 Juni 1901.', 'p'],
+                ['06-12', 1670, 'Sultan Hasanuddin wafat', 'Raja Gowa yang dijuluki Ayam Jantan dari Timur ini wafat pada 12 Juni 1670.', 'p'],
+                ['06-21', 1970, 'Soekarno wafat', 'Presiden pertama RI wafat pada 21 Juni 1970 dan dimakamkan di Blitar, Jawa Timur.', 'p'],
+                ['06-22', 1945, 'Piagam Jakarta ditandatangani', 'Panitia Sembilan menandatangani naskah yang kelak menjadi rancangan Pembukaan UUD 1945.', 'p'],
+                ['06-28', 1914, 'Pembunuhan Franz Ferdinand', 'Putra mahkota Austria-Hongaria dibunuh di Sarajevo, pemicu langsung pecahnya Perang Dunia I.', 'w'],
+                ['07-04', 1776, 'Deklarasi Kemerdekaan Amerika Serikat', 'Tiga belas koloni Amerika menyatakan merdeka dari Inggris pada 4 Juli 1776.', 'w'],
+                ['07-05', 1959, 'Dekrit Presiden', 'Presiden Soekarno membubarkan Konstituante dan memberlakukan kembali UUD 1945.', 'p'],
+                ['07-14', 1789, 'Penyerbuan Bastille', 'Rakyat Paris menyerbu penjara Bastille, simbol awal Revolusi Prancis.', 'w'],
+                ['07-20', 1825, 'Perang Diponegoro (Perang Jawa) pecah', 'Perlawanan besar rakyat Jawa terhadap Belanda di bawah pimpinan Pangeran Diponegoro dimulai dan berlangsung hingga 1830.', 'p'],
+                ['07-20', 1969, 'Manusia pertama mendarat di Bulan', 'Neil Armstrong menjadi manusia pertama yang menginjakkan kaki di Bulan lewat misi Apollo 11.', 'w'],
+                ['07-21', 1947, 'Agresi Militer Belanda I', 'Belanda melancarkan serangan besar-besaran ke wilayah Republik dengan dalih "aksi polisionil".', 'p'],
+                ['07-23', 1984, 'Hari Anak Nasional ditetapkan', 'Presiden Soeharto menetapkan 23 Juli sebagai Hari Anak Nasional lewat Keppres Nomor 44 Tahun 1984.', 'h', 'Hari Anak Nasional'],
+                ['08-06', 1945, 'Bom atom dijatuhkan di Hiroshima', 'Amerika Serikat menjatuhkan bom atom di Hiroshima, disusul Nagasaki tiga hari kemudian.', 'w'],
+                ['08-14', 1961, 'Gerakan Pramuka diperkenalkan', 'Gerakan Pramuka diperkenalkan kepada masyarakat lewat pawai pada 14 Agustus 1961.', 'h', 'Hari Pramuka'],
+                ['08-15', 1945, 'Jepang menyerah kepada Sekutu', 'Kaisar Hirohito mengumumkan penyerahan Jepang, sehingga terjadi kekosongan kekuasaan di Indonesia.', 'p'],
+                ['08-16', 1945, 'Peristiwa Rengasdengklok', 'Para pemuda membawa Soekarno dan Hatta ke Rengasdengklok agar segera memproklamasikan kemerdekaan tanpa menunggu Jepang.', 'p'],
+                ['08-17', 1945, 'Proklamasi Kemerdekaan Indonesia', 'Soekarno dan Hatta membacakan Proklamasi di Jalan Pegangsaan Timur 56, Jakarta.', 'h', 'Hari Kemerdekaan Republik Indonesia'],
+                ['08-17', 1950, 'Kembali ke negara kesatuan', 'Republik Indonesia Serikat dibubarkan dan Indonesia kembali menjadi Negara Kesatuan Republik Indonesia.', 'p'],
+                ['08-18', 1945, 'PPKI menetapkan UUD 1945', 'PPKI mengesahkan UUD 1945 serta memilih Soekarno sebagai Presiden dan Hatta sebagai Wakil Presiden.', 'h', 'Hari Konstitusi'],
+                ['08-24', 1511, 'Malaka jatuh ke tangan Portugis', 'Portugis di bawah Alfonso de Albuquerque menguasai Malaka, awal masuknya bangsa Eropa ke Nusantara.', 'p'],
+                ['09-01', 1939, 'Jerman menyerbu Polandia', 'Serangan ini menandai pecahnya Perang Dunia II di Eropa.', 'w'],
+                ['09-11', 1945, 'Radio Republik Indonesia berdiri', 'RRI menjadi corong perjuangan Republik. Tanggal ini diperingati sebagai Hari Radio.', 'h', 'Hari Radio'],
+                ['09-18', 1948, 'Pemberontakan PKI di Madiun', 'Pemberontakan pecah di Madiun dan ditumpas oleh pemerintah Republik Indonesia.', 'p'],
+                ['09-19', 1945, 'Rapat Raksasa di Lapangan Ikada', 'Puluhan ribu rakyat berkumpul di Lapangan Ikada, Jakarta, menunjukkan dukungan kepada pemerintah Republik.', 'p'],
+                ['09-29', 1955, 'Pemilu pertama di Indonesia', 'Pemilihan anggota DPR dilaksanakan pada 29 September 1955. Pemilihan Konstituante menyusul pada 15 Desember 1955.', 'p'],
+                ['09-30', 1965, 'Gerakan 30 September', 'Sejumlah perwira tinggi Angkatan Darat diculik dan dibunuh pada malam 30 September menuju 1 Oktober 1965.', 'p'],
+                ['10-01', 1965, 'Hari Kesaktian Pancasila', 'Setiap 1 Oktober diperingati sebagai Hari Kesaktian Pancasila.', 'h', 'Hari Kesaktian Pancasila'],
+                ['10-02', 2009, 'Batik diakui UNESCO', 'UNESCO menetapkan batik Indonesia sebagai Warisan Budaya Takbenda. Tanggal ini diperingati sebagai Hari Batik Nasional.', 'h', 'Hari Batik Nasional'],
+                ['10-05', 1945, 'Tentara Keamanan Rakyat (TKR) dibentuk', 'Tanggal pembentukan TKR ini diperingati sebagai Hari Tentara Nasional Indonesia.', 'h', 'Hari TNI'],
+                ['10-12', 1492, 'Columbus tiba di benua Amerika', 'Pelaut Christopher Columbus mendarat di kepulauan Karibia, membuka hubungan Eropa dengan benua Amerika.', 'w'],
+                ['10-15', 1945, 'Pertempuran Lima Hari di Semarang', 'Rakyat Semarang melawan pasukan Jepang dalam pertempuran yang berlangsung selama lima hari.', 'p'],
+                ['10-22', 1945, 'Resolusi Jihad', 'KH Hasyim Asy\'ari menyerukan jihad mempertahankan kemerdekaan. Tanggal ini diperingati sebagai Hari Santri.', 'h', 'Hari Santri'],
+                ['10-24', 1945, 'Perserikatan Bangsa-Bangsa berdiri', 'PBB resmi berdiri setelah Perang Dunia II untuk menjaga perdamaian dunia.', 'w'],
+                ['10-28', 1928, 'Sumpah Pemuda', 'Kongres Pemuda II melahirkan ikrar satu nusa, satu bangsa, dan satu bahasa: Indonesia.', 'h', 'Hari Sumpah Pemuda'],
+                ['11-06', 1908, 'Cut Nyak Dhien wafat', 'Pahlawan perempuan Aceh ini wafat di tempat pengasingannya di Sumedang.', 'p'],
+                ['11-09', 1989, 'Tembok Berlin runtuh', 'Runtuhnya Tembok Berlin menjadi simbol berakhirnya Perang Dingin.', 'w'],
+                ['11-10', 1945, 'Pertempuran Surabaya', 'Arek-arek Surabaya berjuang melawan pasukan Sekutu. Tanggal ini diperingati sebagai Hari Pahlawan.', 'h', 'Hari Pahlawan'],
+                ['11-11', 1918, 'Perang Dunia I berakhir', 'Gencatan senjata antara Sekutu dan Jerman mulai berlaku.', 'w'],
+                ['11-15', 1946, 'Naskah Persetujuan Linggarjati diparaf', 'Delegasi Indonesia dan Belanda memaraf naskah persetujuan Linggarjati. Penandatanganan resminya baru pada 25 Maret 1947.', 'p'],
+                ['11-18', 1667, 'Perjanjian Bongaya', 'Kerajaan Gowa dipaksa menandatangani perjanjian dengan VOC setelah kalah perang.', 'p'],
+                ['11-25', 1945, 'PGRI berdiri', 'Persatuan Guru Republik Indonesia dibentuk di Surakarta. Tanggal ini diperingati sebagai Hari Guru Nasional.', 'h', 'Hari Guru Nasional'],
+                ['12-07', 1941, 'Serangan Pearl Harbor', 'Jepang menyerang pangkalan Angkatan Laut Amerika di Pearl Harbor, yang membuat Amerika masuk Perang Dunia II.', 'w'],
+                ['12-10', 1948, 'Deklarasi Universal Hak Asasi Manusia', 'PBB mengesahkan Deklarasi Universal Hak Asasi Manusia.', 'w'],
+                ['12-15', 1945, 'Palagan Ambarawa', 'Pertempuran Ambarawa melawan pasukan Sekutu mencapai puncaknya. Tanggal ini diperingati sebagai Hari Juang Kartika TNI Angkatan Darat.', 'h', 'Hari Juang Kartika'],
+                ['12-16', 1817, 'Pattimura dihukum gantung', 'Kapitan Pattimura (Thomas Matulessy), pemimpin perlawanan rakyat Maluku, dihukum gantung Belanda di Ambon.', 'p'],
+                ['12-19', 1948, 'Agresi Militer Belanda II', 'Belanda menyerang Yogyakarta. Syafruddin Prawiranegara lalu membentuk PDRI. Tanggal ini diperingati sebagai Hari Bela Negara.', 'h', 'Hari Bela Negara'],
+                ['12-22', 1928, 'Kongres Perempuan Indonesia I', 'Kongres pertama organisasi perempuan Indonesia digelar di Yogyakarta. Tanggal ini diperingati sebagai Hari Ibu.', 'h', 'Hari Ibu'],
+                ['12-27', 1949, 'Penyerahan kedaulatan', 'Belanda menyerahkan kedaulatan kepada Republik Indonesia Serikat setelah Konferensi Meja Bundar.', 'p'],
+                ['12-31', 1799, 'VOC dibubarkan', 'VOC resmi dibubarkan karena bangkrut dan terlilit utang yang besar.', 'p']
+            ];
+            const SEJARAH_FAKTA = [
+                'Candi Borobudur dibangun pada masa Dinasti Syailendra sekitar abad ke-8 sampai ke-9 Masehi.',
+                'Candi Prambanan dibangun pada abad ke-9 dan merupakan candi Hindu terbesar di Indonesia.',
+                'Kerajaan Sriwijaya berpusat di sekitar Palembang dan dikenal sebagai kerajaan maritim yang menguasai jalur dagang Selat Malaka.',
+                'Majapahit mencapai puncak kejayaan pada masa Raja Hayam Wuruk dengan Mahapatih Gajah Mada pada abad ke-14.',
+                'Yupa, prasasti dari Kerajaan Kutai di Kalimantan Timur, termasuk bukti tertulis tertua di Indonesia (sekitar abad ke-5 Masehi).',
+                'Samudera Pasai di Aceh dianggap sebagai kerajaan Islam pertama di Nusantara.',
+                'Sultan Agung dari Mataram dua kali menyerang VOC di Batavia, pada 1628 dan 1629.',
+                'Sistem Tanam Paksa (Cultuurstelsel) mulai diberlakukan pada tahun 1830 pada masa Gubernur Jenderal Van den Bosch.',
+                'Max Havelaar, novel karya Multatuli yang terbit tahun 1860, membuka mata dunia pada penderitaan akibat Tanam Paksa.',
+                'Taman Siswa didirikan oleh Ki Hajar Dewantara di Yogyakarta pada 3 Juli 1922.',
+                'Lagu Indonesia Raya pertama kali diperdengarkan di Kongres Pemuda II pada 28 Oktober 1928.',
+                'Naskah Proklamasi diketik oleh Sayuti Melik dari tulisan tangan Soekarno.',
+                'Bendera Merah Putih yang dikibarkan saat Proklamasi dijahit oleh Fatmawati.',
+                'Konferensi Asia Afrika 1955 di Bandung menghasilkan Dasasila Bandung.',
+                'Sarekat Dagang Islam didirikan H. Samanhudi di Surakarta dan kemudian berkembang menjadi Sarekat Islam.',
+                'Budi Utomo didirikan oleh para pelajar STOVIA, antara lain dr. Soetomo, pada tahun 1908.'
+            ];
+            const BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            let sjIdx = 0;
+            let sjTotal = 0;
+            let sjTimer = null;
+            let sjTouchX = null;
+            function sjToday() {
+                const d = new Date(Date.now() + 7 * 3600 * 1000);
+                const start = Date.UTC(d.getUTCFullYear(), 0, 0);
+                return { m: d.getUTCMonth() + 1, d: d.getUTCDate(), y: d.getUTCFullYear(), doy: Math.floor((d.getTime() - start) / 86400000) };
+            }
+            function sjSlides() {
+                const t = sjToday();
+                const key = String(t.m).padStart(2, '0') + '-' + String(t.d).padStart(2, '0');
+                const dateLbl = t.d + ' ' + BULAN_ID[t.m - 1];
+                const today = SEJARAH_DATA.filter((e) => e[0] === key);
+                const rank = (e) => (e[4] === 'h' ? 0 : e[4] === 'p' ? 1 : 2);
+                today.sort((a, b) => rank(a) - rank(b) || a[1] - b[1]);
+                const slides = today.slice(0, 4).map((e) => {
+                    const n = t.y - e[1];
+                    const yearsTxt = n > 0 ? n + ' tahun yang lalu' : 'Tahun ini';
+                    if (e[4] === 'h') return { cls: 'sj-k-hari', icon: '🎖️', chip: 'Hari ini adalah', head: e[5], title: e[2] + ' • ' + (n > 0 ? n + ' tahun yang lalu (' + e[1] + ')' : e[1]), text: e[3], year: String(e[1]) };
+                    return { cls: e[4] === 'w' ? 'sj-k-dunia' : 'sj-k-per', icon: e[4] === 'w' ? '🌍' : '📜', chip: e[4] === 'w' ? 'Sejarah dunia' : 'Hari ini dalam sejarah', head: yearsTxt + ' • ' + dateLbl + ' ' + e[1], title: e[2], text: e[3], year: String(e[1]) };
+                });
+                const fakta = (i) => ({ cls: 'sj-k-fakta', icon: '💡', chip: 'Tahukah kamu?', head: 'Hari ini, ' + dateLbl, title: '', text: SEJARAH_FAKTA[(t.doy + i) % SEJARAH_FAKTA.length], year: '' });
+                if (slides.length === 0) { slides.push(fakta(0)); slides.push(fakta(1)); }
+                else if (slides.length < 3) slides.push(fakta(0));
+                return slides;
+            }
+            function sjGo(i) {
+                const tr = document.getElementById('sj-track');
+                if (!tr || !sjTotal) return;
+                sjIdx = (i + sjTotal) % sjTotal;
+                tr.style.transform = 'translateX(-' + (sjIdx * 100) + '%)';
+                document.querySelectorAll('#sj-dots .sj-dot').forEach((d, k) => d.classList.toggle('on', k === sjIdx));
+            }
+            window.sjMove = (dir) => { sjGo(sjIdx + dir); sjRestart(); };
+            window.sjDot = (i) => { sjGo(i); sjRestart(); };
+            function sjStop() { if (sjTimer) { clearInterval(sjTimer); sjTimer = null; } }
+            function sjRestart() {
+                sjStop();
+                if (sjTotal > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) sjTimer = setInterval(() => sjGo(sjIdx + 1), 8000);
+            }
+            function renderSejarahBanner() {
+                const box = document.getElementById('sejarah-banner');
+                const tr = document.getElementById('sj-track');
+                if (!box || !tr) return;
+                const slides = sjSlides();
+                sjTotal = slides.length;
+                tr.innerHTML = slides.map((s) =>
+                    '<div class="sj-slide ' + s.cls + '">' +
+                    (s.year ? '<div class="sj-year">' + escapeHtml(s.year) + '</div>' : '') +
+                    '<span class="sj-chip">' + s.icon + ' ' + escapeHtml(s.chip) + '</span>' +
+                    '<div class="sj-head">' + escapeHtml(s.head) + '</div>' +
+                    (s.title ? '<div class="sj-title">' + escapeHtml(s.title) + '</div>' : '') +
+                    '<div class="sj-text">' + escapeHtml(s.text) + '</div></div>').join('');
+                document.getElementById('sj-dots').innerHTML = slides.map((_, i) => '<button type="button" class="sj-dot' + (i === 0 ? ' on' : '') + '" onclick="window.sjDot(' + i + ')" aria-label="Slide ' + (i + 1) + '"></button>').join('');
+                box.querySelectorAll('.sj-nav').forEach((b) => { b.style.display = sjTotal > 1 ? '' : 'none'; });
+                if (!box.dataset.bound) {
+                    box.dataset.bound = '1';
+                    box.addEventListener('touchstart', (e) => { sjTouchX = e.touches[0].clientX; sjStop(); }, { passive: true });
+                    box.addEventListener('touchend', (e) => {
+                        if (sjTouchX === null) return;
+                        const dx = e.changedTouches[0].clientX - sjTouchX;
+                        sjTouchX = null;
+                        if (Math.abs(dx) > 40) sjGo(sjIdx + (dx < 0 ? 1 : -1));
+                        sjRestart();
+                    }, { passive: true });
+                    box.addEventListener('mouseenter', sjStop);
+                    box.addEventListener('mouseleave', sjRestart);
+                }
+                sjGo(0);
+                sjRestart();
             }
 
             window.onload = async () => {
