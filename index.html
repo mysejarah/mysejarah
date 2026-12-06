@@ -199,6 +199,7 @@
         @media (max-width: 639.98px) { .sj-slide { padding: 1rem 2.6rem 2.2rem 2.6rem; min-height: 11.5rem; } .sj-slide .sj-year { font-size: 4.2rem; } .sj-head { font-size: 1rem; } }
         @media (prefers-reduced-motion: reduce) { .sj-track { transition: none; } }
     </style>
+    <link rel="stylesheet" href="perpustakaan.css?v=A1">
 </head>
 <body class="theme-bg min-h-screen flex flex-col justify-between antialiased relative">
 
@@ -989,7 +990,7 @@
                 </button>
                 <button type="button" id="g-tab-bacaan" onclick="window.switchGuruTab('bacaan')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 border transition theme-pill">
                     <i data-lucide="library" class="w-4 h-4"></i>
-                    <span class="sb-lbl">Bacaan</span>
+                    <span class="sb-lbl">Perpustakaan Digital</span>
                 </button>
                 <button type="button" id="g-tab-pesan" onclick="window.switchGuruTab('pesan')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 border transition theme-pill">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
@@ -1621,7 +1622,7 @@
                 </button>
                 <button type="button" id="s-tab-perpus" onclick="window.switchSiswaTab('perpus')" class="px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-2 border theme-pill">
                     <i data-lucide="library" class="w-4 h-4"></i>
-                    <span class="sb-lbl">Perpustakaan</span>
+                    <span class="sb-lbl">Perpustakaan Digital</span>
                 </button>
                         </nav>
                         <div class="sb-foot">
@@ -7105,6 +7106,7 @@
                     cs.setAttribute('data-built', '1');
                 }
                 window.renderBookReport();
+                if (window.PerpusDigital) { try { window.PerpusDigital.afterTeacherRender({ total: books.length }); } catch (e) {} }
             }
             window.renderBookReport = () => {
                 const out = document.getElementById('bk-report');
@@ -7142,7 +7144,7 @@
                 document.getElementById('perpus-summary').textContent = 'Bab selesai: ' + cnt + ' • Poin bacaan: ' + total;
                 box.innerHTML = books.length === 0
                     ? '<div class="theme-card border rounded-3xl p-6 text-center text-xs theme-muted font-bold">Belum ada bacaan. Nantikan bacaan dari guru.</div>'
-                    : books.map((b) => '<div class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm"><div><h4 class="font-black text-base">' + escapeHtml(b.title) + '</h4>' +
+                    : books.map((b) => '<div data-book-id="' + escapeHtml(b.id) + '" class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm"><div><h4 class="font-black text-base">' + escapeHtml(b.title) + '</h4>' +
                         '<p class="text-xs theme-muted font-bold">' + escapeHtml(b.author || '') + '</p><p class="text-xs theme-muted mt-1">' + escapeHtml(b.desc || '') + '</p></div><div class="space-y-2">' +
                         b.chapters.map((c) => {
                             const r = (state.readProgress || {})[readKey(u, b.id, c.id)];
@@ -7155,6 +7157,20 @@
                             return '<div class="theme-input border rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2"><div><div class="font-black text-xs">' + escapeHtml(c.title) + '</div><div class="text-[11px]">' + st + '</div></div>' +
                                 '<button type="button" onclick="window.openReader(\'' + b.id + '\',\'' + c.id + '\')" class="theme-primary-btn px-4 py-2 rounded-xl text-xs font-black">' + label + '</button></div>';
                         }).join('') + '</div></div>').join('');
+                if (window.PerpusDigital) {
+                    try {
+                        window.PerpusDigital.afterStudentRender({
+                            jen: jen,
+                            isXii: jen === 'XII',
+                            books: books.map((b) => ({
+                                id: b.id, title: b.title || '', author: b.author || '', jenjang: b.jenjang || 'ALL', desc: b.desc || '',
+                                chapters: b.chapters.length,
+                                minutes: b.chapters.reduce((a, c) => a + (Number(c.minMin) || 0), 0),
+                                done: b.chapters.filter((c) => { const r = (state.readProgress || {})[readKey(u, b.id, c.id)]; return !!(r && r.done); }).length
+                            }))
+                        });
+                    } catch (e) {}
+                }
             }
 
             // ---- pembaca dengan pewaktu ----
@@ -8812,5 +8828,6 @@
             };
         })();
     </script>
+    <script src="perpustakaan.js?v=A1"></script>
 </body>
 </html>
