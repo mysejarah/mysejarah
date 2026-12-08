@@ -199,7 +199,7 @@
         @media (max-width: 639.98px) { .sj-slide { padding: 1rem 2.6rem 2.2rem 2.6rem; min-height: 11.5rem; } .sj-slide .sj-year { font-size: 4.2rem; } .sj-head { font-size: 1rem; } }
         @media (prefers-reduced-motion: reduce) { .sj-track { transition: none; } }
     </style>
-    <link rel="stylesheet" href="perpustakaan.css?v=A1">
+    <link rel="stylesheet" href="perpustakaan.css?v=B1">
 </head>
 <body class="theme-bg min-h-screen flex flex-col justify-between antialiased relative">
 
@@ -1977,6 +1977,7 @@
                 schedule: {},
                 diversiLog: {},
                 waContacted: {},
+                libraryContent: {},
                 weights: { tugas: 30, uts: 35, uas: 35 },
                 activeSession: null
             };
@@ -2094,6 +2095,7 @@
                         schedule: state.schedule,
                         diversiLog: state.diversiLog,
                         waContacted: state.waContacted,
+                        libraryContent: state.libraryContent,
                         weights: state.weights,
                         theme: document.documentElement.getAttribute('data-theme') || 'history'
                     });
@@ -2161,6 +2163,7 @@
                     if (data.schedule && typeof data.schedule === 'object') state.schedule = data.schedule;
                     if (data.diversiLog && typeof data.diversiLog === 'object') state.diversiLog = data.diversiLog;
                     if (data.waContacted && typeof data.waContacted === 'object') state.waContacted = data.waContacted;
+                    if (data.libraryContent && typeof data.libraryContent === 'object') state.libraryContent = data.libraryContent;
                     if (data.weights && typeof data.weights === 'object') state.weights = data.weights;
                     if (data.theme && !fromCloud) window.changeTheme(String(data.theme), false);
 
@@ -2184,6 +2187,7 @@
                         if (!data.schedule) state.schedule = {};
                         if (!data.diversiLog) state.diversiLog = {};
                         if (!data.waContacted) state.waContacted = {};
+                        if (!data.libraryContent) state.libraryContent = {};
                         if (!data.weights) state.weights = { tugas: 30, uts: 35, uas: 35 };
                         if (!data.guruPinHash) state.guruPinHash = null;
                         if (!data.guruPin) state.guruPin = null;
@@ -2218,7 +2222,7 @@
                 }
             }
 
-            const SYNC_MAP_KEYS = ['students', 'attendance', 'grades', 'submissions', 'gameProgress', 'dailyClaimed', 'studentBadges', 'studentPhotos', 'gradeColumnsByClass', 'katrol', 'finalGrades', 'publishNilai', 'schedule', 'diversiLog', 'waContacted'];
+            const SYNC_MAP_KEYS = ['students', 'attendance', 'grades', 'submissions', 'gameProgress', 'dailyClaimed', 'studentBadges', 'studentPhotos', 'gradeColumnsByClass', 'katrol', 'finalGrades', 'publishNilai', 'schedule', 'diversiLog', 'waContacted', 'libraryContent'];
 
             function buildSyncPayload() {
                 return {
@@ -2254,6 +2258,7 @@
                     schedule: state.schedule,
                     diversiLog: state.diversiLog,
                     waContacted: state.waContacted,
+                    libraryContent: state.libraryContent,
                     weights: state.weights
                 };
             }
@@ -8815,6 +8820,15 @@
                 sjRestart();
             }
 
+            // Jembatan untuk modul perpustakaan.js (data, penyimpanan, dan alamat Firebase yang sama)
+            window.PerpusBridge = {
+                state: () => state,
+                session: () => state.activeSession,
+                persist: () => persistAll(true),
+                toast: (m) => window.showToast(m),
+                restBase: () => presenceBase()
+            };
+
             window.onload = async () => {
                 loadLocalState();
                 initSidebar();
@@ -8828,6 +8842,6 @@
             };
         })();
     </script>
-    <script src="perpustakaan.js?v=A1"></script>
+    <script src="perpustakaan.js?v=B1"></script>
 </body>
 </html>
