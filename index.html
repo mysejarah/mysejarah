@@ -81,17 +81,17 @@
 
         /* 5. Tema Dark Cyber / Malam */
         html[data-theme="dark"] {
-            --bg-main: #030712;
-            --bg-gradient: linear-gradient(180deg, #0f172a 0%, #020617 100%);
-            --bg-card: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #cbd5e1;
-            --brand-color: #93c5fd;
-            --border-color: #334155;
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
-            --pill-bg: #0f172a;
-            --input-bg: #0f172a;
+            --bg-main: #0b1220;
+            --bg-gradient: linear-gradient(180deg, #0f1a2e 0%, #060b16 100%);
+            --bg-card: #14213a;
+            --text-main: #f1f5f9;
+            --text-muted: #b6c3d8;
+            --brand-color: #fcd34d;
+            --border-color: #3a4f75;
+            --primary: #b45309;
+            --primary-hover: #92400e;
+            --pill-bg: #0c1527;
+            --input-bg: #0a1224;
         }
 
         .theme-bg { background: var(--bg-gradient); color: var(--text-main); }
@@ -200,6 +200,8 @@
         @media (prefers-reduced-motion: reduce) { .sj-track { transition: none; } }
     </style>
     <link rel="stylesheet" href="perpustakaan.css?v=B1">
+    <link rel="stylesheet" href="beranda.css">
+    <script src="beranda.js" defer></script>
 </head>
 <body class="theme-bg min-h-screen flex flex-col justify-between antialiased relative">
 
@@ -663,6 +665,34 @@
         </div>
     </div>
 
+    <!-- Modal Edit Materi -->
+    <div id="modal-edit-materi" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="theme-card border rounded-3xl max-w-lg w-full p-6 space-y-3 shadow-2xl em-scroll">
+            <div class="flex items-start justify-between gap-3 border-b theme-border pb-3">
+                <h3 class="font-black text-base">Edit Materi</h3>
+                <button type="button" onclick="window.closeEditMateri()" class="theme-input border px-3 py-1.5 rounded-xl text-xs font-bold">Tutup</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <select id="em-bab" aria-label="Bab" class="theme-input border rounded-2xl px-3 py-2 text-xs font-bold"></select>
+                <select id="em-jenjang" aria-label="Jenjang" class="theme-input border rounded-2xl px-3 py-2 text-xs font-bold">
+                    <option value="ALL">Semua Jenjang</option>
+                    <option value="X">Kelas X</option>
+                    <option value="XI">Kelas XI</option>
+                </select>
+            </div>
+            <input type="text" id="em-title" maxlength="160" placeholder="Judul materi..." class="theme-input w-full border rounded-2xl px-3 py-2.5 text-xs font-bold">
+            <textarea id="em-desc" rows="3" placeholder="Ringkasan materi..." class="theme-input w-full border rounded-2xl p-3 text-xs font-bold"></textarea>
+            <input type="url" id="em-link" placeholder="Link materi / video (opsional)..." class="theme-input w-full border rounded-2xl px-3 py-2 text-xs font-bold">
+            <div class="space-y-1.5">
+                <label class="block text-xs font-extrabold">Lampiran file</label>
+                <div id="em-file-list" class="em-files text-[11px] font-semibold"></div>
+                <input type="file" id="em-file-input" multiple accept=".ppt,.pptx,.doc,.docx,.pdf,.xls,.xlsx,.txt,image/png,image/jpeg,image/gif,image/webp" onchange="window.onEditMateriFilesChosen(this)" class="theme-input w-full border rounded-2xl px-3 py-2 text-xs font-bold">
+                <p class="text-[11px] theme-muted font-semibold">Lampiran yang ditandai hapus baru dihapus dari server setelah perubahan disimpan. Maksimal 10 file, 8 MB per file.</p>
+            </div>
+            <button type="button" id="em-save" onclick="window.saveEditMateri()" class="w-full theme-primary-btn font-black py-3 rounded-2xl text-xs">Simpan Perubahan</button>
+        </div>
+    </div>
+
     <!-- Modal Naik Kelas -->
     <div id="modal-naik" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="theme-card border rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
@@ -956,6 +986,10 @@
                     <div class="app-sidebar-inner">
                         <div class="sb-title sb-lbl">Menu Guru</div>
                         <nav class="sb-nav">
+                <button type="button" id="g-tab-beranda" onclick="window.switchGuruTab('beranda')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 border transition theme-pill">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span class="sb-lbl">Beranda</span>
+                </button>
                 <button type="button" id="g-tab-kelas" onclick="window.switchGuruTab('kelas')" class="px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-2 shadow-sm transition theme-primary-btn">
                     <i data-lucide="users" class="w-4 h-4"></i>
                     <span class="sb-lbl">Daftar Siswa & Kelas</span>
@@ -1011,27 +1045,31 @@
                     </div>
                 </aside>
                 <div class="app-content space-y-5">
-            <!-- Banner Header Dashboard Guru / Pengajar -->
-            <div class="theme-card border rounded-3xl p-4 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-2xl theme-pill border flex items-center justify-center shrink-0">
-                        <i data-lucide="shield-check" class="w-6 h-6 brand-title-color"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-base sm:text-lg font-black leading-tight">Dashboard Guru / Pengajar</h1>
-                        <p class="text-xs theme-muted font-semibold">SMK PGRI 3 Randudongkal • Pengelola Data Pembelajaran</p>
+            <!-- Header Guru (ringkas) -->
+            <div class="bn-g-head">
+                <div class="bn-g-id">
+                    <div class="bn-g-mono" aria-hidden="true">AF</div>
+                    <div style="min-width:0">
+                        <h1 class="bn-g-name">Arfan Achmad Fachrozi</h1>
+                        <div class="bn-g-meta">
+                            <span class="bn-chip bn-chip-live"><i data-lucide="landmark"></i>Guru Sejarah</span>
+                            <span class="bn-chip"><i data-lucide="school"></i>SMK PGRI 3 Randudongkal</span>
+                        </div>
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="window.toggleCreateClassModal(true)" class="theme-primary-btn px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-1.5 shadow-sm transition">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>+ Buat Kelas Baru</span>
+                <div class="bn-g-actions">
+                    <button type="button" onclick="window.toggleCreateClassModal(true)" class="bn-btn bn-btn-gold" title="Buat kelas baru">
+                        <i data-lucide="plus-circle"></i><span>Buat Kelas</span>
                     </button>
-                    <button type="button" onclick="window.openNaikKelas()" class="theme-pill border px-4 py-2.5 rounded-full text-xs font-black flex items-center gap-1.5">
-                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
-                        <span>Naik Kelas</span>
+                    <button type="button" onclick="window.openNaikKelas()" class="bn-btn" title="Naik kelas">
+                        <i data-lucide="graduation-cap"></i><span>Naik Kelas</span>
                     </button>
                 </div>
+            </div>
+
+            <!-- BERANDA GURU (diisi oleh beranda.js) -->
+            <div id="g-panel-beranda" class="space-y-4">
+                <div id="bn-guru-root" class="bn-root"></div>
             </div>
 
             <!-- TAB 1: DAFTAR SISWA & KELAS (Sesuai Gambar 5) -->
@@ -1154,10 +1192,17 @@
 
             <!-- TAB 3: PENILAIAN & DIVERSI (Sesuai Gambar 1) -->
             <div id="g-panel-penilaian" class="hidden space-y-4">
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" id="nl-sub-asli" onclick="window.switchNilaiSub('asli')" class="px-4 py-2 rounded-full text-xs font-black border transition theme-primary-btn">Nilai Asli</button>
-                    <button type="button" id="nl-sub-akhir" onclick="window.switchNilaiSub('akhir')" class="px-4 py-2 rounded-full text-xs font-black border transition theme-pill">Nilai Akhir (Katrol)</button>
-                    <button type="button" id="nl-sub-publish" onclick="window.switchNilaiSub('publish')" class="px-4 py-2 rounded-full text-xs font-black border transition theme-pill">Publikasi UTS/UAS</button>
+                <div class="nl-bar">
+                    <span id="nl-now" class="nl-now">Nilai Asli</span>
+                    <button type="button" id="nl-menu-btn" class="nl-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="nl-menu" title="Pilihan tampilan nilai" onclick="window.toggleNilaiMenu(event)">
+                        <i data-lucide="more-horizontal"></i>
+                    </button>
+                    <div id="nl-menu" class="nl-menu hidden" role="group" aria-label="Pilihan tampilan nilai">
+                        <div class="nl-menu-title">Tampilan</div>
+                        <button type="button" id="nl-sub-asli" onclick="window.switchNilaiSub('asli')" class="px-4 py-2 rounded-full text-xs font-black border transition theme-primary-btn">Nilai Asli</button>
+                        <button type="button" id="nl-sub-akhir" onclick="window.switchNilaiSub('akhir')" class="px-4 py-2 rounded-full text-xs font-black border transition theme-pill">Nilai Akhir (Katrol)</button>
+                        <button type="button" id="nl-sub-publish" onclick="window.switchNilaiSub('publish')" class="px-4 py-2 rounded-full text-xs font-black border transition theme-pill">Publikasi UTS/UAS</button>
+                    </div>
                 </div>
                 <div id="nl-pane-asli" class="space-y-4">
                 <div class="theme-card border rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
@@ -1595,6 +1640,10 @@
                     <div class="app-sidebar-inner">
                         <div class="sb-title sb-lbl">Menu Siswa</div>
                         <nav class="sb-nav">
+                <button type="button" id="s-tab-beranda" onclick="window.switchSiswaTab('beranda')" class="px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-2 border theme-pill">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    <span class="sb-lbl">Beranda</span>
+                </button>
                 <button type="button" id="s-tab-materi" onclick="window.switchSiswaTab('materi')" class="px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-2 theme-primary-btn">
                     <i data-lucide="book-open" class="w-4 h-4"></i>
                     <span class="sb-lbl">Materi Pelajaran</span>
@@ -1642,8 +1691,8 @@
                     </div>
                 </aside>
                 <div class="app-content space-y-5">
-            <!-- Kartu Profil Siswa -->
-            <div class="theme-card border rounded-3xl p-5 sm:px-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+            <!-- Kartu Profil Siswa (versi lengkap kini ada di Beranda Siswa) -->
+            <div id="siswa-profile-card" class="theme-card border rounded-3xl p-5 sm:px-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
                 <div class="flex items-center gap-4">
                     <div class="w-16 h-16 rounded-full border-[3px] border-amber-500 theme-pill flex items-center justify-center font-black text-xl shrink-0 overflow-hidden">
                         <img id="siswa-avatar-img" alt="Foto profil" class="hidden w-full h-full object-cover">
@@ -1677,6 +1726,11 @@
             <div id="siswa-announce" class="space-y-2"></div>
 
             <!-- Siswa Tab 1: Materi Pelajaran -->
+            <!-- BERANDA SISWA (diisi oleh beranda.js) -->
+            <div id="s-panel-beranda" class="space-y-4">
+                <div id="bn-siswa-root" class="bn-root"></div>
+            </div>
+
             <div id="s-panel-materi" class="space-y-4">
                 <div id="siswa-bab-pills" class="flex flex-wrap gap-2"></div>
                 <div id="siswa-materi-grid" class="grid sm:grid-cols-2 gap-4"></div>
@@ -2490,7 +2544,7 @@
 
             function completeSiswaLogin(cid, found, pass) {
                 state.activeSession = { role: 'siswa', cid, username: found.username, name: found.name };
-                saveSession({ role: 'siswa', cid, username: found.username, secret: pass, tab: 'game' });
+                saveSession({ role: 'siswa', cid, username: found.username, secret: pass, tab: 'beranda' });
                 ['auth-password', 'auth-password2', 'auth-username'].forEach((id) => {
                     const el = document.getElementById(id);
                     if (el) el.value = '';
@@ -2595,10 +2649,10 @@
                 registerLoginOk('guru');
                 await ensureTeacherKey(pin);
                 state.activeSession = { role: 'guru' };
-                saveSession({ role: 'guru', secret: pin, tab: 'kelas' });
+                saveSession({ role: 'guru', secret: pin, tab: 'beranda' });
                 document.getElementById('auth-pin-guru').value = '';
                 showSection('view-guru');
-                window.switchGuruTab('kelas');
+                window.switchGuruTab('beranda');
                 window.showToast('Masuk Dashboard Guru / Pengajar.');
                 materializeGradeColumns();
                 maybeMigrateAccountsV2();
@@ -2700,7 +2754,7 @@
 
             // Navigasi 7 Tab Guru
             window.switchGuruTab = (tab) => {
-                const tabs = ['kelas', 'online', 'absensi', 'penilaian', 'jadwal', 'materi', 'tugas', 'poin', 'bacaan', 'pesan', 'profil'];
+                const tabs = ['beranda', 'kelas', 'online', 'absensi', 'penilaian', 'jadwal', 'materi', 'tugas', 'poin', 'bacaan', 'pesan', 'profil'];
                 tabs.forEach((t) => {
                     document.getElementById(`g-panel-${t}`)?.classList.toggle('hidden', t !== tab);
                     const btn = document.getElementById(`g-tab-${t}`);
@@ -2712,6 +2766,7 @@
                 });
                 updateSessionTab(tab);
                 syncClassDropdowns();
+                if (window.Beranda) window.Beranda.onGuruTab(tab);
                 if (tab === 'kelas') renderGuruKelasTab();
                 if (tab === 'absensi') renderGuruAbsensiTab();
                 if (tab === 'penilaian') renderGuruPenilaianTab();
@@ -3706,7 +3761,10 @@
                                 <h4 class="font-black text-sm mt-1">${escapeHtml(m.title)}</h4>
                                 <p class="text-xs theme-muted">${escapeHtml(m.desc)}</p>
                             </div>
-                            <button type="button" onclick="window.deleteMateri(${m.id})" class="text-red-700 text-xs font-bold shrink-0">Hapus</button>
+                            <div class="flex items-center gap-3 shrink-0">
+                                <button type="button" onclick="window.openEditMateri(${m.id})" class="text-xs font-black theme-pill border px-3 py-1 rounded-xl">Edit</button>
+                                <button type="button" onclick="window.deleteMateri(${m.id})" class="text-red-700 text-xs font-bold">Hapus</button>
+                            </div>
                         </div>
                         ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="inline-block theme-pill border px-3 py-1 rounded-xl text-[11px] font-black">Buka Link</a>` : ''}
                         <div class="space-y-1.5">${fileChipsHtml(m)}</div>
@@ -3776,6 +3834,123 @@
                     renderGuruMateriTab();
                     window.showToast('Materi dihapus.');
                 });
+            };
+
+            // ---- Edit Materi (guru): ubah bab, jenjang, judul, ringkasan, link, dan kelola lampiran ----
+            let editMateriId = null;
+            let editMateriFiles = [];      // lampiran yang sudah ada: { ...meta, remove }
+            let editMateriNew = [];        // File baru yang akan diunggah
+            let editMateriNewModes = [];
+            let editMateriBusy = false;
+            function editMateriRender() {
+                const box = document.getElementById('em-file-list');
+                if (!box) return;
+                const modeSel = (name, cur, onch) => isViewableExt(fileExt(name))
+                    ? '<select onchange="' + onch + '" class="theme-card border rounded-lg px-2 py-1 text-[11px] font-black">' +
+                        ['both|Lihat & Unduh', 'view|Hanya Lihat', 'download|Hanya Unduh'].map((o) => { const p = o.split('|'); return '<option value="' + p[0] + '"' + (cur === p[0] ? ' selected' : '') + '>' + escapeHtml(p[1]) + '</option>'; }).join('') + '</select>'
+                    : '<span class="text-[11px] font-black theme-muted">Hanya Unduh</span>';
+                const old = editMateriFiles.map((f, i) => '<div class="em-file' + (f.remove ? ' is-removed' : '') + '"><div class="flex items-center justify-between gap-2"><span class="em-fname break-all">' +
+                    escapeHtml(f.name) + ' (' + formatSize(f.size) + ')</span><button type="button" onclick="window.toggleEditMateriFile(' + i + ')" class="text-xs font-black ' + (f.remove ? 'theme-pill border px-2 py-0.5 rounded-lg' : 'text-red-700') + '">' + (f.remove ? 'Batal hapus' : 'Hapus') + '</button></div>' +
+                    (f.remove ? '' : modeSel(f.name, f.mode || 'both', 'window.setEditMateriMode(' + i + ', this.value)')) + '</div>').join('');
+                const nw = editMateriNew.map((f, i) => '<div class="em-file"><div class="flex items-center justify-between gap-2"><span class="break-all">' + escapeHtml(f.name) + ' (' + formatSize(f.size) + ') <span class="text-[10px] font-black theme-muted">BARU</span></span>' +
+                    '<button type="button" onclick="window.removeEditMateriNew(' + i + ')" class="text-red-700 font-black px-1">×</button></div>' +
+                    modeSel(f.name, editMateriNewModes[i], 'window.setEditMateriNewMode(' + i + ', this.value)') + '</div>').join('');
+                box.innerHTML = (old || nw) ? old + nw : '<div class="text-[11px] theme-muted font-semibold">Belum ada lampiran.</div>';
+            }
+            window.openEditMateri = (id) => {
+                const m = state.materi.find((x) => x.id === id);
+                if (!m) return;
+                editMateriId = id;
+                editMateriNew = [];
+                editMateriNewModes = [];
+                editMateriFiles = (m.files || []).map((f) => Object.assign({}, f, { remove: false }));
+                const babs = ['BAB 1', 'BAB 2', 'BAB 3', 'BAB 4', 'BAB 5', 'BAB 6', 'BAB 7', 'BAB 8'];
+                if (m.bab && !babs.includes(m.bab)) babs.push(m.bab);
+                document.getElementById('em-bab').innerHTML = babs.map((b) => '<option value="' + escapeHtml(b) + '"' + (b === m.bab ? ' selected' : '') + '>' + escapeHtml(b) + '</option>').join('');
+                document.getElementById('em-jenjang').value = ['ALL', 'X', 'XI'].includes(m.jenjang) ? m.jenjang : 'ALL';
+                document.getElementById('em-title').value = m.title || '';
+                document.getElementById('em-desc').value = m.desc || '';
+                document.getElementById('em-link').value = m.link || '';
+                document.getElementById('em-file-input').value = '';
+                editMateriRender();
+                document.getElementById('modal-edit-materi').classList.remove('hidden');
+            };
+            window.closeEditMateri = () => {
+                if (editMateriBusy) return;
+                editMateriId = null;
+                editMateriNew = [];
+                editMateriNewModes = [];
+                editMateriFiles = [];
+                document.getElementById('modal-edit-materi').classList.add('hidden');
+            };
+            window.toggleEditMateriFile = (i) => { if (editMateriFiles[i]) { editMateriFiles[i].remove = !editMateriFiles[i].remove; editMateriRender(); } };
+            window.setEditMateriMode = (i, v) => { if (editMateriFiles[i] && ['both', 'view', 'download'].includes(v)) editMateriFiles[i].mode = v; };
+            window.setEditMateriNewMode = (i, v) => { if (['both', 'view', 'download'].includes(v)) editMateriNewModes[i] = v; };
+            window.removeEditMateriNew = (i) => { editMateriNew.splice(i, 1); editMateriNewModes.splice(i, 1); editMateriRender(); };
+            window.onEditMateriFilesChosen = (input) => {
+                Array.from((input && input.files) || []).forEach((f) => {
+                    const ext = fileExt(f.name);
+                    if (!MATERI_EXT[ext]) return window.showToast(f.name + ': jenis file tidak didukung.');
+                    const isImg = IMAGE_EXT.includes(ext);
+                    if (!isImg && f.size > MATERI_MAX_FILE) return window.showToast(f.name + ': ukuran melebihi 8 MB.');
+                    if (isImg && f.size > 25 * 1024 * 1024) return window.showToast(f.name + ': gambar terlalu besar (maksimal 25 MB).');
+                    const kept = editMateriFiles.filter((x) => !x.remove).length;
+                    if (kept + editMateriNew.length >= 10) return window.showToast('Maksimal 10 file untuk satu materi.');
+                    editMateriNew.push(f);
+                    editMateriNewModes.push(isViewableExt(ext) ? 'both' : 'download');
+                });
+                if (input) input.value = '';
+                editMateriRender();
+            };
+            window.saveEditMateri = async () => {
+                if (editMateriBusy) return;
+                const m = state.materi.find((x) => x.id === editMateriId);
+                if (!m) return window.closeEditMateri();
+                const bab = document.getElementById('em-bab').value;
+                const jenjang = document.getElementById('em-jenjang').value;
+                const title = (document.getElementById('em-title').value || '').trim();
+                const desc = (document.getElementById('em-desc').value || '').trim();
+                const link = (document.getElementById('em-link').value || '').trim();
+                if (!title) return window.showToast('Judul materi wajib diisi.');
+                if (link && !safeLink(link)) return window.showToast('Link harus diawali http:// atau https://');
+                const btnSave = document.getElementById('em-save');
+                const metas = [];
+                if (editMateriNew.length) {
+                    if (!firebaseConfig.databaseUrl || !cloudReady) return window.showToast('Belum terhubung ke Firebase. Muat ulang halaman lalu coba lagi.');
+                    editMateriBusy = true;
+                    if (btnSave) btnSave.textContent = 'Mengunggah file...';
+                    try {
+                        for (let i = 0; i < editMateriNew.length; i++) {
+                            window.showToast('Mengunggah ' + (i + 1) + ' dari ' + editMateriNew.length + ': ' + editMateriNew[i].name);
+                            const prepared = await prepareMateriFile(editMateriNew[i]);
+                            if (prepared.size > MATERI_MAX_FILE) throw new Error('toobig:' + editMateriNew[i].name);
+                            const fid = 'f' + Date.now().toString(36) + '_' + i + Math.random().toString(36).slice(2, 7);
+                            await uploadFileToCloud(fid, prepared);
+                            metas.push({ id: fid, name: prepared.name, size: prepared.size, mode: isViewableExt(fileExt(prepared.name)) ? (editMateriNewModes[i] || 'both') : 'download' });
+                        }
+                    } catch (e) {
+                        metas.forEach((x) => deleteFileFromCloud(x.id));
+                        editMateriBusy = false;
+                        if (btnSave) btnSave.textContent = 'Simpan Perubahan';
+                        return window.showToast(/^toobig:/.test(String(e && e.message)) ? 'Ukuran file terlalu besar (maksimal 8 MB).' : 'Gagal mengunggah file. Perubahan belum disimpan.');
+                    }
+                    editMateriBusy = false;
+                    if (btnSave) btnSave.textContent = 'Simpan Perubahan';
+                }
+                const removed = editMateriFiles.filter((f) => f.remove);
+                const kept = editMateriFiles.filter((f) => !f.remove).map((f) => {
+                    const o = Object.assign({}, f); delete o.remove;
+                    o.mode = isViewableExt(fileExt(o.name)) ? (o.mode || 'both') : 'download';
+                    return o;
+                });
+                m.bab = bab; m.jenjang = jenjang; m.title = title; m.desc = desc; m.link = link;
+                m.files = kept.concat(metas);
+                persistAll(true);
+                removed.forEach((f) => deleteFileFromCloud(f.id));   // hapus dari cloud setelah perubahan tersimpan
+                editMateriId = null; editMateriNew = []; editMateriNewModes = []; editMateriFiles = [];
+                document.getElementById('modal-edit-materi').classList.add('hidden');
+                renderGuruMateriTab();
+                window.showToast('Perubahan materi disimpan.');
             };
 
             // TAB 5: Tugas & Kuis + Modal Builder Soal
@@ -4346,8 +4521,8 @@
             }
 
             window.switchSiswaTab = (tab) => {
-                if (isXiiSession() && !['materi', 'game', 'perpus'].includes(tab)) tab = 'game';
-                const tabs = ['materi', 'tugas', 'game', 'info', 'jadwal', 'kontak', 'perpus'];
+                if (isXiiSession() && !['beranda', 'materi', 'game', 'perpus'].includes(tab)) tab = 'beranda';
+                const tabs = ['beranda', 'materi', 'tugas', 'game', 'info', 'jadwal', 'kontak', 'perpus'];
                 updateSessionTab(tab);
                 tabs.forEach((t) => {
                     document.getElementById(`s-panel-${t}`)?.classList.toggle('hidden', t !== tab);
@@ -4365,7 +4540,8 @@
                 if (tab === 'kontak') renderSiswaKontak();
                 if (tab === 'perpus') renderSiswaPerpus();
                 if (tab === 'jadwal') renderSiswaJadwal();
-                { const sb = document.getElementById('sejarah-banner'); if (sb) sb.style.display = tab === 'game' ? '' : 'none'; }
+                { const sb = document.getElementById('sejarah-banner'); if (sb) sb.style.display = tab === 'beranda' ? '' : 'none'; }
+                if (window.Beranda) window.Beranda.onSiswaTab(tab);
                 window.sbAfterTab();
                 lucide.createIcons();
             };
@@ -4386,7 +4562,7 @@
                 renderSiswaAvatarAndBadge();
                 renderSiswaAnnounce();
                 renderSejarahBanner();
-                window.switchSiswaTab('game');
+                window.switchSiswaTab('beranda');
             }
 
             window.openEditAkunModal = () => {
@@ -5009,6 +5185,7 @@
                             renderGuruMateriTab();
                             renderGuruTugasTab();
                             window.renderPoinGuru();
+                            if (window.Beranda) window.Beranda.refresh();
                         } else if (state.activeSession?.role === 'siswa') {
                             renderSiswaDashboard();
                         }
@@ -5545,8 +5722,8 @@
                         await ensureTeacherKey(String(s.secret || ''));
                         state.activeSession = { role: 'guru' };
                         showSection('view-guru');
-                        const tabs = ['kelas', 'online', 'absensi', 'penilaian', 'jadwal', 'materi', 'tugas', 'poin', 'bacaan', 'pesan', 'profil'];
-                        window.switchGuruTab(tabs.includes(s.tab) ? s.tab : 'kelas');
+                        const tabs = ['beranda', 'kelas', 'online', 'absensi', 'penilaian', 'jadwal', 'materi', 'tugas', 'poin', 'bacaan', 'pesan', 'profil'];
+                        window.switchGuruTab(tabs.includes(s.tab) ? s.tab : 'beranda');
                         updatePinWarning(false);
                         maybeMigrateAccountsV2();
                         materializeGradeColumns();
@@ -5560,7 +5737,7 @@
                         }
                         showSection('view-siswa');
                         renderSiswaDashboard();
-                        if (['materi', 'tugas', 'game', 'info', 'jadwal', 'kontak', 'perpus'].includes(s.tab)) window.switchSiswaTab(s.tab);
+                        if (['beranda', 'materi', 'tugas', 'game', 'info', 'jadwal', 'kontak', 'perpus'].includes(s.tab)) window.switchSiswaTab(s.tab);
                         maybeForcePasswordChange();
                     }
                 } catch (e) {
@@ -7466,7 +7643,7 @@
                 const items = [];
                 if (!sess) return items;
                 if (sess.role === 'guru') {
-                    ['kelas', 'online', 'absensi', 'penilaian', 'jadwal', 'materi', 'tugas', 'poin', 'bacaan', 'pesan', 'profil'].forEach((id) => {
+                    ['beranda', 'kelas', 'online', 'absensi', 'penilaian', 'jadwal', 'materi', 'tugas', 'poin', 'bacaan', 'pesan', 'profil'].forEach((id) => {
                         items.push({ k: 'Menu', label: tabLabelOf('g', id), sub: 'Buka halaman', run: () => window.switchGuruTab(id) });
                     });
                     state.classes.filter((c) => c.jenjang === 'X' || c.jenjang === 'XI').forEach((c) => {
@@ -7482,7 +7659,7 @@
                 } else {
                     const cls = state.classes.find((c) => c.id === sess.cid);
                     const jen = cls ? cls.jenjang : 'XI';
-                    ['materi', 'tugas', 'game', 'info', 'jadwal', 'kontak', 'perpus'].filter((id) => jen !== 'XII' || ['materi', 'game', 'perpus'].includes(id)).forEach((id) => {
+                    ['beranda', 'materi', 'tugas', 'game', 'info', 'jadwal', 'kontak', 'perpus'].filter((id) => jen !== 'XII' || ['beranda', 'materi', 'game', 'perpus'].includes(id)).forEach((id) => {
                         items.push({ k: 'Menu', label: tabLabelOf('s', id), sub: 'Buka halaman', run: () => window.switchSiswaTab(id) });
                     });
                     (state.materi || []).filter((m) => materiVisibleFor(m, jen)).forEach((m) => {
@@ -8819,6 +8996,37 @@
                 sjGo(0);
                 sjRestart();
             }
+
+            // Jembatan untuk modul beranda.js (membaca data & helper yang sama dengan aplikasi)
+            let beranOk = false;
+            window.BerandaBridge = {
+                state: () => state,
+                session: () => state.activeSession,
+                persist: () => persistAll(true),
+                toast: (m) => window.showToast(m),
+                goClass: (c) => gsGoClass(c),
+                inbox: () => {
+                    try {
+                        return {
+                            unreadThreads: threadsFromCache().filter((t) => t.unread > 0).length,
+                            unreadLupa: lupaFromCache().filter((m) => m.read !== 1).length,
+                            ready: !!firebaseConfig.databaseUrl
+                        };
+                    } catch (e) { return { unreadThreads: 0, unreadLupa: 0, ready: false }; }
+                },
+                refreshInbox: async () => {
+                    if (!firebaseConfig.databaseUrl) return false;
+                    try { await loadInboxAll(); return true; } catch (e) { return false; }
+                },
+                presence: async () => { beranOk = await loadPresence(); return presenceCache || {}; },
+                presenceCached: () => presenceCache || {},
+                presenceOk: () => beranOk,
+                h: {
+                    escapeHtml, formatDateTime, scheduleOf, sortSchedule, DAY_NAMES, tugasAppliesTo, tugasDeadline,
+                    isSubmittedSub, announceMatches, getJenjangLeaderboard, badgeLabel, getSafePhoto, pubActive, pubOf,
+                    numOrNull, fmtNum, gradeResult, localDateStr, isOnlineRec, readKey, jenjangOkForBook, isXiiSession
+                }
+            };
 
             // Jembatan untuk modul perpustakaan.js (data, penyimpanan, dan alamat Firebase yang sama)
             window.PerpusBridge = {
