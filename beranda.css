@@ -380,3 +380,67 @@ html[data-theme="sky"] .bn-banner-title, html[data-theme="blossom"] .bn-banner-t
     .bn-banner-wrap .sj-slide { min-height: 12.5rem; }
 }
 @media print { .bn-root, .bn-g-head, .nl-menu { display: none !important; } }
+
+/* ==========================================================
+   TAMBAHAN: Presensi (toolbar), Siswa Online, Game (Top 20), Bobot
+   ========================================================== */
+
+/* ---------- Popover generik (data-pop) ---------- */
+.bn-pop-wrap { position: relative; display: inline-block; }
+.nl-menu.bn-pop-right { left: auto; right: 0; min-width: 12rem; }
+
+/* ---------- Presensi: toolbar rapi ---------- */
+.ab-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 0.85rem; border-top: 1px solid var(--border-color); }
+.ab-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; min-width: 0; }
+.ab-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-left: auto; }
+@media (max-width: 639.98px) {
+    .ab-toolbar { flex-direction: column; align-items: stretch; }
+    .ab-filters select { flex: 1 1 8rem; min-width: 0; }
+    .ab-actions { margin-left: 0; justify-content: stretch; }
+    .ab-actions > *, .ab-actions .bn-pop-wrap > button { width: 100%; justify-content: center; }
+    .ab-actions .bn-pop-wrap { flex: 1 1 100%; }
+    .ab-actions .nl-menu.bn-pop-right { left: 0; right: 0; }
+}
+
+/* ---------- Siswa Online ---------- */
+.on-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.on-kpi { display: grid; gap: 0.15rem; padding: 0.85rem 1rem; border-radius: 1.25rem; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); min-width: 0; }
+.on-kpi.is-live { background: linear-gradient(135deg, var(--bn-hero-a), var(--bn-hero-b)); border-color: var(--bn-gold); color: #fff; }
+.on-kpi-k { font-size: 0.62rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.on-kpi.is-live .on-kpi-k { color: rgba(255, 255, 255, 0.88); }
+.on-kpi-v { font-size: 1.7rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.on-kpi.is-live .on-kpi-v { color: #fde68a; }
+@media (max-width: 479.98px) { .on-kpi-v { font-size: 1.3rem; } .on-kpi { padding: 0.65rem 0.7rem; } }
+.on-grid { display: grid; gap: 0.6rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .on-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1180px) { .on-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.on-person { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.8rem; border-radius: 1.1rem; background: var(--bn-soft-2); border: 1px solid var(--border-color); min-width: 0; }
+.on-person.is-on { border-color: rgba(22, 163, 74, 0.6); background: linear-gradient(90deg, rgba(22, 163, 74, 0.12), var(--bn-soft-2) 60%); }
+.on-av { position: relative; flex-shrink: 0; display: inline-flex; }
+.on-dot { position: absolute; right: -2px; bottom: -2px; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: #22c55e; border: 2px solid var(--bg-card); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); animation: on-pulse 1.8s infinite; }
+.on-dot-inline { position: static; display: inline-block; border: 0; }
+@keyframes on-pulse { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); } 70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
+.on-main { min-width: 0; flex: 1 1 auto; }
+.on-name { font-weight: 900; font-size: 0.78rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.on-sub { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.on-end { display: grid; justify-items: end; gap: 0.1rem; flex-shrink: 0; text-align: right; }
+.on-live { font-size: 0.66rem; font-weight: 900; padding: 0.1rem 0.55rem; border-radius: 999px; background: rgba(22, 163, 74, 0.16); color: var(--bn-ok); border: 1px solid rgba(22, 163, 74, 0.4); }
+.on-ago { font-size: 0.72rem; font-weight: 900; color: var(--text-main); }
+.on-tot { font-size: 0.64rem; font-weight: 700; color: var(--text-muted); }
+.on-empty { padding: 0.9rem; text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); border: 1px dashed var(--border-color); border-radius: 1rem; background: var(--bn-soft-2); grid-column: 1 / -1; }
+html[data-theme="dark"] .on-person.is-on { background: linear-gradient(90deg, rgba(52, 211, 153, 0.16), var(--bn-soft-2) 60%); }
+
+/* ---------- Game siswa: Top 20 + pilihan jenjang ---------- */
+.gb-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.gb-tab { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.95rem; border-radius: 999px; font-size: 0.72rem; font-weight: 900; border: 1px solid var(--border-color); background: var(--pill-bg); color: var(--text-main); cursor: pointer; }
+.gb-tab:hover { border-color: var(--bn-gold); }
+.gb-tab.is-on { background: var(--primary); color: #fff; border-color: transparent; }
+.gb-tab:focus-visible { outline: 3px solid var(--bn-ring); outline-offset: 2px; }
+.gb-me { font-size: 0.58rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--bn-gold); color: #1c1917; }
+.gb-tab.is-on .gb-me { background: #fde68a; }
+.gb-row-me { border: 2px solid var(--bn-gold) !important; background: var(--bn-soft) !important; }
+
+/* ---------- Bobot nilai (disembunyikan di balik ikon) ---------- */
+#bw-toggle[aria-expanded="true"] { border-color: var(--bn-gold); background: var(--bn-soft); }
+
+.on-ini { width: 1.75rem; height: 1.75rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.75rem; background: var(--bn-soft); color: var(--text-main); border: 1px solid var(--border-color); }

@@ -1123,7 +1123,7 @@
                 <div class="theme-card border rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
                     <div class="space-y-1 max-w-lg">
                         <h3 class="font-black text-sm flex items-center gap-2"><i data-lucide="radio" class="w-4 h-4"></i><span>Siswa Online</span></h3>
-                        <p class="text-xs theme-muted font-semibold">Siswa dianggap online bila membuka MY SEJARAH dalam 2,5 menit terakhir. Lama login per siswa ada di tab Daftar Siswa &amp; Kelas, kolom Aktivitas.</p>
+                        <p class="text-xs theme-muted font-semibold">Online = membuka MY SEJARAH dalam 2,5 menit terakhir. Lama login per siswa ada di tab Daftar Siswa &amp; Kelas, kolom Aktivitas.</p>
                         <p id="on-status" class="text-[11px] font-bold theme-muted"></p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -1131,24 +1131,26 @@
                         <button type="button" onclick="window.refreshOnline()" class="theme-pill border px-4 py-2 rounded-full text-xs font-black flex items-center gap-1.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Muat Ulang</span></button>
                     </div>
                 </div>
-                <div class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
-                    <h4 class="font-black text-xs uppercase tracking-wide">SEDANG ONLINE (<span id="on-count">0</span>)</h4>
-                    <div id="on-list" class="grid sm:grid-cols-2 gap-2"></div>
+                <div class="on-kpis">
+                    <div class="on-kpi is-live"><span class="on-kpi-k">Online sekarang</span><span class="on-kpi-v" id="on-count">0</span></div>
+                    <div class="on-kpi"><span class="on-kpi-k">Aktif 24 jam terakhir</span><span class="on-kpi-v" id="on-24h">0</span></div>
+                    <div class="on-kpi"><span class="on-kpi-k">Pernah masuk</span><span class="on-kpi-v" id="on-ever">0</span></div>
                 </div>
                 <div class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
-                    <h4 class="font-black text-xs uppercase tracking-wide">TERAKHIR AKTIF</h4>
-                    <div id="off-list" class="grid sm:grid-cols-2 gap-2"></div>
+                    <h4 class="font-black text-xs uppercase tracking-wide flex items-center gap-2"><span class="on-dot on-dot-inline"></span>Sedang online</h4>
+                    <div id="on-list" class="on-grid"></div>
                 </div>
-                <div class="theme-card border rounded-3xl p-5 space-y-2 shadow-sm">
-                    <h4 class="font-black text-xs uppercase tracking-wide">BELUM PERNAH MASUK (<span id="never-count">0</span>)</h4>
-                    <p id="never-list" class="text-xs theme-muted font-semibold"></p>
+                <div class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
+                    <h4 class="font-black text-xs uppercase tracking-wide flex items-center gap-2"><i data-lucide="history" class="w-4 h-4"></i><span>Terakhir aktif</span></h4>
+                    <div id="off-list" class="on-grid"></div>
+                    <div id="off-more" class="hidden text-center"></div>
                 </div>
             </div>
 
             <!-- TAB 2: PRESENSI / ABSENSI (Sesuai Gambar 4) -->
             <div id="g-panel-absensi" class="hidden space-y-4">
-                <div class="theme-card border rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
-                    <div class="space-y-1 max-w-xl">
+                <div class="theme-card border rounded-3xl p-5 shadow-sm space-y-4">
+                    <div class="space-y-1 max-w-3xl">
                         <h3 class="font-black text-sm flex items-center gap-2">
                             <i data-lucide="calendar" class="w-4 h-4"></i>
                             <span>Rekap & Input Presensi Siswa per Pertemuan</span>
@@ -1157,20 +1159,24 @@
                             Satu pertemuan = satu kolom (satu tanggal). Status: Hadir, Izin, Sakit, Alpa, atau Bolos. Perubahan baru tersimpan setelah menekan "Simpan Perubahan".
                         </p>
                     </div>
-                    <div class="flex flex-col sm:items-end gap-2">
-                        <div class="flex flex-wrap items-center gap-2 sm:justify-end"><select id="guru-jenjang-2" onchange="window.onGuruJenjangChange(this.value)" class="theme-input border rounded-2xl px-4 py-2 text-xs font-black"><option value="X">Kelas X</option><option value="XI">Kelas XI</option></select><select id="guru-active-class-2" onchange="window.onGuruClassChange(this.value)" class="theme-input border rounded-2xl px-4 py-2 text-xs font-black min-w-[180px]"></select></div>
-                        <button type="button" onclick="window.addAttendanceMeeting()" class="theme-primary-btn px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 shadow-sm">
-                            <span>+ Tambah Pertemuan</span>
-                        </button>
-                        <div class="flex flex-wrap items-center gap-2 sm:justify-end">
-                            <button type="button" onclick="window.exportAttendanceClass()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 shadow-sm">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                <span>Ekspor Excel (kelas ini)</span>
+                    <div class="ab-toolbar">
+                        <div class="ab-filters"><select id="guru-jenjang-2" onchange="window.onGuruJenjangChange(this.value)" class="theme-input border rounded-2xl px-4 py-2 text-xs font-black"><option value="X">Kelas X</option><option value="XI">Kelas XI</option></select><select id="guru-active-class-2" onchange="window.onGuruClassChange(this.value)" class="theme-input border rounded-2xl px-4 py-2 text-xs font-black min-w-[180px]"></select></div>
+                        <div class="ab-actions">
+                            <button type="button" onclick="window.addAttendanceMeeting()" class="theme-primary-btn px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 shadow-sm">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Tambah Pertemuan</span>
                             </button>
-                            <button type="button" onclick="window.exportAttendanceAll()" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 shadow-sm">
-                                <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
-                                <span>Ekspor Semua Kelas</span>
-                            </button>
+                            <div class="bn-pop-wrap">
+                                <button type="button" data-pop="ab-export-menu" aria-haspopup="true" aria-expanded="false" class="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 shadow-sm">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                    <span>Ekspor Excel</span>
+                                    <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <div id="ab-export-menu" class="nl-menu bn-pop-menu bn-pop-right hidden" role="menu">
+                                    <button type="button" role="menuitem" onclick="window.exportAttendanceClass()" class="px-4 py-2 rounded-full text-xs font-black border theme-pill flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i><span>Kelas ini</span></button>
+                                    <button type="button" role="menuitem" onclick="window.exportAttendanceAll()" class="px-4 py-2 rounded-full text-xs font-black border theme-pill flex items-center gap-2"><i data-lucide="download-cloud" class="w-3.5 h-3.5"></i><span>Semua kelas</span></button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1249,7 +1255,11 @@
                     </div>
                 </div>
 
-                <div class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
+                <div class="nl-bar">
+                    <button type="button" id="bw-toggle" class="nl-menu-btn" aria-expanded="false" aria-controls="bw-card" title="Tampilkan / sembunyikan bobot nilai" onclick="window.toggleBobot()"><i data-lucide="percent"></i></button>
+                    <span class="nl-now">Bobot nilai: <b id="bw-summary">30 / 35 / 35</b></span>
+                </div>
+                <div id="bw-card" class="hidden theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
                     <h4 class="font-black text-xs uppercase tracking-wide flex items-center gap-2"><i data-lucide="percent" class="w-4 h-4"></i><span>BOBOT NILAI (berlaku untuk semua kelas)</span></h4>
                     <div class="grid grid-cols-3 gap-3 text-xs max-w-xl">
                         <div><label class="block font-extrabold mb-1">Rata² Tugas (%)</label><input type="text" id="bw-tugas" inputmode="decimal" oninput="window.bwInput()" class="theme-input w-full border rounded-2xl px-3 py-2.5 font-black text-center"></div>
@@ -1490,7 +1500,7 @@
 
                     <label class="flex items-center gap-2 text-xs font-extrabold cursor-pointer">
                         <input type="checkbox" id="toggle-top10-siswa" checked>
-                        <span>Tampilkan Top 10 di halaman siswa</span>
+                        <span>Tampilkan Top 20 di halaman siswa</span>
                     </label>
                     <p class="text-[11px] theme-muted font-semibold">
                         Level hanya bisa dimainkan siswa sesuai urutan dan sampai batas level yang kamu buka. Poin keaktifan diisi lewat tombol +1 di kolom Diversi pada tab Penilaian.
@@ -1822,8 +1832,9 @@
                 <div id="siswa-top10-card" class="theme-card border rounded-3xl p-5 space-y-3 shadow-sm">
                     <h3 id="siswa-top10-heading" class="text-xs font-black uppercase flex items-center gap-1.5">
                         <i data-lucide="trophy" class="w-4 h-4"></i>
-                        <span>TOP 10 KELAS XI</span>
+                        <span>TOP 20 KELAS XI</span>
                     </h3>
+                    <div id="siswa-top10-tabs" class="gb-tabs" role="tablist" aria-label="Pilih jenjang peringkat"></div>
                     <div id="siswa-top10-list" class="space-y-2 text-xs"></div>
                 </div>
             </div>
@@ -4549,6 +4560,7 @@
             function renderSiswaDashboard() {
                 const sess = state.activeSession;
                 if (!sess) return;
+                gameBoardScope = null;   // peringkat game kembali ke jenjang siswa yang login
                 const cls = state.classes.find((c) => c.id === sess.cid);
                 const jen = cls ? cls.jenjang : 'XI';
                 const board = getJenjangLeaderboard(jen);
@@ -4817,8 +4829,7 @@
 
                     return `<div class="theme-input border rounded-2xl p-4 flex items-center justify-between gap-3 ${canPlay ? '' : 'opacity-75'}">
                         <div class="space-y-1.5">
-                            <div class="text-[11px] font-black uppercase theme-muted">LEVEL ${item.level}${item.isFinal ? ' • PENUTUP' : ''}</div>
-                            <div class="font-black text-sm">${escapeHtml(item.title)}</div>
+                            <div class="font-black text-base">Level ${item.level}${item.isFinal ? ' <span class="text-[10px] font-black theme-muted uppercase">• Penutup</span>' : ''}</div>
                             ${isPassed
                                 ? `<span class="inline-block bg-emerald-500/20 text-emerald-800 px-2.5 py-0.5 rounded-full text-[11px] font-black">Lulus</span>`
                                 : canPlay
@@ -4833,24 +4844,35 @@
                     </div>`;
                 }).join('');
 
-                // Top 10 Kelas
+                // Top 20 (pilih peringkat: Kelas X, Kelas XI, atau Global)
                 const top10Card = document.getElementById('siswa-top10-card');
                 const showTop10 = document.getElementById('toggle-top10-siswa')?.checked ?? state.gameConfig.showTop10;
                 top10Card.classList.toggle('hidden', !showTop10);
-                document.getElementById('siswa-top10-heading').innerHTML = `<i data-lucide="trophy" class="w-4 h-4"></i><span>TOP 10 KELAS ${jen}</span>`;
-
-                document.getElementById('siswa-top10-list').innerHTML = board.slice(0, 10).map((r, idx) => `
-                    <div class="theme-input border rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <span class="w-7 h-7 rounded-full theme-pill border flex items-center justify-center font-black text-xs">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}</span>
-                            <div>
-                                <div class="font-black text-xs uppercase flex items-center gap-2">${tinyAvatar(r.username)}<span>${escapeHtml(r.name)}</span></div>
+                if (!['X', 'XI', 'ALL'].includes(gameBoardScope)) gameBoardScope = jen;
+                const boardFor = (sc) => (sc === 'ALL'
+                    ? getJenjangLeaderboard('X').concat(getJenjangLeaderboard('XI')).sort((a, b) => b.total - a.total)
+                    : getJenjangLeaderboard(sc));
+                const scopeBoard = gameBoardScope === jen ? board : boardFor(gameBoardScope);
+                const scopeLabel = gameBoardScope === 'ALL' ? 'GLOBAL (KELAS X + XI)' : 'KELAS ' + gameBoardScope;
+                document.getElementById('siswa-top10-heading').innerHTML = `<i data-lucide="trophy" class="w-4 h-4"></i><span>TOP 20 ${scopeLabel}</span>`;
+                document.getElementById('siswa-top10-tabs').innerHTML = [['X', 'Kelas X'], ['XI', 'Kelas XI'], ['ALL', 'Global']].map((o) =>
+                    `<button type="button" role="tab" aria-selected="${gameBoardScope === o[0]}" onclick="window.setGameBoard('${o[0]}')" class="gb-tab ${gameBoardScope === o[0] ? 'is-on' : ''}">${o[1]}${o[0] === jen ? ' <span class="gb-me">kamu</span>' : ''}</button>`).join('');
+                const rowHtml = (r, idx, isMe) => `
+                    <div class="theme-input border rounded-2xl px-4 py-3 flex items-center justify-between gap-3 ${isMe ? 'gb-row-me' : ''}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-7 h-7 rounded-full theme-pill border flex items-center justify-center font-black text-xs shrink-0">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}</span>
+                            <div class="min-w-0">
+                                <div class="font-black text-xs uppercase flex items-center gap-2">${tinyAvatar(r.username)}<span class="truncate">${escapeHtml(r.name)}</span>${isMe ? '<span class="gb-me">kamu</span>' : ''}</div>
                                 <div class="text-[11px] theme-muted font-bold">${escapeHtml(r.cls)}</div>
                             </div>
                         </div>
-                        <span class="font-black text-sm">${r.total}</span>
-                    </div>
-                `).join('');
+                        <span class="font-black text-sm shrink-0">${r.total}</span>
+                    </div>`;
+                const myScopeIdx = scopeBoard.findIndex((r) => r.username === sess.username && r.cls === (cls ? cls.name : r.cls));
+                let topHtml = scopeBoard.slice(0, 20).map((r, idx) => rowHtml(r, idx, idx === myScopeIdx)).join('')
+                    || '<div class="theme-muted text-xs font-bold">Belum ada data peringkat.</div>';
+                if (myScopeIdx >= 20) topHtml += '<div class="text-center text-[11px] theme-muted font-black">• • •</div>' + rowHtml(scopeBoard[myScopeIdx], myScopeIdx, true);
+                document.getElementById('siswa-top10-list').innerHTML = topHtml;
 
                 lucide.createIcons();
             }
@@ -4872,7 +4894,7 @@
                 });
 
                 document.getElementById('arena-level-badge').textContent = `KELAS ${jen} • LEVEL ${lvlObj.level}${lvlObj.isFinal ? ' • PENUTUP' : ''}`;
-                document.getElementById('arena-level-title').textContent = lvlObj.title;
+                document.getElementById('arena-level-title').textContent = 'Level ' + lvlObj.level + (lvlObj.isFinal ? ' (Penutup)' : '');
                 document.getElementById('arena-questions-container').innerHTML = activeLevelQuestions.map((item, idx) => `
                     <div class="theme-card border rounded-2xl p-3.5 space-y-2">
                         <div class="font-black">${idx + 1}. ${escapeHtml(item.q)}</div>
@@ -8454,12 +8476,15 @@
             function stopOnlineTimer() { if (onlineTimer) { clearInterval(onlineTimer); onlineTimer = null; } }
             function startOnlineTimer() {
                 stopOnlineTimer();
+                onOffLimit = 30;
                 renderOnlineTab();
                 onlineTimer = setInterval(() => {
                     if (document.getElementById('g-panel-online')?.classList.contains('hidden')) stopOnlineTimer(); else renderOnlineTab();
                 }, 30000);
             }
-            window.refreshOnline = () => renderOnlineTab();
+            let onOffLimit = 30;
+            window.onMoreOff = () => { onOffLimit += 30; renderOnlineTab(); };
+            window.refreshOnline = () => { onOffLimit = 30; renderOnlineTab(); };
             async function renderOnlineTab() {
                 const sel = document.getElementById('on-class');
                 if (!sel) return;
@@ -8477,15 +8502,21 @@
                 const online = entries.filter((e) => isOnlineRec(e.r)).sort((a, b) => a.s.name.localeCompare(b.s.name));
                 const seen = entries.filter((e) => e.r && e.r.ts && !isOnlineRec(e.r)).sort((a, b) => Number(b.r.ts) - Number(a.r.ts));
                 const never = entries.filter((e) => !e.r || !e.r.ts);
-                const row = (e, on) => '<div class="theme-input border rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3"><div class="flex items-center gap-2 min-w-0">' + tinyAvatar(e.s.username) +
-                    '<div class="min-w-0"><div class="font-black text-xs truncate">' + escapeHtml(e.s.name) + '</div><div class="text-[11px] theme-muted font-semibold truncate">' + escapeHtml(e.c.name) + '</div></div></div>' +
-                    '<div class="text-right shrink-0"><div class="text-[11px] font-black ' + (on ? 'text-emerald-700' : 'theme-muted') + '">' + (on ? '● Online' : escapeHtml(fmtAgo(e.r.ts))) + '</div>' +
-                    '<div class="text-[10px] theme-muted font-semibold">Total ' + escapeHtml(fmtDur(e.r.tot)) + '</div></div></div>';
+                const row = (e, on) => '<div class="on-person' + (on ? ' is-on' : '') + '"><div class="on-av">' + (tinyAvatar(e.s.username) || '<span class="on-ini">' + escapeHtml(String(e.s.name || '?').trim().charAt(0).toUpperCase()) + '</span>') + (on ? '<span class="on-dot"></span>' : '') + '</div>' +
+                    '<div class="on-main"><div class="on-name">' + escapeHtml(e.s.name) + '</div><div class="on-sub">' + escapeHtml(e.c.name) + '</div></div>' +
+                    '<div class="on-end">' + (on ? '<span class="on-live">Online</span>' : '<span class="on-ago">' + escapeHtml(fmtAgo(e.r.ts)) + '</span>') +
+                    '<span class="on-tot">Total ' + escapeHtml(fmtDur(e.r.tot)) + '</span></div></div>';
+                const dayAgo = Date.now() - 86400000;
                 document.getElementById('on-count').textContent = String(online.length);
-                document.getElementById('on-list').innerHTML = online.length ? online.map((e) => row(e, true)).join('') : '<div class="theme-muted text-xs font-bold">Tidak ada siswa online sekarang.</div>';
-                document.getElementById('off-list').innerHTML = seen.length ? seen.slice(0, 100).map((e) => row(e, false)).join('') : '<div class="theme-muted text-xs font-bold">Belum ada catatan.</div>';
-                document.getElementById('never-list').textContent = never.length ? never.map((e) => e.s.name).join(', ') : 'Semua siswa sudah pernah masuk.';
-                document.getElementById('never-count').textContent = String(never.length);
+                document.getElementById('on-24h').textContent = String(entries.filter((e) => e.r && Number(e.r.ts) > dayAgo).length);
+                document.getElementById('on-ever').textContent = entries.length - never.length + ' / ' + entries.length;
+                document.getElementById('on-list').innerHTML = online.length ? online.map((e) => row(e, true)).join('') : '<div class="on-empty">Tidak ada siswa online sekarang.</div>';
+                document.getElementById('off-list').innerHTML = seen.length ? seen.slice(0, onOffLimit).map((e) => row(e, false)).join('') : '<div class="on-empty">Belum ada catatan aktivitas.</div>';
+                const moreEl = document.getElementById('off-more');
+                if (moreEl) {
+                    moreEl.classList.toggle('hidden', seen.length <= onOffLimit);
+                    moreEl.innerHTML = seen.length > onOffLimit ? '<button type="button" onclick="window.onMoreOff()" class="theme-pill border px-4 py-2 rounded-full text-xs font-black">Tampilkan lebih banyak (' + (seen.length - onOffLimit) + ' lagi)</button>' : '';
+                }
                 const d = new Date();
                 const p = (n) => String(n).padStart(2, '0');
                 stEl.textContent = (ok ? 'Diperbarui ' : 'Gagal memuat, menampilkan data terakhir • ') + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + ' • otomatis tiap 30 detik';
@@ -8507,6 +8538,8 @@
                 return c && c.jenjang === 'XII' ? 0 : 1;
             }
             let xiiPack = 'XI';
+            let gameBoardScope = null;
+            window.setGameBoard = (sc) => { gameBoardScope = ['X', 'XI', 'ALL'].includes(sc) ? sc : null; renderSiswaGameLevels(); };
             window.setXiiPack = (p) => { xiiPack = p === 'X' ? 'X' : 'XI'; renderSiswaGameLevels(); };
             function applyAlumniUI(xii) {
                 ['tugas', 'info', 'jadwal', 'kontak'].forEach((id) => {
@@ -8532,8 +8565,7 @@
                 document.getElementById('game-level-progress-text').textContent = 'semua level terbuka';
                 document.getElementById('siswa-game-levels-box').innerHTML = list.map((item) =>
                     '<div class="theme-input border rounded-2xl p-4 flex items-center justify-between gap-3"><div class="space-y-1">' +
-                    '<div class="text-[11px] font-black uppercase theme-muted">LEVEL ' + item.level + (item.isFinal ? ' • PENUTUP' : '') + '</div>' +
-                    '<div class="font-black text-sm">' + escapeHtml(item.title) + '</div></div>' +
+                    '<div class="font-black text-base">Level ' + item.level + (item.isFinal ? ' <span class="text-[10px] font-black theme-muted uppercase">• Penutup</span>' : '') + '</div></div>' +
                     '<button type="button" onclick="window.startLevelChallenge(' + item.level + ')" class="theme-primary-btn px-4 py-2 rounded-xl text-xs font-black shrink-0 shadow-sm">Latihan</button></div>').join('');
                 lucide.createIcons();
             }

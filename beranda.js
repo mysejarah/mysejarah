@@ -797,3 +797,65 @@
         if (e.target && e.target.id === 'nk-scope') { nkScope = e.target.value || 'ALL'; renderKosong(); }
     });
 })();
+
+/* ==========================================================
+   TAMBAHAN: popover generik, bobot nilai tersembunyi
+   ========================================================== */
+(function () {
+    'use strict';
+    function $(id) { return document.getElementById(id); }
+
+    /* Popover generik: tombol [data-pop="idMenu"] membuka/menutup menu .bn-pop-menu */
+    function closePops(except) {
+        document.querySelectorAll('.bn-pop-menu').forEach(function (m) {
+            if (m === except) return;
+            m.classList.add('hidden');
+            var b = document.querySelector('[data-pop="' + m.id + '"]');
+            if (b) b.setAttribute('aria-expanded', 'false');
+        });
+    }
+    document.addEventListener('click', function (e) {
+        var trg = e.target.closest && e.target.closest('[data-pop]');
+        if (trg) {
+            var m = $(trg.getAttribute('data-pop'));
+            if (!m) return;
+            var open = m.classList.contains('hidden');
+            closePops(open ? m : null);
+            m.classList.toggle('hidden', !open);
+            trg.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) { var f = m.querySelector('button'); if (f) f.focus(); }
+            return;
+        }
+        // klik di dalam menu (memilih item) atau di luar: tutup
+        closePops(null);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        var opened = document.querySelector('.bn-pop-menu:not(.hidden)');
+        if (!opened) return;
+        var b = document.querySelector('[data-pop="' + opened.id + '"]');
+        closePops(null);
+        if (b) b.focus();
+    });
+
+    /* Bobot nilai: kartu disembunyikan, dibuka lewat tombol ikon % */
+    function bwSummary() {
+        var a = $('rk-w-tugas'), b = $('rk-w-uts'), c = $('rk-w-uas'), out = $('bw-summary');
+        if (!out || !a || !b || !c) return;
+        out.textContent = [a, b, c].map(function (x) { return (x.textContent || '').trim() || '-'; }).join(' / ');
+    }
+    window.toggleBobot = function () {
+        var card = $('bw-card'), btn = $('bw-toggle');
+        if (!card || !btn) return;
+        var open = card.classList.contains('hidden');
+        card.classList.toggle('hidden', !open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        bwSummary();
+        if (open) { var i = $('bw-tugas'); if (i) i.focus(); }
+    };
+    ['rk-w-tugas', 'rk-w-uts', 'rk-w-uas'].forEach(function (id) {
+        var el = $(id);
+        if (el && window.MutationObserver) new MutationObserver(bwSummary).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    bwSummary();
+})();
