@@ -2,6 +2,7 @@
    PERPUSTAKAAN DIGITAL - MY SEJARAH
    Tahap A: tampilan & navigasi
    Tahap B: Multimedia Library + Virtual History Museum + editor manual guru
+   Tahap C: Timeline + Peta (modul terpisah: perpustakaan-timeline.js/.css/-data.js)
    Modul ini TIDAK mengubah sistem bacaan lama (state.books, readProgress, pembaca bab, poin).
    Jika file ini gagal dimuat, perpustakaan lama tetap berjalan normal.
    Data baru: state.libraryContent (data ringkas, ikut sinkronisasi lama)
@@ -235,9 +236,16 @@
     const CATS = [
         { id: 'multimedia', title: 'Multimedia Library', desc: 'Bacaan, audio, video, dan infografis.', live: true },
         { id: 'museum', title: 'Virtual History Museum', desc: 'Koleksi artefak bersejarah.', live: true },
-        { id: 'timeline', title: 'Timeline Sejarah', desc: 'Perjalanan peristiwa dari masa ke masa.', live: false, soon: 'History Timeline akan dibuka pada tahap berikutnya. Kamu bisa menelusuri peristiwa sejarah secara berurutan.' },
-        { id: 'peta', title: 'Peta Interaktif', desc: 'Jelajahi kerajaan dan jalur rempah.', live: false, soon: 'Peta Interaktif akan dibuka pada tahap berikutnya. Kamu bisa menjelajahi lokasi bersejarah langsung di peta.' }
+        { id: 'timeline', title: 'Timeline Sejarah', desc: 'Perjalanan peristiwa dari masa ke masa.', live: false, ext: true, soon: 'History Timeline akan dibuka pada tahap berikutnya. Kamu bisa menelusuri peristiwa sejarah secara berurutan.' },
+        { id: 'peta', title: 'Peta Interaktif', desc: 'Jelajahi kerajaan dan jalur rempah.', live: false, ext: true, soon: 'Peta Interaktif akan dibuka pada tahap berikutnya. Kamu bisa menjelajahi lokasi bersejarah langsung di peta.' }
     ];
+
+    // Tahap C: kartu Timeline & Peta aktif bila modul perpustakaan-timeline.js termuat
+    function isLive(c) { return !!(c.live || (c.ext && window.PerpusTahapC)); }
+    function countLabel(c) {
+        if (c.ext && window.PerpusTahapC) return window.PerpusTahapC.count(c.id) + (c.id === 'peta' ? ' lokasi' : ' peristiwa');
+        return countFor(c.id) + ' konten';
+    }
 
     // ---------------------------------------------------------------
     // Jembatan ke index.html (data & penyimpanan) + REST Firebase
@@ -645,6 +653,7 @@
             '<div class="pd-chips" data-pd-kelas></div><div class="pd-chips" data-pd-catchips></div><div class="pd-chips" data-pd-typechips></div><div class="pd-chips" data-pd-periodchips></div></div>' +
             '<div class="pd-note">' + esc(noteText) + '</div>' +
             '<div class="pd-slot" data-pd-slot><div id="pd-new-grid" class="pd-grid"></div></div>' +
+            '<div data-pd-ext hidden></div>' +
             '<div class="pd-empty" data-pd-soon hidden></div>' +
             '<div class="pd-quote">\u201CSejarah adalah jendela untuk memahami dunia\u201D</div>';
         panel.insertBefore(root, panel.firstChild);
@@ -669,7 +678,7 @@
         box.innerHTML = CATS.map((c) =>
             '<button type="button" class="pd-cat' + (F.cat === c.id ? ' on' : '') + '" data-pd-cat="' + c.id + '">' + ICONS[c.id] +
             '<div class="pd-cat-body"><div class="pd-cat-title">' + esc(c.title) + '</div><div class="pd-cat-desc">' + esc(c.desc) + '</div>' +
-            '<span class="pd-cat-state' + (c.live ? '' : ' soon') + '">' + (c.live ? countFor(c.id) + ' konten' : 'Segera') + '</span></div>' +
+            '<span class="pd-cat-state' + (isLive(c) ? '' : ' soon') + '">' + (isLive(c) ? countLabel(c) : 'Segera') + '</span></div>' +
             '<span class="pd-cat-go" aria-hidden="true">\u203A</span></button>').join('');
         box.querySelectorAll('[data-pd-cat]').forEach((b) => b.addEventListener('click', () => {
             F.cat = F.cat === b.getAttribute('data-pd-cat') ? 'ALL' : b.getAttribute('data-pd-cat');
@@ -787,9 +796,21 @@
         const grid = root.querySelector('#pd-new-grid');
         const soon = root.querySelector('[data-pd-soon]');
         if (!list || !grid || !soon) return;
+        // Tahap C: Timeline & Peta dirender oleh modul terpisah
+        const extCat = CATS.find((c) => c.id === F.cat && c.ext && isLive(c));
+        const extBox = root.querySelector('[data-pd-ext]');
+        if (extBox) {
+            extBox.hidden = !extCat;
+            if (extCat) {
+                list.style.display = 'none'; grid.style.display = 'none'; soon.hidden = true;
+                try { window.PerpusTahapC.renderStudent(extCat.id, extBox, ctxInfo); }
+                catch (e) { extBox.innerHTML = '<div class="pd-empty"><b>Gagal memuat</b>Muat ulang halaman, lalu coba lagi.</div>'; if (window.console) console.warn('PerpusTahapC:', e); }
+                return;
+            }
+        }
         const words = F.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
         const byId = new Map(items.map((it) => [it.id, it]));
-        const soonCat = CATS.find((c) => c.id === F.cat && !c.live);
+        const soonCat = CATS.find((c) => c.id === F.cat && !isLive(c));
         const showMulti = F.cat === 'ALL' || F.cat === 'multimedia';
         const showMuseum = F.cat === 'ALL' || F.cat === 'museum';
         const showOld = showMulti && (F.type === 'ALL' || F.type === 'bacaan') && F.period === 'ALL';
@@ -910,7 +931,7 @@
         const label = { multimedia: totalBooks + pub('multimedia') + ' terbit' + (dr('multimedia') ? ' \u2022 ' + dr('multimedia') + ' draf' : ''), museum: pub('museum') + ' terbit' + (dr('museum') ? ' \u2022 ' + dr('museum') + ' draf' : '') };
         cats.innerHTML = CATS.map((c) =>
             '<div class="pd-cat" style="cursor:default">' + ICONS[c.id] + '<div class="pd-cat-body"><div class="pd-cat-title">' + esc(c.title) + '</div><div class="pd-cat-desc">' + esc(c.desc) + '</div>' +
-            '<span class="pd-cat-state' + (c.live ? '' : ' soon') + '">' + (c.live ? label[c.id] : 'Segera') + '</span></div></div>').join('');
+            '<span class="pd-cat-state' + (isLive(c) ? '' : ' soon') + '">' + (isLive(c) ? (c.ext ? countLabel(c) : label[c.id]) : 'Segera') + '</span></div></div>').join('');
     }
     function afterTeacherRender() {
         try {
@@ -934,9 +955,11 @@
                 panel.insertBefore(root, panel.firstChild);
                 bindHero(root);
                 root.querySelectorAll('[data-pd-new]').forEach((b) => b.addEventListener('click', () => openEditor(b.getAttribute('data-pd-new'), null)));
+                if (window.PerpusTahapC && window.PerpusTahapC.mountTeacher) window.PerpusTahapC.mountTeacher(root);
             }
             updateTeacherCats();
             renderManager();
+            if (window.PerpusTahapC && window.PerpusTahapC.refreshTeacher) window.PerpusTahapC.refreshTeacher();
         } catch (e) { if (window.console) console.warn('PerpusDigital:', e); }
     }
 

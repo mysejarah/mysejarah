@@ -1,0 +1,78 @@
+/* ==========================================================
+   PERPUSTAKAAN DIGITAL - Tahap C: Timeline & Peta Interaktif
+   Semua kelas diawali "pt-". Memakai variabel tema yang sama dengan perpustakaan.css.
+   ========================================================== */
+.pt-wrap {
+    --pt-ink: var(--pd-navy-deep, #14284b);
+    --pt-accent: var(--pd-gold, #c9962b);
+    --pt-accent-2: var(--pd-brown, #7c2d12);
+    display: flex; flex-direction: column; gap: 0.9rem; margin-top: 0.4rem;
+}
+.pt-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.7rem; }
+.pt-head h3 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 1.3rem; font-weight: 800; color: var(--text-main); }
+.pt-head p { margin: 0.15rem 0 0; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+.pt-search { flex: 1 1 15rem; max-width: 24rem; }
+.pt-search input { width: 100%; padding: 0.6rem 0.9rem; border-radius: 999px; border: 1px solid var(--border-color); background: var(--input-bg, var(--bg-card)); color: var(--text-main); font-size: 0.8rem; font-weight: 600; }
+.pt-search input:focus { outline: none; border-color: var(--pd-gold); box-shadow: 0 0 0 3px rgba(201, 150, 43, 0.25); }
+
+/* ---------- Timeline ---------- */
+.pt-line { list-style: none; margin: 0.4rem 0 0; padding: 0; position: relative; }
+.pt-line::before { content: ""; position: absolute; left: 4.1rem; top: 0.4rem; bottom: 0.4rem; width: 3px; border-radius: 3px; background: linear-gradient(180deg, var(--pd-gold), var(--pd-brown)); opacity: 0.55; }
+.pt-item { position: relative; display: flex; gap: 1.3rem; padding: 0 0 1.15rem; }
+.pt-year { flex: 0 0 3.7rem; text-align: right; padding-top: 0.55rem; }
+.pt-year span { display: inline-block; font-family: Georgia, 'Times New Roman', serif; font-weight: 800; font-size: 0.86rem; line-height: 1.15; color: var(--pd-brown); }
+.pt-item::before { content: ""; position: absolute; left: 3.65rem; top: 0.8rem; width: 0.95rem; height: 0.95rem; border-radius: 99px; background: var(--pd-gold); border: 3px solid var(--bg-card); box-shadow: 0 0 0 2px var(--pd-brown); z-index: 1; }
+.pt-card { flex: 1 1 auto; min-width: 0; display: flex; gap: 0.9rem; padding: 0.95rem 1rem; border-radius: 1.2rem; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); box-shadow: 0 10px 22px -18px rgba(60, 25, 5, 0.6); }
+.pt-hit .pt-card { border-color: var(--pd-gold); box-shadow: 0 0 0 3px rgba(201, 150, 43, 0.35); }
+.pt-art { --pt-ink: var(--pd-navy-deep, #14284b); --pt-accent: var(--pd-gold, #c9962b); --pt-accent-2: var(--pd-brown, #7c2d12); flex: 0 0 3.8rem; width: 3.8rem; height: 3.8rem; border-radius: 1rem; background: var(--pd-gold-soft, #f3dfa8); display: flex; align-items: center; justify-content: center; align-self: flex-start; }
+.pt-art svg { width: 2.7rem; height: 2.7rem; display: block; }
+.pt-main { min-width: 0; flex: 1; }
+.pt-date { font-size: 0.7rem; font-weight: 800; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; align-items: center; }
+.pt-per { font-size: 0.62rem; font-weight: 900; padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--pd-brown); color: #fff; }
+.pt-main h4 { margin: 0.25rem 0 0.3rem; font-family: Georgia, 'Times New Roman', serif; font-size: 1.05rem; line-height: 1.25; font-weight: 800; color: var(--text-main); }
+.pt-main p { margin: 0; font-size: 0.82rem; line-height: 1.6; color: var(--text-main); }
+.pt-main p.pt-ilus { margin-top: 0.55rem; font-size: 0.64rem; font-weight: 700; color: var(--text-muted); }
+.pt-who { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin-top: 0.6rem; }
+.pt-lbl { font-size: 0.62rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-right: 0.2rem; }
+.pt-place { display: flex; flex-wrap: wrap; gap: 0.4rem 0.7rem; align-items: center; margin-top: 0.6rem; font-size: 0.76rem; font-weight: 700; color: var(--text-main); }
+.pt-unv { font-size: 0.66rem; font-weight: 700; color: var(--text-muted); }
+.pt-link { font-size: 0.7rem; font-weight: 900; padding: 0.3rem 0.8rem; border-radius: 999px; border: 1px solid var(--pd-gold); background: var(--pill-bg); color: var(--pd-brown); cursor: pointer; }
+.pt-link:hover { background: var(--pd-gold); color: #fff; }
+.pt-photo { margin: 0.7rem 0 0; }
+.pt-photo img { max-width: 100%; border-radius: 0.8rem; border: 1px solid var(--border-color); display: block; }
+.pt-photo figcaption { font-size: 0.66rem; font-weight: 700; color: var(--text-muted); margin-top: 0.25rem; }
+.pt-ref { margin: 0.2rem 0 0; font-size: 0.66rem; font-weight: 600; color: var(--text-muted); line-height: 1.5; }
+
+@media (max-width: 560px) {
+    .pt-line::before { left: 0.55rem; }
+    .pt-item { flex-direction: column; gap: 0.3rem; padding-left: 1.7rem; }
+    .pt-item::before { left: 0; top: 0.2rem; }
+    .pt-year { flex: none; text-align: left; padding-top: 0; }
+    .pt-card { flex-direction: column; gap: 0.6rem; }
+    .pt-art { width: 3.2rem; height: 3.2rem; flex-basis: auto; }
+}
+
+/* ---------- Peta ---------- */
+.pt-mapbox { position: relative; border-radius: 1.2rem; overflow: hidden; border: 1px solid var(--border-color); }
+.pt-map { width: 100%; height: clamp(20rem, 62vh, 36rem); background: #e8e2d4; z-index: 0; }
+.pt-note { margin: 0; font-size: 0.66rem; font-weight: 600; color: var(--text-muted); }
+.pt-pinwrap { background: transparent; border: 0; }
+.pt-pin { position: relative; min-width: 2.7rem; height: 1.7rem; padding: 0 0.5rem; border-radius: 0.5rem; background: var(--pd-brown, #7c2d12); color: #fff; border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4); display: flex; align-items: center; justify-content: center; font: 800 0.7rem/1 Georgia, serif; }
+.pt-pin::after { content: ""; position: absolute; left: 50%; bottom: -0.5rem; margin-left: -0.4rem; border: 0.4rem solid transparent; border-top-color: #fff; border-bottom: 0; }
+.pt-pop { min-width: 11rem; font-family: inherit; }
+.pt-pop b { display: block; font-size: 0.86rem; line-height: 1.25; margin-bottom: 0.1rem; color: #3a1a08; }
+.pt-pop small { display: block; font-size: 0.66rem; font-weight: 700; color: #6b5b4b; margin-bottom: 0.3rem; }
+.pt-pop p { margin: 0 0 0.45rem; font-size: 0.76rem; line-height: 1.5; color: #2b2118; }
+.pt-unvbox { padding: 0.8rem 1rem; border-radius: 1rem; border: 1px dashed var(--border-color); background: var(--bg-card); color: var(--text-main); font-size: 0.76rem; }
+.pt-unvbox ul { margin: 0.4rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+.pt-unvbox small { color: var(--text-muted); font-weight: 700; }
+
+/* ---------- Editor guru ---------- */
+.pt-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.8rem; }
+@media (max-width: 520px) { .pt-g2 { grid-template-columns: 1fr; } }
+.pt-box { padding: 0.8rem 0.9rem 0.3rem; border-radius: 1rem; border: 1px dashed var(--border-color); margin-bottom: 0.8rem; }
+.pt-box > b { display: block; font-size: 0.78rem; margin-bottom: 0.5rem; color: var(--text-main); }
+.pt-box small { display: block; font-size: 0.66rem; font-weight: 600; color: var(--text-muted); margin: 0.1rem 0 0.6rem; }
+.pt-chk { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.74rem; font-weight: 800; color: var(--text-main); margin: 0.2rem 0 0.3rem; }
+.pt-chk input { width: auto; margin-top: 0.15rem; }
+.pt-mgr { margin-top: 1rem; }
