@@ -298,7 +298,7 @@
                 </div>
                 <div><label class="block font-extrabold theme-muted mb-1">Pesan (ketik sendiri dengan salam, perkenalan, dan keperluan)</label>
                     <textarea id="lupa-text" rows="4" maxlength="500" class="theme-input w-full border rounded-2xl p-3 font-bold"></textarea></div>
-                <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="lupa-agree"><span>Saya sudah membaca tata cara menghubungi guru.</span></label>
+                <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="lupa-agree"><span>Saya sudah membaca hal yang perlu diperhatikan di atas.</span></label>
                 <button type="button" onclick="window.lupaSend()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-black py-3 rounded-2xl shadow-md">Kirim Pesan</button>
                 <p id="lupa-result" class="font-black text-emerald-700"></p>
             </div>
@@ -1020,6 +1020,7 @@
                         <button type="button" id="nl-sub-asli" onclick="window.switchNilaiSub('asli')" class="px-4 py-2 rounded-full text-xs font-black border transition theme-primary-btn">Nilai Asli</button>
                         <button type="button" id="nl-sub-akhir" onclick="window.switchNilaiSub('akhir')" class="px-4 py-2 rounded-full text-xs font-black border transition theme-pill">Nilai Akhir (Katrol)</button>
                         <button type="button" id="nl-sub-publish" onclick="window.switchNilaiSub('publish')" class="px-4 py-2 rounded-full text-xs font-black border transition theme-pill">Publikasi UTS/UAS</button>
+                        <button type="button" id="nl-sub-bobot" onclick="window.showBobotCard()" class="px-4 py-2 rounded-full text-xs font-black border transition theme-pill">Bobot nilai</button>
                     </div>
                 </div>
                 <div id="nl-pane-asli" class="space-y-4">
@@ -1067,7 +1068,7 @@
                     </div>
                 </div>
 
-                <div class="nl-bar">
+                <div class="nl-bar" style="display:none">
                     <button type="button" id="bw-toggle" class="nl-menu-btn" aria-expanded="false" aria-controls="bw-card" title="Tampilkan / sembunyikan bobot nilai" onclick="window.toggleBobot()"><i data-lucide="percent"></i></button>
                     <span class="nl-now">Bobot nilai: <b id="bw-summary">30 / 35 / 35</b></span>
                 </div>
@@ -1089,7 +1090,7 @@
                 <div class="theme-card border rounded-3xl p-5 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b theme-border pb-3">
                         <h4 class="font-black text-xs uppercase tracking-wide">REKAPITULASI NILAI TUGAS, UTS, UAS, & DIVERSI</h4>
-                        <span class="text-[11px] font-bold text-red-700">Nilai akhir = Rata² Tugas <span id="rk-w-tugas">30</span>% + UTS <span id="rk-w-uts">35</span>% + UAS <span id="rk-w-uas">35</span>% + Diversi (+1 per poin, maksimal 100). Kolom <u>kosong</u> = tidak ada tugas (tidak dihitung); isi <b>0</b> bila siswa tidak mengerjakan. Tanda * = sementara (ada komponen yang belum terisi). Tips: ketik nilai lalu <b>Enter</b> untuk ke siswa berikutnya; <b>Ctrl+V</b> menempel dari Excel. Tersimpan otomatis. Kolom % Hadir: merah di bawah 65%, kuning 65-70%, hijau 71-100% (Izin/Sakit tidak dihitung hadir).</span>
+                        <span class="text-[11px] font-bold text-red-700" style="display:none">Nilai akhir = Rata² Tugas <span id="rk-w-tugas">30</span>% + UTS <span id="rk-w-uts">35</span>% + UAS <span id="rk-w-uas">35</span>% + Diversi (+1 per poin, maksimal 100). Kolom <u>kosong</u> = tidak ada tugas (tidak dihitung); isi <b>0</b> bila siswa tidak mengerjakan. Tanda * = sementara (ada komponen yang belum terisi). Tips: ketik nilai lalu <b>Enter</b> untuk ke siswa berikutnya; <b>Ctrl+V</b> menempel dari Excel. Tersimpan otomatis. Kolom % Hadir: merah di bawah 65%, kuning 65-70%, hijau 71-100% (Izin/Sakit tidak dihitung hadir).</span>
                     </div>
                     <div id="penilaian-table-container" class="overflow-x-auto text-xs"></div>
                 </div>
@@ -1708,12 +1709,7 @@
                         <label class="block font-extrabold theme-muted mb-1">Isi pesan</label>
                         <textarea id="kontak-text" rows="4" maxlength="400" oninput="window.kontakUpdate()" class="theme-input w-full border rounded-2xl p-3 font-bold"></textarea>
                     </div>
-                    <div>
-                        <div class="font-extrabold theme-muted mb-1">Pratinjau pesan yang akan dikirim</div>
-                        <div id="kontak-preview" class="theme-input border rounded-2xl p-3 font-semibold whitespace-pre-wrap"></div>
-                        <div id="kontak-wa-note" class="text-[11px] theme-muted font-semibold mt-1"></div>
-                    </div>
-                    <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="kontak-agree"><span>Saya sudah membaca tata cara menghubungi guru.</span></label>
+                    <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="kontak-agree"><span>Saya sudah membaca hal yang perlu diperhatikan di atas.</span></label>
                     <div class="grid sm:grid-cols-2 gap-2">
                         <button type="button" onclick="window.kontakWhatsApp()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-black py-3 rounded-2xl shadow-md">Kirim lewat WhatsApp</button>
                         <button type="button" onclick="window.kontakSendApp()" class="theme-primary-btn font-black py-3 rounded-2xl shadow-md">Kirim lewat Aplikasi</button>
@@ -1774,8 +1770,9 @@
     <script src="app-15-sidebar-nilai-akhir.js?v=S2"></script>
     <script src="app-16-bobot-online.js?v=S2"></script>
     <script src="app-17-kelas-xii-banner.js?v=S2"></script>
-    <script src="perpustakaan.js?v=C1"></script>
+    <script src="perpustakaan.js?v=D1"></script>
     <script src="perpustakaan-timeline-data.js?v=C1"></script>
     <script src="perpustakaan-timeline.js?v=C1"></script>
+    <script src="perpustakaan-konten.js?v=D1"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@
    Tahap A: tampilan & navigasi
    Tahap B: Multimedia Library + Virtual History Museum + editor manual guru
    Tahap C: Timeline + Peta (modul terpisah: perpustakaan-timeline.js/.css/-data.js)
+   Tahap D: konten awal bawaan (perpustakaan-konten.js): 12 materi + 3 museum, terbit otomatis
    Modul ini TIDAK mengubah sistem bacaan lama (state.books, readProgress, pembaca bab, poin).
    Jika file ini gagal dimuat, perpustakaan lama tetap berjalan normal.
    Data baru: state.libraryContent (data ringkas, ikut sinkronisasi lama)
@@ -253,11 +254,21 @@
     function BR() { return window.PerpusBridge || null; }
     function appState() { const b = BR(); return b ? b.state() : null; }
     function toast(m) { const b = BR(); if (b && b.toast) b.toast(m); }
+    // Tahap D: konten awal bawaan (perpustakaan-konten.js). Data ringkas disuntikkan bila belum ada;
+    // isi lengkap dibaca dari file bawaan bila belum ada di Firebase.
+    const seededMaps = new WeakSet();
+    function seedList() { const s = window.PerpusSeedContent; return s && Array.isArray(s.items) ? s.items : []; }
+    function seedBody(id) { const it = seedList().find((x) => x.meta && x.meta.id === id); return it ? it.body : null; }
     function contentMap() {
         const st = appState();
         if (!st) return {};
         if (!st.libraryContent || typeof st.libraryContent !== 'object') st.libraryContent = {};
-        return st.libraryContent;
+        const map = st.libraryContent;
+        if (!seededMaps.has(map)) {
+            seededMaps.add(map);
+            seedList().forEach((it) => { if (it.meta && !map[it.meta.id]) map[it.meta.id] = Object.assign({}, it.meta); });
+        }
+        return map;
     }
     function contentList() {
         const m = contentMap();
@@ -289,7 +300,10 @@
     }
     async function loadBody(id, force) {
         if (!force && bodyCache.has(id)) return bodyCache.get(id);
-        const d = await rest('GET', 'libraryBody/' + encodeURIComponent(id));
+        let d = null;
+        try { d = await rest('GET', 'libraryBody/' + encodeURIComponent(id)); }
+        catch (e) { if (!seedBody(id)) throw e; }
+        if ((d === null || typeof d !== 'object') && seedBody(id)) d = seedBody(id);
         const b = normBody(d);
         bodyCache.set(id, b);
         return b;

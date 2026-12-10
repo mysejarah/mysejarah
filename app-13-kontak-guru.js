@@ -42,20 +42,11 @@
                 try { window.open(url, '_blank', 'noopener'); } catch (e) {}
                 return url;
             }
-            function contactRulesHtml(forLupa) {
-                const s = serviceInfo();
-                const ex = forLupa
-                    ? 'Assalamualaikum, mohon maaf Pak, saya (nama lengkap) dari kelas (kelas) ingin bertanya, saya lupa/salah password akun MY SEJARAH. Mohon bantuannya. Terima kasih.'
-                    : 'Assalamualaikum, mohon maaf Bapak mengganggu. Perkenalkan saya (nama lengkap) dari kelas (kelas). Saya ingin menyampaikan terkait (topik): (isi pesan). Terima kasih, Pak. Wassalamualaikum.';
-                return '<div class="font-black text-sm">Harap perhatikan tata cara menghubungi gurumu</div>' +
+            function contactRulesHtml() {
+                return '<div class="font-black text-sm">Harap perhatikan sebelum mengirim pesan!</div>' +
                     '<ol class="list-decimal pl-5 space-y-1 font-semibold">' +
-                    '<li>Hubungi hanya pada jam layanan: <b>' + escapeHtml(s.text) + '</b>.</li>' +
-                    '<li>Awali dengan salam (Assalamualaikum atau Selamat pagi/siang/sore).</li>' +
-                    '<li>Perkenalkan diri: <b>nama lengkap</b> dan <b>kelas</b> (cukup pada pesan WhatsApp pertama kali; pesan berikutnya tidak perlu).</li>' +
-                    '<li>Sampaikan keperluan dengan jelas, singkat, dan sopan.</li>' +
-                    '<li>Akhiri dengan ucapan terima kasih.</li>' +
-                    '<li>Tunggu balasan. Jangan mengirim pesan berulang-ulang.</li></ol>' +
-                    '<div class="theme-card border rounded-xl p-3 font-semibold"><div class="text-[11px] theme-muted font-black uppercase mb-1">Contoh pesan</div>' + escapeHtml(ex) + '</div>';
+                    '<li>Kirim pesan jangan terlalu malam!</li>' +
+                    '<li>Ketika ingin mengirim pesan di WhatsApp, jangan lupa perkenalkan dirimu ya jika pertama kali!</li></ol>';
             }
             function serviceStatusHtml() {
                 return serviceInfo().open
@@ -140,7 +131,7 @@
                 if (kls.length < 2) return window.showToast('Tulis kelas Anda.');
                 if (text.length < 15) return window.showToast('Tulis pesan dengan lengkap (salam, perkenalan, dan keperluan).');
                 if (text.length > 500) return window.showToast('Pesan terlalu panjang (maksimal 500 karakter).');
-                if (!document.getElementById('lupa-agree').checked) return window.showToast('Centang dulu bahwa kamu sudah membaca tata cara menghubungi guru.');
+                if (!document.getElementById('lupa-agree').checked) return window.showToast('Centang dulu bahwa kamu sudah membaca hal yang perlu diperhatikan.');
                 let last = 0;
                 try { last = Number(localStorage.getItem('MY_SEJARAH_LAST_LUPA') || 0); } catch (e) {}
                 if (Date.now() - last < 120000) return window.showToast('Tunggu beberapa menit sebelum mengirim pesan lagi.');
@@ -184,22 +175,13 @@
                 if (cat.id === 'lainnya' && (topic.length < 3 || topic.length > 40)) return { err: 'Tulis topik pesan (3-40 karakter).' };
                 if (body.length < 10) return { err: 'Tulis isi pesan dengan jelas (minimal 10 karakter).' };
                 if (body.length > 400) return { err: 'Isi pesan terlalu panjang (maksimal 400 karakter).' };
-                if (requireAgree && !document.getElementById('kontak-agree').checked) return { err: 'Centang dulu bahwa kamu sudah membaca tata cara menghubungi guru.' };
+                if (requireAgree && !document.getElementById('kontak-agree').checked) return { err: 'Centang dulu bahwa kamu sudah membaca hal yang perlu diperhatikan.' };
                 return { text: composeTeacherMessage(sess.name, classNameOf(sess.cid), topic, body, channel === 'wa' && waKnown()), cat: cat.id, topic, body };
             }
             window.kontakUpdate = () => {
                 const cat = kontakCat();
                 document.getElementById('kontak-topic-wrap').classList.toggle('hidden', cat.id !== 'lainnya');
-                document.getElementById('kontak-text').placeholder = cat.hint;
-                const sess = state.activeSession;
-                const body = (document.getElementById('kontak-text').value || '').trim() || '(isi pesanmu di sini)';
-                const topic = cat.id === 'lainnya' ? ((document.getElementById('kontak-topic').value || '').trim() || '(topik)') : cat.label;
-                const waShort = waKnown();
-                document.getElementById('kontak-preview').textContent = sess ? composeTeacherMessage(sess.name, classNameOf(sess.cid), topic, body, waShort) : '';
-                const waNote = document.getElementById('kontak-wa-note');
-                if (waNote) waNote.textContent = waShort
-                    ? 'Kamu sudah pernah menghubungi guru lewat WhatsApp, jadi tidak perlu perkenalan lagi. Pesan lewat aplikasi tetap memuat identitas lengkap.'
-                    : 'Ini pesan pertamamu lewat WhatsApp, jadi ada perkenalan diri. Pesan berikutnya akan lebih singkat.';
+                document.getElementById('kontak-text').placeholder = 'Tulis pesanmu di sini...';
             };
             window.kontakWhatsApp = () => {
                 const c = kontakCompose(true, 'wa');

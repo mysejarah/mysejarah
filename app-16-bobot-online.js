@@ -51,6 +51,14 @@
                 window.showToast('Bobot dikembalikan ke ' + DEFAULT_WEIGHTS.tugas + ' / ' + DEFAULT_WEIGHTS.uts + ' / ' + DEFAULT_WEIGHTS.uas + '.');
             };
 
+            // Menu "..." Penilaian -> buka kartu Bobot nilai (bilah bobot lama disembunyikan)
+            window.showBobotCard = () => {
+                if (typeof window.switchNilaiSub === 'function') window.switchNilaiSub('asli');
+                const c = document.getElementById('bw-card');
+                if (c && c.classList.contains('hidden') && typeof window.toggleBobot === 'function') window.toggleBobot();
+                if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            };
+
             // ---------- Hubungi Guru: perkenalan hanya pada WhatsApp pertama ----------
             function waKey() {
                 const sess = state.activeSession;
