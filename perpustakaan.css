@@ -258,3 +258,18 @@ body.pd-lock { overflow: hidden; }
 /* label ilustrasi selalu terbaca di atas gambar apa pun */
 .pd-cover .pd-ilus, .pd-vcover .pd-ilus, .pd-frame-art .pd-ilus, .pd-art-box .pd-ilus { color: #fff; background: rgba(15, 10, 5, 0.62); }
 .pd-imgfail { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; text-align: center; font-size: 0.72rem; font-weight: 800; color: #7c5a35; }
+
+
+/* ---------- Tampilan disederhanakan untuk siswa (Putaran 7) ---------- */
+.pd-chips-big { gap: 0.5rem; }
+.pd-chips-big .pd-chip { font-size: 0.88rem; padding: 0.6rem 1.05rem; border-radius: 999px; font-weight: 800; }
+.pd-more { border: 1px dashed var(--border-color); border-radius: 1rem; padding: 0.15rem 0.9rem; background: transparent; }
+.pd-more > summary { cursor: pointer; list-style: none; font-size: 0.78rem; font-weight: 800; color: var(--text-muted); padding: 0.55rem 0; }
+.pd-more > summary::-webkit-details-marker { display: none; }
+.pd-more[open] { padding-bottom: 0.6rem; }
+.pd-more[open] > summary { color: var(--pd-brown); }
+.pd-more .pd-chips { margin: 0.35rem 0; }
+.pd-more .pd-note { margin: 0.5rem 0 0; }
+.pd-audio-opts { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin-top: 0.4rem; }
+.pd-audio-opts label { font-size: 0.74rem; font-weight: 800; display: flex; gap: 0.4rem; align-items: center; }
+.pd-audio-status { display: block; margin-top: 0.45rem; font-size: 0.74rem; font-weight: 700; line-height: 1.45; }

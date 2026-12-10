@@ -93,6 +93,7 @@
         { id: 'infografis', label: 'Infografis', ico: '\uD83D\uDCCA' },
         { id: 'rangkuman', label: 'Rangkuman', ico: '\uD83D\uDCDD' }
     ];
+    const TYPE_GROUPS = { audio: ['audio', 'podcast'], video: ['video', 'dokumenter'] };
     function periodLabel(id) { const p = PERIODS.find((x) => x.id === id); return p ? p.label : ''; }
     function typeInfo(m) {
         if (m.section === 'museum') return { label: 'Museum', ico: '\uD83C\uDFDB\uFE0F' };
@@ -235,10 +236,10 @@
     const STUDIO_ICO = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 3 L15 11 L23 13 L15 15 L13 23 L11 15 L3 13 L11 11Z" fill="#c9962b"/><path d="M25 17 L26 21 L30 22 L26 23 L25 27 L24 23 L20 22 L24 21Z" fill="#e0a526"/></svg>';
 
     const CATS = [
-        { id: 'multimedia', title: 'Multimedia Library', desc: 'Bacaan, audio, video, dan infografis.', live: true },
-        { id: 'museum', title: 'Virtual History Museum', desc: 'Koleksi artefak bersejarah.', live: true },
-        { id: 'timeline', title: 'Timeline Sejarah', desc: 'Perjalanan peristiwa dari masa ke masa.', live: false, ext: true, soon: 'History Timeline akan dibuka pada tahap berikutnya. Kamu bisa menelusuri peristiwa sejarah secara berurutan.' },
-        { id: 'peta', title: 'Peta Interaktif', desc: 'Jelajahi kerajaan dan jalur rempah.', live: false, ext: true, soon: 'Peta Interaktif akan dibuka pada tahap berikutnya. Kamu bisa menjelajahi lokasi bersejarah langsung di peta.' }
+        { id: 'multimedia', title: 'Baca & Dengar', desc: 'Buku, novel, artikel, dan audio.', live: true },
+        { id: 'museum', title: 'Museum', desc: 'Lihat benda dan foto bersejarah.', live: true },
+        { id: 'timeline', title: 'Garis Waktu', desc: 'Peristiwa berurutan dari masa ke masa.', live: false, ext: true, soon: 'History Timeline akan dibuka pada tahap berikutnya. Kamu bisa menelusuri peristiwa sejarah secara berurutan.' },
+        { id: 'peta', title: 'Peta', desc: 'Cari tempat terjadinya peristiwa.', live: false, ext: true, soon: 'Peta Interaktif akan dibuka pada tahap berikutnya. Kamu bisa menjelajahi lokasi bersejarah langsung di peta.' }
     ];
 
     // Tahap C: kartu Timeline & Peta aktif bila modul perpustakaan-timeline.js termuat
@@ -339,36 +340,80 @@
         let chunks = [];
         let idx = 0;
         let st = 'stop';
-        let rate = 1;
+        let rate = 0.9;          // sedikit pelan supaya jelas untuk anak
         let token = 0;
         let onChange = null;
+        let voiceName = '';
+        let issue = '';
         function supported() { return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window; }
+        function allVoices() { try { return window.speechSynthesis.getVoices() || []; } catch (e) { return []; } }
+        function idVoices() { return allVoices().filter((v) => /^id([-_]|$)/i.test(v.lang || '') || /indonesia/i.test(v.name || '')); }
+        // Skor suara: utamakan suara Indonesia yang natural/online dan lembut
+        function score(v) {
+            const n = String(v.name || '').toLowerCase();
+            let s = 0;
+            if (/natural|online/.test(n)) s += 50;
+            if (/google/.test(n)) s += 40;
+            if (/gadis|damayanti|female|perempuan|wanita/.test(n)) s += 20;
+            if (/ardi|andika|male/.test(n)) s += 5;
+            if (v.localService) s += 3;
+            if (/^id[-_]id$/i.test(v.lang || '')) s += 2;
+            return s;
+        }
+        function sorted() { return idVoices().sort((a, b) => score(b) - score(a)); }
+        function pick() {
+            const l = sorted();
+            if (voiceName) { const f = l.find((v) => v.name === voiceName); if (f) return f; }
+            return l[0] || null;
+        }
+        function whenReady(cb) {
+            if (!supported() || allVoices().length) { cb(); return; }
+            let done = false;
+            const fin = () => { if (!done) { done = true; cb(); } };
+            try { window.speechSynthesis.addEventListener('voiceschanged', fin, { once: true }); } catch (e) { /* abaikan */ }
+            setTimeout(fin, 1500);
+        }
+        // Bersihkan tanda penulisan agar tidak ikut dibacakan
+        function clean(t) {
+            return String(t || '').replace(/\r/g, '')
+                .replace(/^#{1,6}\s*(.+)$/gm, '$1.')
+                .replace(/^\s*[-*\u2022]\s+/gm, '')
+                .replace(/\*\*|__|`/g, '')
+                .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+                .replace(/https?:\/\/\S+/g, '')
+                .replace(/\bdr\.\s/gi, 'dokter ').replace(/\bIr\.\s/g, 'Insinyur ').replace(/\bK\.H\.\s/g, 'Kiai Haji ')
+                .replace(/\bW\.R\.\s/g, 'W R ').replace(/\bH\.O\.S\.\s/g, 'H O S ').replace(/\bA\.H\.\s/g, 'A H ').replace(/\bC\.Th\.\s/g, 'C Th ')
+                .replace(/(\d)\s*[\u2013\u2014-]\s*(\d)/g, '$1 sampai $2')
+                .replace(/\s*\n+\s*/g, '. ')
+                .replace(/\.\s*\.+/g, '.')
+                .replace(/\s+/g, ' ').trim();
+        }
         function split(text) {
-            const clean = String(text || '').replace(/\s+/g, ' ').trim();
-            if (!clean) return [];
-            const parts = clean.match(/[^.!?;:]+[.!?;:]*/g) || [clean];
+            const c = clean(text);
+            if (!c) return [];
+            const parts = c.match(/[^.!?;:]+[.!?;:]*/g) || [c];
             const out = [];
             let cur = '';
             parts.forEach((p) => {
-                if ((cur + p).length > 170 && cur) { out.push(cur.trim()); cur = p; } else cur += p;
+                if ((cur + p).length > 160 && cur) { out.push(cur.trim()); cur = p; } else cur += p;
             });
             if (cur.trim()) out.push(cur.trim());
-            // pecah lagi potongan yang masih terlalu panjang
             const fin = [];
-            out.forEach((o) => { if (o.length <= 220) fin.push(o); else { for (let i = 0; i < o.length; i += 200) fin.push(o.slice(i, i + 200)); } });
+            out.forEach((o) => { if (o.length <= 200) fin.push(o); else { for (let i = 0; i < o.length; i += 180) fin.push(o.slice(i, i + 180)); } });
             return fin;
         }
         function notify() { if (onChange) onChange(st); }
         function next(my) {
             if (my !== token) return;
             if (idx >= chunks.length) { st = 'stop'; notify(); return; }
+            const v = pick();
+            if (!v) { issue = 'novoice'; st = 'stop'; notify(); return; }
             const u = new window.SpeechSynthesisUtterance(chunks[idx]);
-            u.lang = 'id-ID';
+            u.voice = v;
+            u.lang = v.lang || 'id-ID';
             u.rate = rate;
-            try {
-                const v = window.speechSynthesis.getVoices().find((x) => /^id(-|_)/i.test(x.lang));
-                if (v) u.voice = v;
-            } catch (e) { /* abaikan */ }
+            u.pitch = 1.05;
+            u.volume = 1;
             u.onend = () => { if (my === token && st === 'play') { idx++; next(my); } };
             u.onerror = () => { if (my === token && st === 'play') { idx++; next(my); } };
             window.speechSynthesis.speak(u);
@@ -376,42 +421,69 @@
         return {
             supported: supported,
             state: () => st,
+            issue: () => issue,
+            voices: () => sorted(),
+            hasId: () => idVoices().length > 0,
+            ready: whenReady,
+            setVoice: function (n) { voiceName = n || ''; if (supported() && st === 'play') { const my = ++token; window.speechSynthesis.cancel(); next(my); } },
             bind: (fn) => { onChange = fn; },
             play: function (text) {
                 if (!supported()) return false;
                 this.stop();
                 chunks = split(text);
                 if (!chunks.length) return false;
-                idx = 0; st = 'play'; token++;
-                next(token);
-                notify();
+                issue = '';
+                const my = ++token;
+                whenReady(() => {
+                    if (my !== token) return;
+                    if (!pick()) { issue = 'novoice'; st = 'stop'; notify(); return; }
+                    idx = 0; st = 'play'; next(my); notify();
+                });
                 return true;
             },
             pause: function () { if (supported() && st === 'play') { window.speechSynthesis.pause(); st = 'pause'; notify(); } },
             resume: function () { if (supported() && st === 'pause') { window.speechSynthesis.resume(); st = 'play'; notify(); } },
             stop: function () { token++; st = 'stop'; idx = 0; if (supported()) { try { window.speechSynthesis.cancel(); } catch (e) { /* abaikan */ } } notify(); },
             setRate: function (r) {
-                rate = Number(r) || 1;
+                rate = Number(r) || 0.9;
                 if (supported() && st === 'play') { const my = ++token; window.speechSynthesis.cancel(); next(my); }
             }
         };
     })();
 
+    const NOVOICE_MSG = 'Perangkat ini belum punya suara Bahasa Indonesia. Buka Pengaturan > Bahasa > Teks-ke-ucapan (Text-to-speech), lalu pasang atau pilih suara Indonesia. Di komputer, coba Chrome atau Edge terbaru.';
     function audioPanelHtml() {
         if (!Speech.supported()) return '<div class="pd-audio pd-audio-off"><b>\uD83C\uDFA7 Narasi audio</b><span>Browser ini belum mendukung suara otomatis. Coba Chrome atau Edge terbaru.</span></div>';
         return '<div class="pd-audio" data-pd-audio><b>\uD83C\uDFA7 Dengarkan narasi</b>' +
-            '<div class="pd-audio-btns"><button type="button" data-pd-a="play">\u25B6 Putar</button><button type="button" data-pd-a="pause">\u23F8 Jeda</button><button type="button" data-pd-a="resume">\u23EF Lanjutkan</button><button type="button" data-pd-a="stop">\u23F9 Berhenti</button>' +
-            '<label>Kecepatan <select data-pd-a="rate"><option value="0.8">0,8x</option><option value="1" selected>1x</option><option value="1.2">1,2x</option><option value="1.5">1,5x</option></select></label></div>' +
+            '<div class="pd-audio-btns"><button type="button" data-pd-a="play">\u25B6 Putar</button><button type="button" data-pd-a="pause">\u23F8 Jeda</button><button type="button" data-pd-a="resume">\u23EF Lanjut</button><button type="button" data-pd-a="stop">\u23F9 Berhenti</button></div>' +
+            '<div class="pd-audio-opts"><label>Kecepatan <select data-pd-a="rate"><option value="0.75">Pelan</option><option value="0.9" selected>Normal</option><option value="1.1">Cepat</option></select></label>' +
+            '<label class="pd-voice" data-pd-voicewrap hidden>Suara <select data-pd-a="voice"></select></label></div>' +
             '<span class="pd-audio-status" data-pd-astatus>Siap diputar</span></div>';
     }
     function bindAudio(scope, getText) {
         const box = scope.querySelector('[data-pd-audio]');
         if (!box) return;
         const status = box.querySelector('[data-pd-astatus]');
-        Speech.bind((s) => { if (status) status.textContent = s === 'play' ? 'Sedang diputar...' : s === 'pause' ? 'Dijeda' : 'Siap diputar'; });
+        const setStatus = (s) => {
+            if (!status) return;
+            if (Speech.issue() === 'novoice') status.textContent = NOVOICE_MSG;
+            else status.textContent = s === 'play' ? 'Sedang diputar...' : s === 'pause' ? 'Dijeda' : 'Siap diputar';
+        };
+        Speech.bind(setStatus);
+        Speech.ready(() => {
+            const vs = Speech.voices();
+            if (!vs.length) { if (status) status.textContent = NOVOICE_MSG; return; }
+            const sel = box.querySelector('[data-pd-a="voice"]');
+            const wrap = box.querySelector('[data-pd-voicewrap]');
+            if (sel && wrap && vs.length > 1) {
+                sel.innerHTML = vs.map((v) => '<option value="' + esc(v.name) + '">' + esc(String(v.name).replace(/^Microsoft\s+|\s*-\s*Indonesian.*$/gi, '')) + '</option>').join('');
+                wrap.hidden = false;
+            }
+        });
         box.querySelectorAll('[data-pd-a]').forEach((el) => {
             const a = el.getAttribute('data-pd-a');
             if (a === 'rate') el.addEventListener('change', () => Speech.setRate(el.value));
+            else if (a === 'voice') el.addEventListener('change', () => Speech.setVoice(el.value));
             else el.addEventListener('click', () => {
                 if (a === 'play') { const t = getText(); if (!Speech.play(t)) toast('Tidak ada teks narasi untuk dibacakan.'); }
                 else if (a === 'pause') Speech.pause();
@@ -662,10 +734,13 @@
             '<span class="pd-tagline"><i>\u2605</i> Belajar Sejarah, Menyongsong Masa Depan</span></div>' +
             heroHtml({ button: true }) +
             '<div class="pd-cats" data-pd-cats></div>' +
-            '<div class="pd-sec-head" id="pd-koleksi"><h3>' + MUSEUM_SMALL + ' Jelajahi Koleksi</h3><span class="pd-sec-line"></span><span class="pd-summary-slot" data-pd-summary></span></div>' +
-            '<div class="pd-toolbar"><div class="pd-search">' + SEARCH_ICO + '<input type="search" data-pd-q placeholder="Cari judul, penulis, atau topik..." autocomplete="off" aria-label="Cari di Perpustakaan Digital"></div>' +
-            '<div class="pd-chips" data-pd-kelas></div><div class="pd-chips" data-pd-catchips></div><div class="pd-chips" data-pd-typechips></div><div class="pd-chips" data-pd-periodchips></div></div>' +
-            '<div class="pd-note">' + esc(noteText) + '</div>' +
+            '<div class="pd-sec-head" id="pd-koleksi"><h3>' + MUSEUM_SMALL + ' Mau baca apa hari ini?</h3><span class="pd-sec-line"></span><span class="pd-summary-slot" data-pd-summary></span></div>' +
+            '<div class="pd-toolbar"><div class="pd-search">' + SEARCH_ICO + '<input type="search" data-pd-q placeholder="Cari bacaan, audio, atau museum..." autocomplete="off" aria-label="Cari di Perpustakaan Digital"></div>' +
+            '<div class="pd-chips pd-chips-big" data-pd-typechips></div>' +
+            '<details class="pd-more"><summary>\u2699\uFE0F Pilihan lain (kelas &amp; periode)</summary>' +
+            '<div class="pd-chips" data-pd-kelas></div><div class="pd-chips" data-pd-periodchips></div>' +
+            '<div class="pd-note">' + esc(noteText) + '</div></details>' +
+            '<div class="pd-chips" data-pd-catchips hidden></div></div>' +
             '<div class="pd-slot" data-pd-slot><div id="pd-new-grid" class="pd-grid"></div></div>' +
             '<div data-pd-ext hidden></div>' +
             '<div class="pd-empty" data-pd-soon hidden></div>' +
@@ -707,16 +782,23 @@
     }
     function renderChips(root) {
         const k = root.querySelector('[data-pd-kelas]');
-        k.innerHTML = chipRow('Kelas', [['ALL', 'Semua'], ['X', 'Kelas X'], ['XI', 'Kelas XI']], F.kelas, 'pd-k');
+        k.innerHTML = chipRow('Kelas', [['ALL', 'Semua kelas'], ['X', 'Kelas X'], ['XI', 'Kelas XI']], F.kelas, 'pd-k');
         k.querySelectorAll('[data-pd-k]').forEach((b) => b.addEventListener('click', () => { F.kelas = b.getAttribute('data-pd-k'); renderChips(root); applyFilters(root); }));
         const c = root.querySelector('[data-pd-catchips]');
-        c.innerHTML = chipRow('Kategori', [['ALL', 'Semua'], ['multimedia', 'Multimedia', countFor('multimedia')], ['museum', 'Museum', countFor('museum')], ['timeline', 'Timeline', 0], ['peta', 'Peta', 0]], F.cat, 'pd-c');
-        c.querySelectorAll('[data-pd-c]').forEach((b) => b.addEventListener('click', () => { F.cat = b.getAttribute('data-pd-c'); resetSub(); renderChips(root); renderCats(root); applyFilters(root); }));
+        if (c) { c.innerHTML = ''; c.hidden = true; }
         const t = root.querySelector('[data-pd-typechips]');
-        if (F.cat === 'multimedia') {
+        if (F.cat === 'multimedia' || F.cat === 'ALL') {
             t.style.display = '';
             const v = visibleNew().filter((m) => m.section === 'multimedia');
-            t.innerHTML = chipRow('Jenis', [['ALL', 'Semua'], ['bacaan', 'Bacaan', items.length]].concat(MM_TYPES.map((x) => [x.id, x.label, v.filter((m) => m.type === x.id).length])), F.type, 'pd-t');
+            const n = (g) => v.filter((m) => (TYPE_GROUPS[g] || [g]).indexOf(m.type) >= 0).length;
+            const opts = [['ALL', '\u2728 Semua']];
+            if (items.length) opts.push(['bacaan', '\uD83D\uDCD6 Buku & Novel']);
+            if (n('artikel')) opts.push(['artikel', '\uD83D\uDCF0 Artikel']);
+            if (n('audio')) opts.push(['audio', '\uD83C\uDFA7 Dengar']);
+            if (n('rangkuman')) opts.push(['rangkuman', '\uD83D\uDCDD Ringkasan']);
+            if (n('video')) opts.push(['video', '\uD83C\uDFAC Video']);
+            if (n('infografis')) opts.push(['infografis', '\uD83D\uDCCA Infografis']);
+            t.innerHTML = opts.map((x) => '<button type="button" class="pd-chip' + (F.type === x[0] ? ' on' : '') + '" data-pd-t="' + esc(x[0]) + '">' + x[1] + '</button>').join('');
             t.querySelectorAll('[data-pd-t]').forEach((b) => b.addEventListener('click', () => { F.type = b.getAttribute('data-pd-t'); renderChips(root); applyFilters(root); }));
         } else { t.style.display = 'none'; t.innerHTML = ''; }
         const p = root.querySelector('[data-pd-periodchips]');
@@ -813,6 +895,8 @@
         // Tahap C: Timeline & Peta dirender oleh modul terpisah
         const extCat = CATS.find((c) => c.id === F.cat && c.ext && isLive(c));
         const extBox = root.querySelector('[data-pd-ext]');
+        const tbar = root.querySelector('.pd-toolbar');
+        if (tbar) tbar.style.display = extCat ? 'none' : '';
         if (extBox) {
             extBox.hidden = !extCat;
             if (extCat) {
@@ -842,7 +926,7 @@
             const m = map[card.getAttribute('data-new-id')];
             let ok = !!m;
             if (ok) ok = m.section === 'museum' ? showMuseum : showMulti;
-            if (ok && F.type !== 'ALL') ok = m.section === 'multimedia' && m.type === F.type;
+            if (ok && F.type !== 'ALL') ok = m.section === 'multimedia' && (TYPE_GROUPS[F.type] || [F.type]).indexOf(m.type) >= 0;
             if (ok && F.period !== 'ALL') ok = m.period === F.period;
             if (ok && F.kelas !== 'ALL') ok = !m.jenjang || m.jenjang === 'ALL' || m.jenjang === F.kelas;
             if (ok && words.length) { const hay = ((m.title || '') + ' ' + (m.desc || '') + ' ' + (m.author || '') + ' ' + periodLabel(m.period)).toLowerCase(); ok = words.every((w) => hay.includes(w)); }
