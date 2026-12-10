@@ -97,6 +97,7 @@
                 waContacted: {},
                 libraryContent: {},
                 libraryEvents: {},
+                removedSeedBooks: {},
                 weights: { tugas: 30, uts: 35, uas: 35 },
                 activeSession: null
             };
@@ -216,6 +217,7 @@
                         waContacted: state.waContacted,
                         libraryContent: state.libraryContent,
                         libraryEvents: state.libraryEvents,
+                        removedSeedBooks: state.removedSeedBooks,
                         weights: state.weights,
                         theme: document.documentElement.getAttribute('data-theme') || 'history'
                     });
@@ -285,6 +287,7 @@
                     if (data.waContacted && typeof data.waContacted === 'object') state.waContacted = data.waContacted;
                     if (data.libraryContent && typeof data.libraryContent === 'object') state.libraryContent = data.libraryContent;
                     if (data.libraryEvents && typeof data.libraryEvents === 'object') state.libraryEvents = data.libraryEvents;
+                    if (data.removedSeedBooks && typeof data.removedSeedBooks === 'object') state.removedSeedBooks = data.removedSeedBooks;
                     if (data.weights && typeof data.weights === 'object') state.weights = data.weights;
                     if (data.theme && !fromCloud) window.changeTheme(String(data.theme), false);
 
@@ -310,6 +313,7 @@
                         if (!data.waContacted) state.waContacted = {};
                         if (!data.libraryContent) state.libraryContent = {};
                         if (!data.libraryEvents) state.libraryEvents = {};
+                        if (!data.removedSeedBooks) state.removedSeedBooks = {};
                         if (!data.weights) state.weights = { tugas: 30, uts: 35, uas: 35 };
                         if (!data.guruPinHash) state.guruPinHash = null;
                         if (!data.guruPin) state.guruPin = null;
@@ -325,6 +329,7 @@
                         else if (!r.cols || typeof r.cols !== 'object') r.cols = {};
                     });
 
+                    if (typeof ensureSeedBooks === 'function') ensureSeedBooks();
                     draftAttendance = JSON.parse(JSON.stringify(state.attendance));
                     attendanceDirty = false;
                     const badge = document.getElementById('active-semester-badge');
@@ -344,7 +349,7 @@
                 }
             }
 
-            const SYNC_MAP_KEYS = ['students', 'attendance', 'grades', 'submissions', 'gameProgress', 'dailyClaimed', 'studentBadges', 'studentPhotos', 'gradeColumnsByClass', 'katrol', 'finalGrades', 'publishNilai', 'schedule', 'diversiLog', 'waContacted', 'libraryContent', 'libraryEvents'];
+            const SYNC_MAP_KEYS = ['students', 'attendance', 'grades', 'submissions', 'gameProgress', 'dailyClaimed', 'studentBadges', 'studentPhotos', 'gradeColumnsByClass', 'katrol', 'finalGrades', 'publishNilai', 'schedule', 'diversiLog', 'waContacted', 'libraryContent', 'libraryEvents', 'removedSeedBooks'];
 
             function buildSyncPayload() {
                 return {
@@ -382,6 +387,7 @@
                     waContacted: state.waContacted,
                     libraryContent: state.libraryContent,
                     libraryEvents: state.libraryEvents,
+                    removedSeedBooks: state.removedSeedBooks,
                     weights: state.weights
                 };
             }

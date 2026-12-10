@@ -37,6 +37,23 @@
                 return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
             }
             function wordCount(text) { return String(text || '').split(/\s+/).filter(Boolean).length; }
+            // ---- novel bawaan (novel-bawaan.js): disuntikkan ke state.books bila belum ada ----
+            function seedNovels() { const s = window.MysNovelSeed; return s && Array.isArray(s.books) ? s.books : []; }
+            function seedChapterText(bid, cid) {
+                const s = window.MysNovelSeed;
+                const t = s && s.text && s.text[bid] ? s.text[bid][cid] : null;
+                return typeof t === 'string' ? t : null;
+            }
+            function ensureSeedBooks() {
+                const list = seedNovels();
+                if (!list.length) return;
+                if (!Array.isArray(state.books)) state.books = [];
+                const removed = state.removedSeedBooks && typeof state.removedSeedBooks === 'object' ? state.removedSeedBooks : {};
+                list.forEach((sb) => {
+                    if (removed[sb.id]) return;
+                    if (!state.books.some((x) => x && x.id === sb.id)) state.books.push(JSON.parse(JSON.stringify(sb)));
+                });
+            }
             async function booksReq(method, path, body) {
                 const base = firebaseConfig.databaseUrl ? firebaseConfig.databaseUrl + '/' + firebaseConfig.rootPath + '/books' : '';
                 if (!base) throw new Error('nocloud');
@@ -109,7 +126,12 @@
                 const b = (state.books || []).find((x) => x.id === bid);
                 if (!b) return;
                 window.openDialog('Hapus Bacaan?', 'Hapus "' + b.title + '" beserta seluruh babnya? Poin yang sudah didapat siswa tetap ada.', false, () => {
-                    booksReq('DELETE', bid).catch(() => {});
+                    if (seedNovels().some((x) => x.id === bid)) {
+                        if (!state.removedSeedBooks || typeof state.removedSeedBooks !== 'object') state.removedSeedBooks = {};
+                        state.removedSeedBooks[bid] = 1;
+                    } else {
+                        booksReq('DELETE', bid).catch(() => {});
+                    }
                     state.books = state.books.filter((x) => x.id !== bid);
                     persistAll(true);
                     renderBacaanTab();
@@ -282,8 +304,12 @@
                 const b = (state.books || []).find((x) => x.id === bid);
                 const c = b && b.chapters.find((x) => x.id === cid);
                 if (!sess || !c) return;
-                if (!firebaseConfig.databaseUrl) return window.showToast('Belum terhubung ke Firebase.');
                 let text = bookCache[bid + '/' + cid];
+                if (text === undefined) {
+                    const sx = seedChapterText(bid, cid);
+                    if (sx !== null) { text = sx; bookCache[bid + '/' + cid] = sx; }
+                }
+                if (text === undefined && !firebaseConfig.databaseUrl) return window.showToast('Belum terhubung ke Firebase.');
                 if (text === undefined) {
                     try { text = await booksReq('GET', bid + '/' + cid); } catch (e) { return window.showToast('Gagal memuat bacaan. Periksa koneksi internet.'); }
                     if (typeof text !== 'string') return window.showToast('Isi bab tidak ditemukan.');

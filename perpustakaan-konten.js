@@ -1,11 +1,11 @@
 /* ==========================================================
    PERPUSTAKAAN DIGITAL - Tahap D: KONTEN AWAL (bawaan)
-   12 materi Multimedia + 3 Museum Virtual. Dibaca oleh perpustakaan.js lewat window.PerpusSeedContent.
+   12 materi Multimedia + 3 Museum Virtual (7 foto asli dari Wikimedia Commons). Dibaca oleh perpustakaan.js lewat window.PerpusSeedContent.
    - Data ringkas (meta) disuntikkan ke state.libraryContent bila belum ada; isi lengkap (body) dibaca dari
      sini bila belum ada di Firebase (libraryBody/{id}). Setelah guru menyimpan ulang lewat editor, isi
      Firebase yang dipakai.
    - Semua konten berstatus TERBIT. Guru bisa Pratinjau, Edit, Jadikan Draf, atau Arsipkan.
-   - Gambar museum berupa ilustrasi buatan (bukan foto asli). Tidak ada link video/foto luar.
+   - Museum: 7 koleksi memakai foto asli Wikimedia Commons (kredit ditampilkan); 5 lainnya ilustrasi buatan.
    - Ringkasan disusun sebagai bahan belajar; periksa kembali sebelum dipakai untuk penilaian.
    ========================================================== */
 (function () {
@@ -241,35 +241,58 @@
         'Periksa dulu sebelum membagikan. Utamakan sumber yang jelas seperti buku, arsip, museum, dan lembaga resmi.');
 
     // ------------------------------------------------------------------ Museum
+    // Foto asli dimuat langsung dari Wikimedia Commons (berkas bebas: domain publik atau Creative Commons).
+    // Tiap foto menampilkan kredit pembuat dan lisensinya. Benda tanpa foto yang terverifikasi memakai ilustrasi.
+    function C(file) { return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + file + '?width=900'; }
+    var P = {
+        kapal: { u: C('Borobudur_ship.JPG'), c: 'Michael J. Lowe, CC BY-SA 2.5, via Wikimedia Commons' },
+        duit: { u: C('VOC_duit.jpg'), c: 'Svdmolen, GFDL, via Wikimedia Commons' },
+        arca: { u: C('Prajnaparamita_Java_Front.JPG'), c: 'Gunkarta, via Wikimedia Commons (berkas bebas: Prajnaparamita_Java_Front.JPG)' },
+        candi: { u: C('Prambanan_Temple_Yogyakarta_Indonesia.jpg'), c: 'Cmichel67, CC BY-SA 4.0, via Wikimedia Commons' },
+        prasasti: { u: C('One_of_earliest_Sanskrit_inscriptions_in_Java_Indonesia.jpg'), c: 'Ms Sarah Welch, Creative Commons 4.0, via Wikimedia Commons' },
+        bendera: { u: C('Indonesia_flag_raising_witnesses_17_August_1945.jpg'), c: 'Frans Mendur, 1945, domain publik, via Wikimedia Commons' },
+        baca: { u: C('Indonesia_declaration_of_independence_17_August_1945.jpg'), c: 'Frans Mendur, 1945, domain publik, via Wikimedia Commons' }
+    };
+    function ph(p) { return { imageUrl: p.u, imageLabel: 'dokumentasi', imageCredit: p.c }; }
+    function cover(museumId, p) {
+        for (var i = 0; i < ITEMS.length; i++) {
+            if (ITEMS[i].meta.id === museumId) { ITEMS[i].meta.coverUrl = p.u; ITEMS[i].meta.coverLabel = 'dokumentasi'; ITEMS[i].meta.coverCredit = p.c; }
+        }
+    }
+    function X(o, p) { if (p) { o.imageUrl = p.u; o.imageLabel = 'dokumentasi'; o.imageCredit = p.c; } return o; }
+
     S('lc-museum-jalur-rempah', 'Museum Jalur Rempah',
-        'Benda-benda yang mewakili perdagangan dan perebutan rempah di Nusantara.', 'rempah', '1',
-        'Selamat datang di Museum Jalur Rempah. Di ruang pamer ini kamu akan melihat benda-benda yang mewakili kisah pelayaran, perdagangan, dan perebutan rempah di Nusantara. Semua gambar adalah ilustrasi buatan, bukan foto benda asli. Ketuk sebuah bingkai untuk membaca ceritanya.',
+        'Foto relief kapal Borobudur dan koin VOC, serta benda lain tentang perdagangan rempah.', 'rempah', '1',
+        'Selamat datang di Museum Jalur Rempah. Di ruang pamer ini kamu akan melihat benda dan foto yang mewakili kisah pelayaran, perdagangan, dan perebutan rempah di Nusantara. Foto bertanda \u201CDokumentasi asli\u201D adalah foto sungguhan dari Wikimedia Commons, sedangkan yang bertanda \u201CIlustrasi\u201D adalah gambar buatan. Ketuk sebuah bingkai untuk membaca ceritanya.',
         [
-            { name: 'Kapal Layar Pedagang', art: 'kapal', period: 'rempah', origin: 'Perairan Nusantara', desc: 'Kapal layar dipakai pedagang untuk mengangkut rempah, kain, dan barang dagangan antarpelabuhan. Pelaut Nusantara memanfaatkan angin musim untuk berlayar jauh.', func: 'Mengangkut barang dan orang antarpulau serta antarbangsa.', value: 'Menunjukkan kemampuan maritim bangsa Nusantara dan terhubungnya Nusantara dengan dunia.', narration: '' },
-            { name: 'Koin Perdagangan', art: 'koin', period: 'kolonial', origin: 'Pelabuhan dagang', desc: 'Koin dipakai sebagai alat pembayaran dalam perdagangan. Pada masa VOC beredar koin yang dicetak untuk kepentingan dagang di Hindia Timur.', func: 'Alat tukar dan penentu nilai barang dagangan.', value: 'Membantu sejarawan mengetahui kegiatan ekonomi dan hubungan dagang pada masanya.', narration: '' },
-            { name: 'Meriam Benteng', art: 'meriam', period: 'kolonial', origin: 'Benteng pelabuhan', desc: 'Meriam dipasang di benteng untuk menjaga pelabuhan dan gudang rempah. Benteng-benteng dibangun bangsa Eropa dan juga penguasa lokal.', func: 'Pertahanan pelabuhan dan alat menunjukkan kekuasaan.', value: 'Menunjukkan bahwa perdagangan rempah juga diwarnai persaingan dan konflik.', narration: '' },
-            { name: 'Surat Perjanjian Dagang', art: 'naskah', period: 'kolonial', origin: 'Kantor dagang', desc: 'Perjanjian dagang sering memuat hak monopoli dan pembagian wilayah. Sebagian perjanjian tidak seimbang dan merugikan penguasa lokal.', func: 'Mengatur hubungan dagang dan kekuasaan.', value: 'Menjadi sumber untuk memahami bagaimana kekuasaan kolonial dibangun.', narration: '' }
+            X({ name: 'Relief Kapal di Candi Borobudur', art: 'kapal', period: 'hindu-buddha', origin: 'Candi Borobudur, Magelang', desc: 'Relief di dinding Candi Borobudur (sekitar abad ke-8 sampai ke-9) menggambarkan kapal layar bercadik yang membawa orang dan barang. Gambar ini menjadi bukti bahwa pelayaran antarpulau sudah ramai jauh sebelum bangsa Eropa tiba.', func: 'Rekaman visual jenis kapal yang dipakai untuk pelayaran dan perdagangan pada masa Syailendra.', value: 'Menunjukkan keahlian maritim bangsa Nusantara dan terhubungnya Nusantara dengan dunia lewat jalur laut.', narration: '' }, P.kapal),
+            X({ name: 'Duit VOC', art: 'koin', period: 'kolonial', origin: 'Hindia Timur', desc: 'Duit adalah koin tembaga bernilai kecil yang dicetak untuk wilayah dagang VOC. Pada salah satu sisinya tertera monogram VOC.', func: 'Alat tukar untuk transaksi sehari-hari dalam perdagangan pada masa VOC.', value: 'Membantu sejarawan mengetahui kegiatan ekonomi dan jangkauan kekuasaan dagang VOC.', narration: '' }, P.duit),
+            { name: 'Meriam Benteng', art: 'meriam', period: 'kolonial', origin: 'Benteng pelabuhan', desc: 'Meriam dipasang di benteng untuk menjaga pelabuhan dan gudang rempah. Benteng-benteng dibangun bangsa Eropa dan juga penguasa lokal. (Gambar ilustrasi.)', func: 'Pertahanan pelabuhan dan alat menunjukkan kekuasaan.', value: 'Menunjukkan bahwa perdagangan rempah juga diwarnai persaingan dan konflik.', narration: '' },
+            { name: 'Surat Perjanjian Dagang', art: 'naskah', period: 'kolonial', origin: 'Kantor dagang', desc: 'Perjanjian dagang sering memuat hak monopoli dan pembagian wilayah. Sebagian perjanjian tidak seimbang dan merugikan penguasa lokal. (Gambar ilustrasi.)', func: 'Mengatur hubungan dagang dan kekuasaan.', value: 'Menjadi sumber untuk memahami bagaimana kekuasaan kolonial dibangun.', narration: '' }
         ]);
+    cover('lc-museum-jalur-rempah', P.kapal);
 
     S('lc-museum-hindu-buddha', 'Museum Masa Hindu-Buddha',
-        'Arca, candi, prasasti, dan naskah sebagai jejak kerajaan Hindu-Buddha.', 'hindu-buddha', '0',
-        'Selamat datang di Museum Masa Hindu-Buddha. Kamu akan mengenal benda-benda yang menjadi sumber sejarah kerajaan-kerajaan kuno di Nusantara. Semua gambar adalah ilustrasi buatan, bukan foto benda asli.',
+        'Foto arca Prajnaparamita, Candi Prambanan, dan prasasti sebagai jejak kerajaan Hindu-Buddha.', 'hindu-buddha', '0',
+        'Selamat datang di Museum Masa Hindu-Buddha. Kamu akan mengenal benda-benda yang menjadi sumber sejarah kerajaan-kerajaan kuno di Nusantara. Foto bertanda \u201CDokumentasi asli\u201D adalah foto sungguhan dari Wikimedia Commons, sedangkan yang bertanda \u201CIlustrasi\u201D adalah gambar buatan.',
         [
-            { name: 'Arca', art: 'arca', period: 'hindu-buddha', origin: 'Candi dan kuil', desc: 'Arca adalah patung yang menggambarkan dewa, tokoh agama, atau raja yang dihormati. Bentuknya mengikuti aturan seni keagamaan.', func: 'Sarana pemujaan dan penghormatan.', value: 'Memberi petunjuk tentang kepercayaan, seni pahat, dan kedudukan raja pada masanya.', narration: '' },
-            { name: 'Candi', art: 'candi', period: 'hindu-buddha', origin: 'Jawa dan Sumatra', desc: 'Candi adalah bangunan suci. Candi Hindu dan Buddha dibangun dengan batu dan dihias relief serta arca.', func: 'Tempat ibadah, dan pada sebagian candi berkaitan dengan penghormatan kepada raja yang wafat.', value: 'Menunjukkan kemampuan arsitektur dan pengaruh agama pada masyarakat kuno.', narration: '' },
-            { name: 'Prasasti', art: 'prasasti', period: 'hindu-buddha', origin: 'Berbagai daerah', desc: 'Prasasti adalah tulisan pada batu atau logam. Prasasti awal memakai huruf Pallawa dan bahasa Sanskerta, kemudian muncul prasasti berbahasa daerah.', func: 'Mencatat peristiwa, peresmian, atau perintah raja.', value: 'Sumber tertulis yang paling penting untuk mempelajari kerajaan kuno.', narration: '' },
-            { name: 'Naskah Lontar', art: 'naskah', period: 'hindu-buddha', origin: 'Jawa dan Bali', desc: 'Naskah ditulis pada daun lontar yang dikeringkan. Isinya meliputi sastra, hukum, ajaran, dan catatan sejarah, misalnya kitab Nagarakretagama dari masa Majapahit.', func: 'Menyimpan pengetahuan dan karya sastra.', value: 'Memperkaya pengetahuan kita tentang kehidupan, bahasa, dan pemikiran masa lalu.', narration: '' }
+            X({ name: 'Arca Prajnaparamita', art: 'arca', period: 'hindu-buddha', origin: 'Singhasari, Jawa Timur', desc: 'Arca dewi kebijaksanaan Buddha dari masa Singhasari (sekitar abad ke-13), ditemukan di reruntuhan Cungkup Putri dekat Candi Singosari. Arca ini dikenal sebagai salah satu karya terbaik seni arca klasik Jawa dan kini disimpan di Museum Nasional Indonesia, Jakarta.', func: 'Arca pemujaan dalam agama Buddha.', value: 'Menunjukkan tingginya seni pahat dan kehidupan keagamaan pada masa Singhasari.', narration: '' }, P.arca),
+            X({ name: 'Candi Prambanan', art: 'candi', period: 'hindu-buddha', origin: 'Perbatasan Yogyakarta dan Jawa Tengah', desc: 'Kompleks candi Hindu dari sekitar abad ke-9. Candi-candi utamanya dipersembahkan bagi Trimurti (Siwa, Wisnu, dan Brahma), dan dindingnya dihiasi relief yang bercerita.', func: 'Tempat ibadah umat Hindu.', value: 'Menunjukkan kemampuan arsitektur dan seni pada masa Mataram Kuno. Prambanan termasuk Warisan Dunia UNESCO.', narration: '' }, P.candi),
+            X({ name: 'Prasasti Sanskerta Awal di Jawa', art: 'prasasti', period: 'hindu-buddha', origin: 'Jawa', desc: 'Prasasti adalah tulisan pada batu atau logam. Prasasti awal di Nusantara memakai huruf Pallawa dan bahasa Sanskerta. Foto ini menampilkan salah satu prasasti Sanskerta paling awal di Jawa menurut keterangan sumbernya.', func: 'Mencatat peristiwa, peresmian, atau perintah raja.', value: 'Sumber tertulis yang paling penting untuk mempelajari kerajaan kuno.', narration: '' }, P.prasasti),
+            { name: 'Naskah Lontar', art: 'naskah', period: 'hindu-buddha', origin: 'Jawa dan Bali', desc: 'Naskah ditulis pada daun lontar yang dikeringkan. Isinya meliputi sastra, hukum, ajaran, dan catatan sejarah, misalnya kitab Nagarakretagama dari masa Majapahit. (Gambar ilustrasi.)', func: 'Menyimpan pengetahuan dan karya sastra.', value: 'Memperkaya pengetahuan kita tentang kehidupan, bahasa, dan pemikiran masa lalu.', narration: '' }
         ]);
+    cover('lc-museum-hindu-buddha', P.candi);
 
     S('lc-museum-kemerdekaan', 'Museum Perjuangan Kemerdekaan',
-        'Benda-benda yang mewakili momen proklamasi dan perjuangan mempertahankan kemerdekaan.', 'kemerdekaan', '4',
-        'Selamat datang di Museum Perjuangan Kemerdekaan. Ruang pamer ini menampilkan benda-benda yang mewakili momen proklamasi dan perjuangan setelahnya. Semua gambar adalah ilustrasi buatan, bukan foto benda asli.',
+        'Foto asli peristiwa Proklamasi 17 Agustus 1945 karya Frans Mendur dan benda perjuangan lainnya.', 'kemerdekaan', '4',
+        'Selamat datang di Museum Perjuangan Kemerdekaan. Ruang pamer ini menampilkan foto asli Proklamasi 17 Agustus 1945 dan benda-benda yang mewakili perjuangan setelahnya. Foto bertanda \u201CDokumentasi asli\u201D adalah foto sungguhan dari Wikimedia Commons, sedangkan yang bertanda \u201CIlustrasi\u201D adalah gambar buatan.',
         [
-            { name: 'Bendera Merah Putih', art: 'bendera', period: 'kemerdekaan', origin: 'Jakarta, 17 Agustus 1945', desc: 'Merah Putih dikibarkan saat Proklamasi 17 Agustus 1945. Bendera yang dikibarkan saat itu dijahit oleh Fatmawati.', func: 'Lambang kedaulatan dan persatuan bangsa.', value: 'Menjadi simbol perjuangan dan identitas nasional Indonesia.', narration: '' },
-            { name: 'Naskah Proklamasi', art: 'naskah', period: 'kemerdekaan', origin: 'Jakarta, Agustus 1945', desc: 'Naskah proklamasi ditulis tangan oleh Soekarno dan kemudian diketik oleh Sayuti Melik. Isinya singkat: pernyataan kemerdekaan dan pemindahan kekuasaan.', func: 'Dokumen resmi pernyataan kemerdekaan.', value: 'Dokumen pendirian negara yang menjadi dasar sejarah Indonesia merdeka.', narration: '' },
-            { name: 'Radio Kuno', art: 'radio', period: 'kemerdekaan', origin: 'Indonesia, 1945', desc: 'Radio menjadi sarana penting menyebarkan kabar proklamasi ke berbagai daerah. Radio Republik Indonesia (RRI) didirikan pada 11 September 1945.', func: 'Menyebarkan berita dan semangat perjuangan.', value: 'Menunjukkan peran media dalam menyatukan rakyat yang tersebar di banyak pulau.', narration: '' },
-            { name: 'Keris Pusaka Perjuangan', art: 'keris', period: 'kemerdekaan', origin: 'Berbagai daerah', desc: 'Senjata tradisional seperti keris dan bambu runcing dipakai rakyat dalam perlawanan lokal. Keris juga dihargai sebagai pusaka dan lambang kehormatan.', func: 'Senjata tradisional dan lambang keberanian.', value: 'Mengingatkan bahwa perjuangan dilakukan oleh rakyat dari berbagai lapisan.', narration: '' }
+            X({ name: 'Pengibaran Bendera Merah Putih', art: 'bendera', period: 'kemerdekaan', origin: 'Jakarta, 17 Agustus 1945', desc: 'Foto karya Frans Mendur ini merekam pengibaran bendera Merah Putih di hadapan para saksi pada hari Proklamasi. Bendera yang dikibarkan saat itu dijahit oleh Fatmawati.', func: 'Lambang kedaulatan dan persatuan bangsa.', value: 'Menjadi dokumentasi visual penting dan simbol perjuangan bangsa Indonesia.', narration: '' }, P.bendera),
+            X({ name: 'Pembacaan Teks Proklamasi', art: 'naskah', period: 'kemerdekaan', origin: 'Pegangsaan Timur 56, Jakarta', desc: 'Soekarno, didampingi Mohammad Hatta, membacakan teks Proklamasi pada pukul 10.00 hari Jumat, 17 Agustus 1945. Naskahnya diketik oleh Sayuti Melik dan isinya sangat singkat.', func: 'Peristiwa pernyataan kemerdekaan Indonesia.', value: 'Dokumentasi peristiwa pendirian negara yang menjadi dasar sejarah Indonesia merdeka.', narration: '' }, P.baca),
+            { name: 'Radio Kuno', art: 'radio', period: 'kemerdekaan', origin: 'Indonesia, 1945', desc: 'Radio menjadi sarana penting menyebarkan kabar proklamasi ke berbagai daerah. Radio Republik Indonesia (RRI) didirikan pada 11 September 1945. (Gambar ilustrasi.)', func: 'Menyebarkan berita dan semangat perjuangan.', value: 'Menunjukkan peran media dalam menyatukan rakyat yang tersebar di banyak pulau.', narration: '' },
+            { name: 'Keris Pusaka Perjuangan', art: 'keris', period: 'kemerdekaan', origin: 'Berbagai daerah', desc: 'Senjata tradisional seperti keris dan bambu runcing dipakai rakyat dalam perlawanan lokal. Keris juga dihargai sebagai pusaka dan lambang kehormatan. (Gambar ilustrasi.)', func: 'Senjata tradisional dan lambang keberanian.', value: 'Mengingatkan bahwa perjuangan dilakukan oleh rakyat dari berbagai lapisan.', narration: '' }
         ]);
+    cover('lc-museum-kemerdekaan', P.bendera);
 
     window.PerpusSeedContent = { items: ITEMS };
 })();
