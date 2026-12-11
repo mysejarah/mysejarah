@@ -1,0 +1,43 @@
+/* ==========================================================
+   PERPUSTAKAAN DIGITAL - Tahap E: AI Content Studio (guru)
+   Semua kelas diawali "ps-". Memakai variabel tema yang sama dengan perpustakaan.css.
+   ========================================================== */
+.pd-studio .tag.ps-open { background: var(--pd-brown, #7c2d12); color: #fff; border-color: transparent; }
+.pd-studio[data-ps-mounted] { transition: box-shadow 0.15s, transform 0.15s; }
+.pd-studio[data-ps-mounted]:hover { transform: translateY(-1px); box-shadow: 0 12px 22px -16px rgba(90, 40, 10, 0.6); }
+.ps-panel { margin-top: 0.8rem; display: flex; flex-direction: column; gap: 0.8rem; }
+.ps-panel[hidden] { display: none; }
+.ps-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.ps-head h3 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 1.2rem; font-weight: 800; color: var(--text-main); }
+.ps-card { border: 1px solid var(--border-color); border-radius: 1.1rem; background: var(--bg-card); color: var(--text-main); padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.ps-card h4 { margin: 0; font-size: 0.9rem; font-weight: 900; }
+.ps-set > summary { cursor: pointer; font-size: 0.82rem; font-weight: 900; }
+.ps-set > summary em { font-style: normal; font-weight: 700; color: var(--text-muted); }
+.ps-set > summary em.ps-warn { color: #b91c1c; }
+.ps-help { margin: 0; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); line-height: 1.5; }
+.ps-msg { padding: 0.6rem 0.85rem; border-radius: 0.9rem; font-size: 0.78rem; font-weight: 800; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+.ps-msg.err { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+.ps-msg[hidden] { display: none; }
+.ps-types { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ps-type { padding: 0.5rem 0.9rem; border-radius: 999px; border: 1px solid var(--border-color); background: var(--pill-bg); color: var(--text-main); font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+.ps-type.on { background: var(--pd-brown, #7c2d12); color: #fff; border-color: transparent; }
+.ps-f { display: flex; flex-direction: column; gap: 0.25rem; }
+.ps-f label { font-size: 0.7rem; font-weight: 900; color: var(--text-muted); }
+.ps-f input, .ps-f select, .ps-f textarea, .ps-instr input { width: 100%; padding: 0.55rem 0.75rem; border-radius: 0.8rem; border: 1px solid var(--border-color); background: var(--input-bg, var(--bg-card)); color: var(--text-main); font-size: 0.8rem; font-weight: 600; font-family: inherit; }
+.ps-f textarea { resize: vertical; line-height: 1.5; }
+.ps-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.7rem; }
+.ps-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 0.7rem; }
+@media (max-width: 560px) { .ps-g2, .ps-g3 { grid-template-columns: 1fr; } }
+.ps-go { padding: 0.75rem 1.1rem; border-radius: 999px; border: 0; background: var(--pd-brown, #7c2d12); color: #fff; font-size: 0.82rem; font-weight: 900; cursor: pointer; align-self: flex-start; }
+.ps-go[disabled] { opacity: 0.6; cursor: wait; }
+.ps-btn { padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid var(--border-color); background: var(--pill-bg); color: var(--text-main); font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+.ps-mini { padding: 0.3rem 0.7rem; border-radius: 999px; border: 1px solid var(--pd-gold, #c9962b); background: var(--pill-bg); color: var(--pd-brown, #7c2d12); font-size: 0.68rem; font-weight: 900; cursor: pointer; margin-left: 0.3rem; }
+.ps-mini[disabled] { opacity: 0.5; }
+.ps-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.ps-pingmsg { font-size: 0.74rem; font-weight: 800; }
+.ps-banner { padding: 0.55rem 0.8rem; border-radius: 0.9rem; background: #fffbeb; border: 1px solid #fde68a; color: #78350f; font-size: 0.74rem; font-weight: 700; line-height: 1.5; }
+.ps-sec { border: 1px dashed var(--border-color); border-radius: 0.95rem; padding: 0.7rem 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.ps-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; }
+.ps-sec small { font-size: 0.66rem; font-weight: 600; color: var(--text-muted); }
+.ps-save { margin-top: 0.2rem; }
+.ps-ok { padding: 0.55rem 0.8rem; border-radius: 0.9rem; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 0.76rem; font-weight: 800; }

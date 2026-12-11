@@ -4,6 +4,7 @@
    Tahap B: Multimedia Library + Virtual History Museum + editor manual guru
    Tahap C: Timeline + Peta (modul terpisah: perpustakaan-timeline.js/.css/-data.js)
    Tahap D: konten awal bawaan (perpustakaan-konten.js): 12 materi + 3 museum, terbit otomatis
+   Tahap E: AI Content Studio (perpustakaan-studio.js + studio-perantara.gs), hasil selalu draf
    Modul ini TIDAK mengubah sistem bacaan lama (state.books, readProgress, pembaca bab, poin).
    Jika file ini gagal dimuat, perpustakaan lama tetap berjalan normal.
    Data baru: state.libraryContent (data ringkas, ikut sinkronisasi lama)
@@ -1054,6 +1055,7 @@
                 bindHero(root);
                 root.querySelectorAll('[data-pd-new]').forEach((b) => b.addEventListener('click', () => openEditor(b.getAttribute('data-pd-new'), null)));
                 if (window.PerpusTahapC && window.PerpusTahapC.mountTeacher) window.PerpusTahapC.mountTeacher(root);
+                if (window.PerpusStudio && window.PerpusStudio.mount) window.PerpusStudio.mount(root);
             }
             updateTeacherCats();
             renderManager();
@@ -1268,12 +1270,29 @@
         toast(status === 'published' ? 'Konten diterbitkan. Siswa sekarang bisa melihatnya.' : 'Draf tersimpan. Siswa belum bisa melihatnya.');
     }
 
+    // Dipakai AI Content Studio: simpan hasil AI sebagai DRAF (tidak pernah langsung terbit)
+    async function saveDraft(meta, body) {
+        const now = Date.now();
+        const m = Object.assign({ cover: 'auto', coverUrl: '', coverLabel: '', coverCredit: '' }, meta || {});
+        m.id = 'lc-ai-' + now.toString(36) + Math.random().toString(36).slice(2, 5);
+        m.status = 'draft'; m.createdAt = now; m.updatedAt = now; m.publishedAt = 0;
+        try { await rest('PUT', 'libraryBody/' + encodeURIComponent(m.id), body); }
+        catch (e) { return { ok: false, error: 'firebase' }; }
+        bodyCache.set(m.id, normBody(body));
+        contentMap()[m.id] = m;
+        persist();
+        renderManager();
+        updateTeacherCats();
+        return { ok: true, id: m.id };
+    }
+
     window.PerpusDigital = {
+        saveDraft: saveDraft,
         afterStudentRender: afterStudentRender,
         afterTeacherRender: afterTeacherRender,
         openContent: openContent,
         openEditor: openEditor,
         closeViewer: closeViewer,
-        version: 'B1'
+        version: 'E1'
     };
 })();
