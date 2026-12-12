@@ -311,7 +311,7 @@
             { k: 'materi', t: 'Materi', d: 'Baca bab & unduh bahan ajar', x: true },
             { k: 'tugas', t: 'Tugas', d: 'Kerjakan tugas & kuis', x: false, badge: pending },
             { k: 'game', t: 'Game', d: 'Main, kumpulkan poin', x: true },
-            { k: 'perpus', t: 'Perpustakaan', d: 'Buku, museum & multimedia', x: true }
+            { k: 'perpus', t: 'Perpustakaan', d: 'Video, novel, peta & atlas', x: true }
         ].filter(function (i) { return i.x || !c.xii; });
         return '<div class="bn-shortcuts">' + items.map(function (i) {
             return '<button type="button" class="bn-short" data-act="go-s" data-arg="' + esc(i.k) + '">' + (i.badge ? '<span class="bn-short-badge">' + esc(i.badge) + '</span>' : '') +
@@ -320,22 +320,20 @@
     }
 
     function sLibrary(c) {
-        var lib = arr(c.st.libraryContent).filter(function (m) {
-            return m && m.status === 'published' && (c.xii || !m.jenjang || m.jenjang === 'ALL' || m.jenjang === c.jen);
-        }).sort(function (a, b) { return (num(b.publishedAt) || num(b.updatedAt) || num(b.createdAt)) - (num(a.publishedAt) || num(a.updatedAt) || num(a.createdAt)); }).slice(0, 3);
-        var html = cardHead('library', 'Koleksi terbaru perpustakaan', btn('Lihat semua', 'go-s', 'perpus', 'bn-btn-xs'));
-        if (!lib.length) {
+        var vids = arr(c.st.libraryVideos).filter(function (v) {
+            return v && v.status === 'published' && (v.src || v.yt) && (c.xii || !v.jen || v.jen === 'ALL' || v.jen === c.jen);
+        }).sort(function (a, b) { return (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || num(b.u) - num(a.u); }).slice(0, 3);
+        var html = cardHead('library', 'Video & bacaan terbaru', btn('Lihat semua', 'go-s', 'perpus', 'bn-btn-xs'));
+        if (!vids.length) {
             var books = arr(c.st.books).filter(function (b) { return b && H.jenjangOkForBook(b, c.jen); }).slice(-3).reverse();
             if (!books.length) return '<div class="bn-card">' + html + '<div class="bn-empty">Belum ada koleksi baru.</div></div>';
             html += '<div class="bn-collect">' + books.map(function (b) {
-                return '<button type="button" class="bn-item" data-act="go-s" data-arg="perpus"><span class="bn-ico-tile"><i data-lucide="book"></i></span><span class="bn-row-main"><span class="bn-row-title">' + esc(b.title || 'Buku') + '</span></span></button>';
+                return '<button type="button" class="bn-item" data-act="go-s" data-arg="perpus"><span class="bn-ico-tile"><i data-lucide="book"></i></span><span class="bn-row-main"><span class="bn-row-title">' + esc(b.title || 'Bacaan') + '</span><span class="bn-row-sub">Novel & bacaan</span></span></button>';
             }).join('') + '</div>';
             return '<div class="bn-card">' + html + '</div>';
         }
-        html += '<div class="bn-collect">' + lib.map(function (m) {
-            var mm = m.section === 'museum';
-            return '<button type="button" class="bn-item" data-act="open-content" data-arg="' + esc(m.id) + '"><span class="bn-ico-tile"><i data-lucide="' + (mm ? 'landmark' : 'play-circle') + '"></i></span>' +
-                '<span class="bn-row-main"><span class="bn-row-title">' + esc(m.title || 'Konten') + '</span><span class="bn-row-sub">' + (mm ? 'Museum virtual' : 'Multimedia') + ' • ' + esc(ago(m.publishedAt || m.updatedAt || m.createdAt)) + '</span></span></button>';
+        html += '<div class="bn-collect">' + vids.map(function (v) {
+            return '<button type="button" class="bn-item" data-act="go-s" data-arg="perpus"><span class="bn-ico-tile"><i data-lucide="play-circle"></i></span><span class="bn-row-main"><span class="bn-row-title">' + esc(v.title || 'Video') + '</span><span class="bn-row-sub">Video Sejarah \u2022 ' + esc(ago(v.u)) + '</span></span></button>';
         }).join('') + '</div>';
         return '<div class="bn-card">' + html + '</div>';
     }
@@ -542,11 +540,11 @@
             if (parts.length) lines += '<div class="bn-row"><div class="bn-row-main"><div class="bn-row-title">' + esc(c.name) + '</div></div><div class="bn-names" style="justify-content:flex-end">' + parts.join('') + '</div></div>';
         });
         var anns = arr(st.announcements).filter(function (a) { return a && a.text && (!a.from || Date.now() >= num(a.from)) && (!a.to || Date.now() <= num(a.to)); });
-        var drafts = arr(st.libraryContent).filter(function (m) { return m && m.status !== 'published' && m.status !== 'archived'; });
+        var drafts = arr(st.libraryVideos).filter(function (m) { return m && m.status !== 'published'; });
         var html = cardHead('radio', 'Status publikasi');
         html += '<div class="bn-sub" style="margin-bottom:.4rem">Nilai UTS/UAS</div>' + (lines || '<div class="bn-empty">Tidak ada nilai yang sedang dipublikasikan.</div>');
         html += '<div class="bn-row" style="margin-top:.7rem"><div class="bn-row-main"><div class="bn-row-title">Pengumuman aktif</div><div class="bn-row-sub">' + (anns.length ? esc(String(anns[0].text).slice(0, 70)) + (String(anns[0].text).length > 70 ? '…' : '') : 'Tidak ada pengumuman aktif') + '</div></div>' + chip(anns.length, anns.length ? 'bn-chip-warn' : '') + '</div>';
-        html += '<div class="bn-row"><div class="bn-row-main"><div class="bn-row-title">Draf konten perpustakaan</div><div class="bn-row-sub">' + (drafts.length ? esc(drafts.slice(0, 2).map(function (m) { return m.title || 'Tanpa judul'; }).join(', ')) + (drafts.length > 2 ? ' dst.' : '') : 'Semua konten sudah terbit') + '</div></div>' +
+        html += '<div class="bn-row"><div class="bn-row-main"><div class="bn-row-title">Draf video perpustakaan</div><div class="bn-row-sub">' + (drafts.length ? esc(drafts.slice(0, 2).map(function (m) { return m.title || 'Tanpa judul'; }).join(', ')) + (drafts.length > 2 ? ' dst.' : '') : 'Semua konten sudah terbit') + '</div></div>' +
             chip(drafts.length, drafts.length ? 'bn-chip-warn' : 'bn-chip-ok') + '</div>';
         if (drafts.length) html += '<div class="bn-actions" style="margin-top:.6rem">' + btn('Kelola draf', 'go-g', 'bacaan', 'bn-btn-xs') + '</div>';
         return '<div class="bn-card">' + html + '</div>';
@@ -555,7 +553,7 @@
     function gQuick() {
         return '<div class="bn-card">' + cardHead('zap', 'Aksi cepat') + '<div class="bn-quick">' +
             btn('Buat pengumuman', 'q-ann', null, 'bn-btn-gold', 'megaphone') + btn('Buka presensi', 'go-g', 'absensi', '', 'calendar-check') +
-            btn('Input nilai', 'q-nilai', null, '', 'pencil-line') + btn('Buat konten digital', 'q-konten', null, '', 'sparkles') + '</div></div>';
+            btn('Input nilai', 'q-nilai', null, '', 'pencil-line') + btn('Tambah video', 'q-konten', null, '', 'sparkles') + '</div></div>';
     }
 
     function gReminder(classes) {
@@ -780,7 +778,7 @@
             case 'rank-scope': rankScope = arg === 'kelas' ? 'kelas' : 'jenjang'; renderSiswa(); break;
             case 'q-ann': go('g', 'pesan'); setTimeout(function () { var t = $('ann-text'); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus(); } }, 150); break;
             case 'q-nilai': go('g', 'penilaian'); if (window.switchNilaiSub) window.switchNilaiSub('asli'); break;
-            case 'q-konten': go('g', 'bacaan'); setTimeout(function () { if (window.PerpusDigital && window.PerpusDigital.openEditor) window.PerpusDigital.openEditor('multimedia', null); }, 250); break;
+            case 'q-konten': go('g', 'bacaan'); setTimeout(function () { if (window.PerpusVideo && window.PerpusVideo.openEditor) window.PerpusVideo.openEditor(null); }, 250); break;
             case 'backup': if (window.downloadBackupJson) { window.downloadBackupJson(); renderGuru(); } break;
             case 'nk-open': { var c = B.state().classes.filter(function (x) { return x.id === nkScope; })[0] || B.state().classes.filter(function (x) { return x.jenjang !== 'XII'; })[0]; if (c) { B.goClass(c); go('g', 'penilaian'); if (window.switchNilaiSub) window.switchNilaiSub('asli'); } break; }
             case 'nk-copy': {

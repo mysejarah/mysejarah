@@ -98,6 +98,7 @@
                 libraryContent: {},
                 libraryEvents: {},
                 removedSeedBooks: {},
+                libraryVideos: {},
                 weights: { tugas: 30, uts: 35, uas: 35 },
                 activeSession: null
             };
@@ -218,6 +219,7 @@
                         libraryContent: state.libraryContent,
                         libraryEvents: state.libraryEvents,
                         removedSeedBooks: state.removedSeedBooks,
+                        libraryVideos: state.libraryVideos,
                         weights: state.weights,
                         theme: document.documentElement.getAttribute('data-theme') || 'history'
                     });
@@ -288,6 +290,7 @@
                     if (data.libraryContent && typeof data.libraryContent === 'object') state.libraryContent = data.libraryContent;
                     if (data.libraryEvents && typeof data.libraryEvents === 'object') state.libraryEvents = data.libraryEvents;
                     if (data.removedSeedBooks && typeof data.removedSeedBooks === 'object') state.removedSeedBooks = data.removedSeedBooks;
+                    if (data.libraryVideos && typeof data.libraryVideos === 'object') state.libraryVideos = data.libraryVideos;
                     if (data.weights && typeof data.weights === 'object') state.weights = data.weights;
                     if (data.theme && !fromCloud) window.changeTheme(String(data.theme), false);
 
@@ -314,6 +317,7 @@
                         if (!data.libraryContent) state.libraryContent = {};
                         if (!data.libraryEvents) state.libraryEvents = {};
                         if (!data.removedSeedBooks) state.removedSeedBooks = {};
+                        if (!data.libraryVideos) state.libraryVideos = {};
                         if (!data.weights) state.weights = { tugas: 30, uts: 35, uas: 35 };
                         if (!data.guruPinHash) state.guruPinHash = null;
                         if (!data.guruPin) state.guruPin = null;
@@ -349,7 +353,7 @@
                 }
             }
 
-            const SYNC_MAP_KEYS = ['students', 'attendance', 'grades', 'submissions', 'gameProgress', 'dailyClaimed', 'studentBadges', 'studentPhotos', 'gradeColumnsByClass', 'katrol', 'finalGrades', 'publishNilai', 'schedule', 'diversiLog', 'waContacted', 'libraryContent', 'libraryEvents', 'removedSeedBooks'];
+            const SYNC_MAP_KEYS = ['students', 'attendance', 'grades', 'submissions', 'gameProgress', 'dailyClaimed', 'studentBadges', 'studentPhotos', 'gradeColumnsByClass', 'katrol', 'finalGrades', 'publishNilai', 'schedule', 'diversiLog', 'waContacted', 'libraryContent', 'libraryEvents', 'removedSeedBooks', 'libraryVideos'];
 
             function buildSyncPayload() {
                 return {
@@ -388,6 +392,7 @@
                     libraryContent: state.libraryContent,
                     libraryEvents: state.libraryEvents,
                     removedSeedBooks: state.removedSeedBooks,
+                    libraryVideos: state.libraryVideos,
                     weights: state.weights
                 };
             }

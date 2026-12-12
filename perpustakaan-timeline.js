@@ -84,6 +84,8 @@
     var S = { period: 'ALL', q: '', focus: '', sig: '', mapObj: null, markers: {}, leaflet: null, loading: null };
 
     function count(cat) {
+        if (cat === 'video') return window.PerpusVideo ? window.PerpusVideo.count() : 0;
+        if (cat === 'atlas') return window.PerpusAtlas ? window.PerpusAtlas.count() : 0;
         var v = visible();
         return cat === 'peta' ? v.filter(function (e) { return e.lat !== null; }).length : v.length;
     }
@@ -108,7 +110,9 @@
         return cat + '|' + allEvents().map(function (e) { return e.id + ':' + e.u + ':' + e.status + ':' + e.t.length + ':' + e.s.length; }).join(',');
     }
 
-    function renderStudent(cat, box) {
+    function renderStudent(cat, box, ctx) {
+        if (cat === 'video') { if (window.PerpusVideo) window.PerpusVideo.renderStudent(box, ctx); return; }
+        if (cat === 'atlas') { if (window.PerpusAtlas) window.PerpusAtlas.render(box); return; }
         var sig = sigOf(cat) + '|' + S.period + '|' + S.q + '|' + S.focus;
         if (box.getAttribute('data-pt-sig') === sig && box.firstChild) { fixMapSize(); return; }
         box.setAttribute('data-pt-sig', sig);
@@ -382,5 +386,5 @@
         toast(status === 'published' ? 'Peristiwa disimpan dan diterbitkan.' : 'Peristiwa disimpan sebagai draf.');
     }
 
-    window.PerpusTahapC = { count: count, renderStudent: renderStudent, mountTeacher: mountTeacher, refreshTeacher: refreshTeacher, _all: allEvents };
+    window.PerpusTahapC = { loadLeaflet: loadLeaflet, count: count, renderStudent: renderStudent, mountTeacher: mountTeacher, refreshTeacher: refreshTeacher, _all: allEvents };
 })();

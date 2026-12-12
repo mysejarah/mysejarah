@@ -226,6 +226,8 @@
     }
 
     const ICONS = {
+        video: '<svg class="pd-cat-ico" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="4" width="28" height="56" rx="6" fill="#7c2d12"/><rect x="22" y="10" width="20" height="40" rx="2" fill="#f3dfa8"/><path d="M29 22 L29 38 L41 30Z" fill="#9a3412"/><circle cx="32" cy="55" r="2" fill="#f3dfa8"/></svg>',
+        atlas: '<svg class="pd-cat-ico" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#f3dfa8" stroke="#7c2d12" stroke-width="3"/><path d="M8 32H56M32 8C22 20 22 44 32 56M32 8C42 20 42 44 32 56" stroke="#7c2d12" stroke-width="2.5" fill="none"/><circle cx="43" cy="24" r="4.5" fill="#c8102e"/></svg>',
         multimedia: '<svg class="pd-cat-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 14 Q20 8 32 16 L32 54 Q20 46 6 52Z" fill="#9a3412"/><path d="M58 14 Q44 8 32 16 L32 54 Q44 46 58 52Z" fill="#c2652b"/><path d="M10 16 Q20 12 30 18 L30 50 Q20 44 10 48Z" fill="#fdf1d6"/><path d="M54 16 Q44 12 34 18 L34 50 Q44 44 54 48Z" fill="#fbe7b6"/><g stroke="#b78a3c" stroke-width="1.6" stroke-linecap="round"><path d="M14 24 Q20 22 26 25"/><path d="M14 31 Q20 29 26 32"/><path d="M38 25 Q44 22 50 24"/><path d="M38 32 Q44 29 50 31"/></g></svg>',
         museum: '<svg class="pd-cat-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 L58 22 L6 22Z" fill="#9a3412"/><rect x="6" y="22" width="52" height="5" fill="#c9962b"/><g fill="#e9d3a4"><rect x="11" y="30" width="7" height="20"/><rect x="23" y="30" width="7" height="20"/><rect x="34" y="30" width="7" height="20"/><rect x="46" y="30" width="7" height="20"/></g><rect x="6" y="50" width="52" height="6" fill="#7c2d12"/><circle cx="32" cy="15" r="3" fill="#fde9a7"/></svg>',
         timeline: '<svg class="pd-cat-ico" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="6" width="36" height="5" rx="2" fill="#7c2d12"/><rect x="14" y="53" width="36" height="5" rx="2" fill="#7c2d12"/><path d="M17 11 L47 11 Q47 26 34 32 Q47 38 47 53 L17 53 Q17 38 30 32 Q17 26 17 11Z" fill="#fdf1d6" stroke="#b78a3c" stroke-width="1.5"/><path d="M22 14 L42 14 Q41 22 32 28 Q23 22 22 14Z" fill="#c9962b" opacity=".35"/><path d="M24 50 Q32 40 40 50Z" fill="#c9962b"/><circle cx="32" cy="34" r="1.6" fill="#c9962b"/></svg>',
@@ -237,16 +239,17 @@
     const STUDIO_ICO = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 3 L15 11 L23 13 L15 15 L13 23 L11 15 L3 13 L11 11Z" fill="#c9962b"/><path d="M25 17 L26 21 L30 22 L26 23 L25 27 L24 23 L20 22 L24 21Z" fill="#e0a526"/></svg>';
 
     const CATS = [
-        { id: 'multimedia', title: 'Baca & Dengar', desc: 'Buku, novel, artikel, dan audio.', live: true },
-        { id: 'museum', title: 'Museum', desc: 'Lihat benda dan foto bersejarah.', live: true },
-        { id: 'timeline', title: 'Garis Waktu', desc: 'Peristiwa berurutan dari masa ke masa.', live: false, ext: true, soon: 'History Timeline akan dibuka pada tahap berikutnya. Kamu bisa menelusuri peristiwa sejarah secara berurutan.' },
-        { id: 'peta', title: 'Peta', desc: 'Cari tempat terjadinya peristiwa.', live: false, ext: true, soon: 'Peta Interaktif akan dibuka pada tahap berikutnya. Kamu bisa menjelajahi lokasi bersejarah langsung di peta.' }
+        { id: 'video', title: 'Video Sejarah', desc: 'Tonton video singkat, geser seperti di media sosial.', live: false, ext: true, soon: 'Video Sejarah akan segera hadir.' },
+        { id: 'multimedia', title: 'Novel & Bacaan', desc: 'Novel dan buku bab, dapat poin membaca.', live: true },
+        { id: 'timeline', title: 'Garis Waktu', desc: 'Peristiwa berurutan dari masa ke masa.', live: false, ext: true, soon: 'Garis Waktu akan segera hadir.' },
+        { id: 'peta', title: 'Peta', desc: 'Cari tempat terjadinya peristiwa.', live: false, ext: true, soon: 'Peta akan segera hadir.' },
+        { id: 'atlas', title: 'Atlas Sejarah', desc: 'Geser tahun, lihat kerajaan pada masanya.', live: false, ext: true, soon: 'Atlas Sejarah akan segera hadir.' }
     ];
 
     // Tahap C: kartu Timeline & Peta aktif bila modul perpustakaan-timeline.js termuat
     function isLive(c) { return !!(c.live || (c.ext && window.PerpusTahapC)); }
     function countLabel(c) {
-        if (c.ext && window.PerpusTahapC) return window.PerpusTahapC.count(c.id) + (c.id === 'peta' ? ' lokasi' : ' peristiwa');
+        if (c.ext && window.PerpusTahapC) return window.PerpusTahapC.count(c.id) + ({ peta: ' lokasi', video: ' video', atlas: ' kerajaan' }[c.id] || ' peristiwa');
         return countFor(c.id) + ' konten';
     }
 
@@ -659,6 +662,7 @@
     // Hero & kerangka halaman
     // ---------------------------------------------------------------
     const F = { q: '', kelas: 'ALL', cat: 'ALL', type: 'ALL', period: 'ALL' };
+    let defaultCatSet = false;
     const expanded = new Set();
     let items = [];                       // bacaan lama (dari index.html)
     let ctxInfo = { jen: 'XI', isXii: false };
@@ -706,6 +710,8 @@
     // Tampilan siswa
     // ---------------------------------------------------------------
     function visibleNew() {
+        // Artikel, ringkasan, audio, podcast, dan museum virtual sudah dihapus dari tampilan siswa (digantikan Video Sejarah).
+        return [];
         const jen = ctxInfo.jen;
         return contentList().filter((m) => m.status === 'published' && (ctxInfo.isXii || !m.jenjang || m.jenjang === 'ALL' || m.jenjang === jen));
     }
@@ -788,20 +794,7 @@
         const c = root.querySelector('[data-pd-catchips]');
         if (c) { c.innerHTML = ''; c.hidden = true; }
         const t = root.querySelector('[data-pd-typechips]');
-        if (F.cat === 'multimedia' || F.cat === 'ALL') {
-            t.style.display = '';
-            const v = visibleNew().filter((m) => m.section === 'multimedia');
-            const n = (g) => v.filter((m) => (TYPE_GROUPS[g] || [g]).indexOf(m.type) >= 0).length;
-            const opts = [['ALL', '\u2728 Semua']];
-            if (items.length) opts.push(['bacaan', '\uD83D\uDCD6 Buku & Novel']);
-            if (n('artikel')) opts.push(['artikel', '\uD83D\uDCF0 Artikel']);
-            if (n('audio')) opts.push(['audio', '\uD83C\uDFA7 Dengar']);
-            if (n('rangkuman')) opts.push(['rangkuman', '\uD83D\uDCDD Ringkasan']);
-            if (n('video')) opts.push(['video', '\uD83C\uDFAC Video']);
-            if (n('infografis')) opts.push(['infografis', '\uD83D\uDCCA Infografis']);
-            t.innerHTML = opts.map((x) => '<button type="button" class="pd-chip' + (F.type === x[0] ? ' on' : '') + '" data-pd-t="' + esc(x[0]) + '">' + x[1] + '</button>').join('');
-            t.querySelectorAll('[data-pd-t]').forEach((b) => b.addEventListener('click', () => { F.type = b.getAttribute('data-pd-t'); renderChips(root); applyFilters(root); }));
-        } else { t.style.display = 'none'; t.innerHTML = ''; }
+        if (t) { t.style.display = 'none'; t.innerHTML = ''; }
         const p = root.querySelector('[data-pd-periodchips]');
         if (F.cat === 'museum' || F.cat === 'multimedia') {
             p.style.display = '';
@@ -896,6 +889,7 @@
         // Tahap C: Timeline & Peta dirender oleh modul terpisah
         const extCat = CATS.find((c) => c.id === F.cat && c.ext && isLive(c));
         const extBox = root.querySelector('[data-pd-ext]');
+        if (!(extCat && extCat.id === 'video') && window.PerpusVideo && window.PerpusVideo.pause) window.PerpusVideo.pause();
         const tbar = root.querySelector('.pd-toolbar');
         if (tbar) tbar.style.display = extCat ? 'none' : '';
         if (extBox) {
@@ -947,6 +941,7 @@
     }
 
     function afterStudentRender(ctx) {
+        if (!defaultCatSet) { defaultCatSet = true; if (window.PerpusVideo && window.PerpusVideo.count && window.PerpusVideo.count() > 0 && F.cat === 'ALL') F.cat = 'video'; }
         try {
             items = Array.isArray(ctx && ctx.books) ? ctx.books : [];
             ctxInfo = { jen: ctx && ctx.jen, isXii: !!(ctx && ctx.isXii) };
@@ -1046,7 +1041,7 @@
                     '<div class="pd-titlebar"><div class="pd-title">' + BOOK_LOGO + '<h2>PERPUSTAKAAN DIGITAL</h2></div><span class="pd-tagline"><i>\u2605</i> Tampilan guru</span></div>' +
                     heroHtml({ button: false }) +
                     '<div class="pd-cats" data-pd-tcats></div>' +
-                    '<div class="pd-mgr"><div class="pd-mgr-head"><h3>' + MUSEUM_SMALL + ' Konten Digital: Multimedia &amp; Museum</h3><div class="pd-mgr-actions">' +
+                    '<div class="pd-mgr" hidden><div class="pd-mgr-head"><h3>' + MUSEUM_SMALL + ' Konten Digital: Multimedia &amp; Museum</h3><div class="pd-mgr-actions">' +
                     '<button type="button" class="pd-btn-sm" data-pd-new="multimedia">+ Konten Multimedia</button><button type="button" class="pd-btn-sm" data-pd-new="museum">+ Museum Virtual</button></div></div>' +
                     '<p class="pd-note">Isi konten sendiri di sini: artikel, video (YouTube), audio, podcast, infografis, rangkuman, atau museum virtual berisi koleksi artefak. Hasilnya berupa draf yang bisa Bapak pratinjau, edit, lalu terbitkan. Konten diarsipkan, tidak dihapus. Bacaan bab dengan poin tetap dikelola di bagian Tambah Bacaan di bawah.</p>' +
                     '<div class="pd-chips" data-pd-mgr-chips></div><div data-pd-mgr-list></div></div>' +
@@ -1054,11 +1049,13 @@
                 panel.insertBefore(root, panel.firstChild);
                 bindHero(root);
                 root.querySelectorAll('[data-pd-new]').forEach((b) => b.addEventListener('click', () => openEditor(b.getAttribute('data-pd-new'), null)));
+                if (window.PerpusVideo && window.PerpusVideo.mountTeacher) window.PerpusVideo.mountTeacher(root);
                 if (window.PerpusTahapC && window.PerpusTahapC.mountTeacher) window.PerpusTahapC.mountTeacher(root);
                 if (window.PerpusStudio && window.PerpusStudio.mount) window.PerpusStudio.mount(root);
             }
             updateTeacherCats();
             renderManager();
+            if (window.PerpusVideo && window.PerpusVideo.refreshTeacher) window.PerpusVideo.refreshTeacher();
             if (window.PerpusTahapC && window.PerpusTahapC.refreshTeacher) window.PerpusTahapC.refreshTeacher();
         } catch (e) { if (window.console) console.warn('PerpusDigital:', e); }
     }

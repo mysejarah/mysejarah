@@ -14,11 +14,6 @@
     var TL_PERIODS = [['rempah', 'Jalur Rempah'], ['kolonial', 'Kolonialisme'], ['pergerakan', 'Pergerakan Nasional'], ['jepang', 'Pendudukan Jepang'], ['kemerdekaan', 'Kemerdekaan']];
     var SCENES = [['naskah', 'Naskah'], ['kapal', 'Kapal'], ['benteng', 'Benteng'], ['bendera', 'Bendera'], ['rempah', 'Rempah'], ['keris', 'Keris'], ['gedung', 'Gedung'], ['api', 'Api'], ['matahari', 'Matahari'], ['padi', 'Pertanian'], ['jalan', 'Jalan']];
     var TYPES = [
-        { id: 'artikel', label: '\uD83D\uDCF0 Artikel', kind: 'text' },
-        { id: 'rangkuman', label: '\uD83D\uDCDD Rangkuman', kind: 'text' },
-        { id: 'audio', label: '\uD83C\uDFA7 Audio narasi', kind: 'text' },
-        { id: 'podcast', label: '\uD83C\uDF99\uFE0F Podcast', kind: 'text' },
-        { id: 'museum', label: '\uD83C\uDFDB\uFE0F Museum virtual', kind: 'museum' },
         { id: 'timeline', label: '\uD83D\uDDFA\uFE0F Timeline & Peta', kind: 'timeline' },
         { id: 'kuis', label: '\u2753 Kuis pilihan ganda', kind: 'kuis' }
     ];
@@ -37,7 +32,7 @@
     function loadCfg() { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}') || {}; } catch (e) { return {}; } }
     function saveCfg(c) { try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); return true; } catch (e) { return false; } }
 
-    var S = { cfg: loadCfg(), type: 'artikel', req: null, data: null, busy: false, savedId: '', savedKind: '', msg: '', msgErr: false };
+    var S = { cfg: loadCfg(), type: 'timeline', req: null, data: null, busy: false, savedId: '', savedKind: '', msg: '', msgErr: false };
     var root = null, panel = null;
 
     // ---------- panggil perantara ----------
@@ -49,6 +44,7 @@
         if (m === 'PERMINTAAN_TIDAK_VALID') return 'Topik terlalu pendek. Tulis topik yang lebih jelas.';
         if (m === 'NETWORK') return 'Tidak bisa terhubung ke perantara. Periksa internet, URL (/exec), dan pengaturan akses deployment: Who has access = Anyone.';
         if (m === 'TIMEOUT') return 'AI terlalu lama menjawab. Coba lagi, atau pilih panjang yang lebih singkat.';
+        if (/Gemini HTTP 404|no longer available|not found/i.test(m)) return 'Model AI sudah tidak tersedia. Buka Script Properties, tambahkan GEMINI_MODEL dengan nama model terbaru dari aistudio.google.com (saat ini gemini-3.5-flash-lite), lalu coba lagi.';
         if (m === 'BAD_JSON') return 'Jawaban dari perantara tidak terbaca. Pastikan memakai URL /exec dan deployment versi terbaru.';
         return m.replace(/^GAGAL:\s*/, '') || 'Terjadi kesalahan.';
     }
@@ -356,7 +352,7 @@
         if (tag) { tag.textContent = 'Buka Studio'; tag.classList.add('ps-open'); }
         card.style.cursor = 'pointer';
         card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0');
-        var p = card.querySelector('p'); if (p) p.textContent = 'Buat materi, museum, timeline & peta, dan kuis dengan bantuan AI. Hasilnya selalu berupa draf yang Bapak periksa dulu.';
+        var p = card.querySelector('p'); if (p) p.textContent = 'Buat peristiwa Timeline & Peta serta kuis dengan bantuan AI. Hasilnya selalu berupa draf yang Bapak periksa dulu.';
         panel = document.createElement('div');
         panel.className = 'ps-panel pd'; panel.setAttribute('data-ps', '1'); panel.hidden = true;
         card.parentNode.insertBefore(panel, card.nextSibling);
