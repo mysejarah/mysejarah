@@ -161,7 +161,7 @@
             }
             function deleteFileFromCloud(fid) {
                 const base = filesBaseUrl();
-                if (!base || !isSafeFileId(fid)) return;
+                if (!base || !isSafeFileId(fid) || /^dr/.test(String(fid))) return;   // 'dr...' = file Google Drive, tidak ada di Firebase
                 try { fetch(base + '/' + fid + '.json', { method: 'DELETE' }).catch(() => {}); } catch (e) {}
             }
             async function fetchCloudFileBlob(f) {
@@ -315,6 +315,7 @@
             function fileChipsHtml(m) {
                 const teacher = !!state.activeSession && state.activeSession.role === 'guru';
                 return (m.files || []).filter((f) => f && isSafeFileId(f.id)).map((f) => {
+                    if (f.drive && window.MateriDrive) return window.MateriDrive.chip(f);
                     const ext = fileExt(f.name);
                     const viewable = isViewableExt(ext);
                     const mode = viewable ? (f.mode || 'both') : 'download';

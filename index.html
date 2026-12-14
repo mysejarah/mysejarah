@@ -502,6 +502,7 @@
                 <label class="block text-xs font-extrabold">Lampiran file</label>
                 <div id="em-file-list" class="em-files text-[11px] font-semibold"></div>
                 <input type="file" id="em-file-input" multiple accept=".ppt,.pptx,.doc,.docx,.pdf,.xls,.xlsx,.txt,image/png,image/jpeg,image/gif,image/webp" onchange="window.onEditMateriFilesChosen(this)" class="theme-input w-full border rounded-2xl px-3 py-2 text-xs font-bold">
+                <div id="drive-picker-edit" class="mt-2"></div>
                 <p class="text-[11px] theme-muted font-semibold">Lampiran yang ditandai hapus baru dihapus dari server setelah perubahan disimpan. Maksimal 10 file, 8 MB per file.</p>
             </div>
             <button type="button" id="em-save" onclick="window.saveEditMateri()" class="w-full theme-primary-btn font-black py-3 rounded-2xl text-xs">Simpan Perubahan</button>
@@ -1251,8 +1252,10 @@
                     <input type="url" id="materi-link-input" placeholder="Link Materi / Video (Opsional)..." class="theme-input w-full border rounded-2xl px-3 py-2 text-xs font-bold">
                     <div class="space-y-1.5">
                         <label class="block text-xs font-extrabold">Lampiran File (opsional, boleh lebih dari satu)</label>
+                        <p class="text-[11px] theme-muted font-semibold">Untuk PPT, Word, Excel, atau video yang ingin <b>dilihat langsung di website</b>, pakai kotak “Unggah langsung” di bawah. Kolom pilih file biasa di bawah ini untuk file kecil (maksimal 8 MB) yang bisa diunduh.</p>
                         <input type="file" id="materi-file-input" multiple accept=".ppt,.pptx,.doc,.docx,.pdf,.xls,.xlsx,.txt,image/png,image/jpeg,image/gif,image/webp" onchange="window.onMateriFilesChosen(this)" class="theme-input w-full border rounded-2xl px-3 py-2 text-xs font-bold">
                         <div id="materi-file-list" class="text-[11px] theme-muted font-semibold space-y-1"></div>
+                        <div id="drive-picker-new"></div>
                         <p class="text-[11px] theme-muted font-semibold">PPT, Word, PDF, Excel, teks, dan gambar. Maksimal 8 MB per file (gambar otomatis diperkecil). Satu bab boleh punya banyak materi: terbitkan satu per satu.</p>
                     </div>
                     <button type="button" id="btn-add-materi" onclick="window.addMateriItem()" class="w-full theme-primary-btn font-black py-2.5 rounded-2xl text-xs">+ Terbitkan Materi</button>
@@ -1757,23 +1760,23 @@
     </footer>
 
     <script src="novel-bawaan.js?v=N1"></script>
-    <script src="app-01-inti.js?v=S2"></script>
-    <script src="app-02-akun-reset.js?v=S2"></script>
-    <script src="app-03-nilai-rumus.js?v=S2"></script>
-    <script src="app-04-materi-edit.js?v=S2"></script>
-    <script src="app-05-tugas-guru.js?v=S2"></script>
-    <script src="app-06-game-dashboard.js?v=S2"></script>
-    <script src="app-07-kuis-batas.js?v=S2"></script>
-    <script src="app-08-keamanan-profil.js?v=S2"></script>
-    <script src="app-09-kuis-sesi.js?v=S2"></script>
-    <script src="app-10-file-materi.js?v=S2"></script>
-    <script src="app-11-impor-soal.js?v=S2"></script>
-    <script src="app-12-akun-v2.js?v=S2"></script>
-    <script src="app-13-kontak-guru.js?v=S2"></script>
-    <script src="app-14-bacaan-kehadiran.js?v=S2"></script>
-    <script src="app-15-sidebar-nilai-akhir.js?v=S2"></script>
-    <script src="app-16-bobot-online.js?v=S2"></script>
-    <script src="app-17-kelas-xii-banner.js?v=S2"></script>
+    <script src="app-01-inti.js?v=S3"></script>
+    <script src="app-02-akun-reset.js?v=S3"></script>
+    <script src="app-03-nilai-rumus.js?v=S3"></script>
+    <script src="app-04-materi-edit.js?v=S3"></script>
+    <script src="app-05-tugas-guru.js?v=S3"></script>
+    <script src="app-06-game-dashboard.js?v=S3"></script>
+    <script src="app-07-kuis-batas.js?v=S3"></script>
+    <script src="app-08-keamanan-profil.js?v=S3"></script>
+    <script src="app-09-kuis-sesi.js?v=S3"></script>
+    <script src="app-10-file-materi.js?v=S3"></script>
+    <script src="app-11-impor-soal.js?v=S3"></script>
+    <script src="app-12-akun-v2.js?v=S3"></script>
+    <script src="app-13-kontak-guru.js?v=S3"></script>
+    <script src="app-14-bacaan-kehadiran.js?v=S3"></script>
+    <script src="app-15-sidebar-nilai-akhir.js?v=S3"></script>
+    <script src="app-16-bobot-online.js?v=S3"></script>
+    <script src="app-17-kelas-xii-banner.js?v=S3"></script>
     <script src="perpustakaan.js?v=F1"></script>
     <script src="perpustakaan-timeline-data.js?v=C1"></script>
     <script src="perpustakaan-timeline.js?v=F1"></script>
@@ -1781,5 +1784,6 @@
     <script src="perpustakaan-atlas.js?v=F1"></script>
     <script src="perpustakaan-video.js?v=F1"></script>
     <script src="perpustakaan-studio.js?v=F1"></script>
+    <script src="materi-drive.js?v=G1"></script>
 </body>
 </html>

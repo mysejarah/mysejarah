@@ -536,6 +536,7 @@
                     if (btn) btn.textContent = '+ Terbitkan Materi';
                 }
 
+                if (window.MateriDrive) window.MateriDrive.takePending('new').forEach((d) => metas.push(d));
                 state.materi.unshift({ id: Date.now(), bab, jenjang, title, desc, link, files: metas });
                 document.getElementById('materi-title-input').value = '';
                 document.getElementById('materi-desc-input').value = '';

@@ -16,7 +16,7 @@
                     : '<span class="text-[11px] font-black theme-muted">Hanya Unduh</span>';
                 const old = editMateriFiles.map((f, i) => '<div class="em-file' + (f.remove ? ' is-removed' : '') + '"><div class="flex items-center justify-between gap-2"><span class="em-fname break-all">' +
                     escapeHtml(f.name) + ' (' + formatSize(f.size) + ')</span><button type="button" onclick="window.toggleEditMateriFile(' + i + ')" class="text-xs font-black ' + (f.remove ? 'theme-pill border px-2 py-0.5 rounded-lg' : 'text-red-700') + '">' + (f.remove ? 'Batal hapus' : 'Hapus') + '</button></div>' +
-                    (f.remove ? '' : modeSel(f.name, f.mode || 'both', 'window.setEditMateriMode(' + i + ', this.value)')) + '</div>').join('');
+                    (f.remove ? '' : (f.drive ? '<span class="text-[11px] font-black theme-muted">Tampil langsung (Google Drive)</span>' : modeSel(f.name, f.mode || 'both', 'window.setEditMateriMode(' + i + ', this.value)'))) + '</div>').join('');
                 const nw = editMateriNew.map((f, i) => '<div class="em-file"><div class="flex items-center justify-between gap-2"><span class="break-all">' + escapeHtml(f.name) + ' (' + formatSize(f.size) + ') <span class="text-[10px] font-black theme-muted">BARU</span></span>' +
                     '<button type="button" onclick="window.removeEditMateriNew(' + i + ')" class="text-red-700 font-black px-1">×</button></div>' +
                     modeSel(f.name, editMateriNewModes[i], 'window.setEditMateriNewMode(' + i + ', this.value)') + '</div>').join('');
@@ -37,6 +37,7 @@
                 document.getElementById('em-desc').value = m.desc || '';
                 document.getElementById('em-link').value = m.link || '';
                 document.getElementById('em-file-input').value = '';
+                if (window.MateriDrive) window.MateriDrive.reset('edit');
                 editMateriRender();
                 document.getElementById('modal-edit-materi').classList.remove('hidden');
             };
@@ -109,6 +110,7 @@
                     return o;
                 });
                 m.bab = bab; m.jenjang = jenjang; m.title = title; m.desc = desc; m.link = link;
+                if (window.MateriDrive) window.MateriDrive.takePending('edit').forEach((x) => metas.push(x));
                 m.files = kept.concat(metas);
                 persistAll(true);
                 removed.forEach((f) => deleteFileFromCloud(f.id));   // hapus dari cloud setelah perubahan tersimpan
