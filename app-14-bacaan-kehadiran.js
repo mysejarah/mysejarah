@@ -174,7 +174,7 @@
                 }
                 const cs = document.getElementById('bk-report-class');
                 if (cs && cs.getAttribute('data-built') !== '1') {
-                    cs.innerHTML = state.classes.filter((c) => c.jenjang === 'X' || c.jenjang === 'XI').map((c) => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
+                    cs.innerHTML = classesSorted(state.classes.filter((c) => c.jenjang === 'X' || c.jenjang === 'XI')).map((c) => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
                     cs.setAttribute('data-built', '1');
                 }
                 window.renderBookReport();
@@ -190,7 +190,7 @@
                 const list = state.students[cid] || [];
                 let html = '<table class="w-full text-xs"><thead><tr class="theme-muted text-[11px] uppercase border-b theme-border"><th class="text-left py-2 px-2">No</th><th class="text-left py-2 px-2">Nama</th>' +
                     b.chapters.map((c) => '<th class="py-2 px-2 text-center">' + escapeHtml(c.title) + '</th>').join('') + '<th class="py-2 px-2 text-center">Bab selesai</th><th class="py-2 px-2 text-center">Poin</th></tr></thead><tbody>';
-                list.forEach((s, i) => {
+                studentsSorted(list).forEach(({ s }, i) => {
                     let done = 0, pts = 0;
                     const cells = b.chapters.map((c) => {
                         const r = (state.readProgress || {})[readKey(s.username, b.id, c.id)];
@@ -402,7 +402,7 @@
                 head.push('H', 'I', 'S', 'A', 'B', '% HADIR');
                 const rows = [head];
                 const total = state.meetings.length || 1;
-                (state.students[cid] || []).forEach((s, idx) => {
+                studentsSorted(state.students[cid]).forEach(({ s }, idx) => {
                     const cnt = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0, Bolos: 0 };
                     const cells = state.meetings.map((m) => {
                         const st = state.attendance[cid + '_' + m.id + '_' + s.username] || 'Hadir';

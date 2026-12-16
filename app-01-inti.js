@@ -600,7 +600,7 @@
                 const j = document.getElementById('auth-jenjang').value;
                 const kSel = document.getElementById('auth-kelas');
                 kSel.innerHTML = '<option value="">-- Pilih Kelas --</option>';
-                state.classes.filter((c) => !j || c.jenjang === j).forEach((c) => {
+                classesSorted(state.classes.filter((c) => !j || c.jenjang === j)).forEach((c) => {
                     kSel.innerHTML += `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`;
                 });
                 window.onAuthKelasChange();
@@ -610,7 +610,7 @@
                 const cid = document.getElementById('auth-kelas').value;
                 const nSel = document.getElementById('daftar-nama-select');
                 const list = state.students[cid] || [];
-                const open = list.map((s, idx) => ({ s, idx })).filter((x) => !x.s.registered);
+                const open = studentsSorted(list).filter((x) => !x.s.registered);
                 nSel.innerHTML = '<option value="">-- Pilih Nama Siswa --</option>' +
                     open.map((x) => `<option value="${x.idx}">${escapeHtml(x.s.name)}</option>`).join('');
                 const hint = document.getElementById('daftar-nama-hint');
@@ -785,6 +785,16 @@
 
             // Sinkronisasi pilihan jenjang & kelas di semua tab guru (hanya kelas X dan XI)
             let guruJenjang = '';
+            // ---- Pengurutan TAMPILAN (data asli tidak diurutkan: siswa tersimpan per nomor urut di Firebase) ----
+            function cmpText(x, y) { return String(x || '').localeCompare(String(y || ''), 'id', { sensitivity: 'base', numeric: true }); }
+            function studentsSorted(list) {
+                return (list || []).map((s, idx) => ({ s, idx })).filter((x) => x.s).sort((p, q) => cmpText(p.s.name, q.s.name) || (p.idx - q.idx));
+            }
+            const JENJANG_ORDER = { X: 1, XI: 2, XII: 3 };
+            function classesSorted(arr) {
+                return (arr || []).slice().sort((p, q) => ((JENJANG_ORDER[p.jenjang] || 9) - (JENJANG_ORDER[q.jenjang] || 9)) || cmpText(p.name, q.name));
+            }
+
             function syncClassDropdowns() {
                 const cur = state.classes.find((c) => c.id === state.currentClassId);
                 if (!guruJenjang) {
@@ -794,7 +804,7 @@
                         if (alt) guruJenjang = alt.jenjang;
                     }
                 }
-                const list = state.classes.filter((c) => c.jenjang === guruJenjang);
+                const list = classesSorted(state.classes.filter((c) => c.jenjang === guruJenjang));
                 if (list.length === 0) {
                     state.currentClassId = '';
                 } else if (!list.some((c) => c.id === state.currentClassId)) {
@@ -879,9 +889,9 @@
                 const tbody = document.getElementById('guru-students-tbody');
                 tbody.innerHTML = list.length === 0
                     ? `<tr><td colspan="7" class="py-6 text-center theme-muted font-bold">Belum ada siswa di kelas ini.</td></tr>`
-                    : list.map((s, i) => `
+                    : studentsSorted(list).map(({ s, idx: i }, n) => `
                         <tr>
-                            <td class="py-3 px-3 font-bold">${i + 1}</td>
+                            <td class="py-3 px-3 font-bold">${n + 1}</td>
                             <td class="py-3 px-3 font-black"><div class="flex items-center gap-2">${tinyAvatar(s.username)}<span>${escapeHtml(s.name)}</span></div></td>
                             <td class="py-3 px-3 font-mono">${s.registered ? escapeHtml(s.username) : '<span class="theme-muted">—</span>'}</td>
                             <td class="py-3 px-3" id="pwcell-${i}">${s.registered ? (s.pwEnc ? `<button type="button" onclick="window.showStudentPassword(${i})" class="theme-pill border px-2.5 py-1 rounded-lg text-[11px] font-black">Lihat</button>` : '<span class="theme-muted text-[11px] font-semibold" title="Tersedia setelah siswa masuk lagi atau mengganti password">belum tersedia</span>') : '<span class="theme-muted">—</span>'}${s.mustChange ? '<div class="text-[10px] text-amber-800 font-black">wajib ganti password</div>' : ''}</td>

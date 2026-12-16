@@ -64,7 +64,7 @@
                     ['beranda', 'kelas', 'online', 'absensi', 'penilaian', 'jadwal', 'materi', 'tugas', 'poin', 'bacaan', 'pesan', 'profil'].forEach((id) => {
                         items.push({ k: 'Menu', label: tabLabelOf('g', id), sub: 'Buka halaman', run: () => window.switchGuruTab(id) });
                     });
-                    state.classes.filter((c) => c.jenjang === 'X' || c.jenjang === 'XI').forEach((c) => {
+                    classesSorted(state.classes.filter((c) => c.jenjang === 'X' || c.jenjang === 'XI')).forEach((c) => {
                         items.push({ k: 'Kelas', label: c.name, sub: (state.students[c.id] || []).length + ' siswa', run: () => { gsGoClass(c); window.switchGuruTab('kelas'); } });
                         (state.students[c.id] || []).forEach((s) => {
                             items.push({ k: 'Siswa', label: s.name, sub: c.name + (s.registered ? ' • @' + s.username : ' • belum mendaftar'), run: () => { gsGoClass(c); window.switchGuruTab('kelas'); } });
@@ -657,7 +657,7 @@
                 const sel = document.getElementById('ann-siswa-kelas');
                 if (!sel) return;
                 const prev = sel.value;
-                sel.innerHTML = state.classes.filter((c) => c.jenjang === 'X' || c.jenjang === 'XI').map((c) => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
+                sel.innerHTML = classesSorted(state.classes.filter((c) => c.jenjang === 'X' || c.jenjang === 'XI')).map((c) => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
                 if (prev && Array.from(sel.options).some((o) => o.value === prev)) sel.value = prev;
                 else if (state.currentClassId && Array.from(sel.options).some((o) => o.value === state.currentClassId)) sel.value = state.currentClassId;
                 if (document.getElementById('ann-target').value === 'SISWA') window.annRenderStudents();
@@ -667,7 +667,7 @@
                 const list = state.students[cid] || [];
                 document.getElementById('ann-siswa-list').innerHTML = list.length === 0
                     ? '<div class="theme-muted font-bold">Belum ada siswa di kelas ini.</div>'
-                    : list.map((s, i) => '<label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" value="' + i + '"><span>' + escapeHtml(s.name) + '</span></label>').join('');
+                    : studentsSorted(list).map(({ s, idx: i }) => '<label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" value="' + i + '"><span>' + escapeHtml(s.name) + '</span></label>').join('');
             };
             window.annSelectAll = (on) => {
                 document.querySelectorAll('#ann-siswa-list input[type="checkbox"]').forEach((el) => { el.checked = !!on; });

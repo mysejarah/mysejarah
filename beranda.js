@@ -206,6 +206,35 @@
         return '<div class="bn-card">' + html + '</div>';
     }
 
+    // Slide tambahan untuk banner Beranda siswa (pengumuman aktif + tugas/kuis terdekat); dipakai app-17 (sjSlides)
+    window.BerandaSlides = function () {
+        var c = sCtx(), out = [];
+        if (!c) return out;
+        try {
+            var anns = arr(c.st.announcements).filter(function (a) { return a && a.text && H.announceMatches(a, c.cid, c.u, c.name); });
+            if (anns.length) {
+                var a0 = anns[0];
+                out.push({ cls: 'sj-k-info', icon: '\uD83D\uDCE2', chip: 'Pengumuman', head: 'Pesan dari Bapak guru', title: H.formatDateTime(a0.from || a0.ts), text: String(a0.text), year: '' });
+            }
+            if (!c.xii) {
+                var now = Date.now();
+                var tasks = arr(c.st.tugas).filter(function (t) { return H.tugasAppliesTo(t, c.cid) && !H.isSubmittedSub(c.st.submissions && c.st.submissions[t.id + '_' + c.u]); })
+                    .map(function (t) { return { t: t, d: H.tugasDeadline(t, c.cid) }; })
+                    .sort(function (x, y) {
+                        var xo = x.d && x.d < now, yo = y.d && y.d < now;
+                        if (!x.d !== !y.d) return x.d ? -1 : 1;
+                        if (xo !== yo) return xo ? 1 : -1;
+                        return (x.d || 0) - (y.d || 0);
+                    });
+                if (tasks.length) {
+                    var o = tasks[0], u = o.d ? untilLabel(o.d) : null;
+                    out.push({ cls: 'sj-k-tugas', icon: '\uD83D\uDCDD', chip: 'Tugas & kuis', head: tasks.length > 1 ? tasks.length + ' tugas menunggumu' : 'Satu tugas menunggumu', title: String(o.t.title || 'Tugas'), text: o.d ? 'Batas pengumpulan: ' + H.formatDateTime(o.d) + ' (' + u.t + ').' : 'Belum dikumpulkan dan tidak ada batas waktu.', year: '', go: 'tugas', goLabel: 'Buka tugas & kuis' });
+                }
+            }
+        } catch (e) { /* abaikan: banner tetap tampil tanpa slide tambahan */ }
+        return out;
+    };
+
     function sAnnounce(c) {
         var list = arr(c.st.announcements).filter(function (a) { return H.announceMatches(a, c.cid, c.u, c.name); }).slice(0, 5);
         if (!list.length) return '';

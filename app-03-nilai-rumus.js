@@ -121,14 +121,14 @@
                     <th class="py-3 px-2 text-center">PREDIKAT</th>
                 </tr></thead><tbody class="divide-y theme-border">`;
 
-                list.forEach((s, i) => {
+                studentsSorted(list).forEach(({ s, idx: i }, n) => {
                     const key = `${cid}_${s.username}`;
                     const rec = state.grades[key] || { cols: {}, uts: '', uas: '', diversi: '' };
                     const rc = rec.cols || {};
                     const res = gradeResult(cid, { cols: rc, uts: rec.uts, uas: rec.uas, diversi: rec.diversi });
 
                     html += `<tr>
-                        <td class="py-3 px-2 font-bold">${i + 1}</td>
+                        <td class="py-3 px-2 font-bold">${n + 1}</td>
                         <td class="py-3 px-2 font-black">${escapeHtml(s.name)}</td>
                         ${cols.map((c, ci) => `
                             <td class="py-3 px-2 text-center">${gradeInput('c' + ci, i, key, rc[c])}</td>
@@ -359,7 +359,7 @@
                 const cid = cidArg || state.currentClassId;
                 const cols = classCols(cid);
                 const rows = [['NO', 'NAMA SISWA', ...cols, 'RATA-RATA TUGAS', 'UTS', 'UAS', 'DIVERSI', 'NILAI AKHIR', 'KEHADIRAN (%)', 'PREDIKAT', 'KETERANGAN']];
-                (state.students[cid] || []).forEach((s, idx) => {
+                studentsSorted(state.students[cid]).forEach(({ s }, idx) => {
                     const rec = state.grades[`${cid}_${s.username}`] || { cols: {}, uts: '', uas: '', diversi: '' };
                     const res = gradeResult(cid, { cols: rec.cols || {}, uts: rec.uts, uas: rec.uas, diversi: rec.diversi });
                     const att = attendanceStats(cid, s.username);

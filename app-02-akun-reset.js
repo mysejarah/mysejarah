@@ -312,7 +312,7 @@
                     <th class="py-3 px-2 text-center">% HADIR</th>
                 </tr></thead><tbody class="divide-y theme-border">`;
 
-                list.forEach((s, rowIdx) => {
+                studentsSorted(list).forEach(({ s }, rowIdx) => {
                     let h = 0, iz = 0, sk = 0, al = 0, bo = 0;
                     html += `<tr>
                         <td class="py-3 px-2 font-bold">${rowIdx + 1}</td>

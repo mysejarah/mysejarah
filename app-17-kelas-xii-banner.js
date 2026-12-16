@@ -445,6 +445,8 @@
                 const k = [37, 41, 43, 47, 53].find((x) => sjGcd(x, n) === 1) || 1;
                 return ((dayNum * k) % n + n) % n;   // semua fakta terpakai sebelum ada yang berulang
             }
+            const sjDetail = (e) => (window.SEJARAH_DETAIL || {})[e[0] + '|' + e[1]] || '';
+            let sjCache = [];
             function sjSlides() {
                 const t = sjToday();
                 const key = String(t.m).padStart(2, '0') + '-' + String(t.d).padStart(2, '0');
@@ -455,56 +457,91 @@
                 const slides = today.slice(0, 3).map((e) => {
                     const n = t.y - e[1];
                     const ago = n > 0 ? n + ' tahun lalu' : 'tahun ini';
-                    if (e[4] === 'h') return { cls: 'sj-k-hari', icon: '✨', chip: 'Hari spesial', head: 'Hari ini: ' + e[5], title: e[2] + ' • ' + ago + ' (' + e[1] + ')', text: e[3], year: String(e[1]) };
+                    if (e[4] === 'h') return { cls: 'sj-k-hari', icon: '✨', chip: 'Hari spesial', head: 'Hari ini: ' + e[5], title: e[2] + ' • ' + ago + ' (' + e[1] + ')', text: sjDetail(e) || e[3], more: !!sjDetail(e), year: String(e[1]) };
                     const world = e[4] === 'w';
-                    return { cls: world ? 'sj-k-dunia' : 'sj-k-per', icon: world ? '🌍' : '⏪', chip: world ? 'Flashback dunia' : 'Flashback', head: n > 0 ? n + ' tahun lalu, tepat hari ini' : 'Tepat hari ini', title: e[2] + ' • ' + dateLbl + ' ' + e[1], text: e[3], year: String(e[1]) };
+                    return { cls: world ? 'sj-k-dunia' : 'sj-k-per', icon: world ? '🌍' : '⏪', chip: world ? 'Flashback dunia' : 'Flashback', head: n > 0 ? n + ' tahun lalu, tepat hari ini' : 'Tepat hari ini', title: e[2] + ' • ' + dateLbl + ' ' + e[1], text: sjDetail(e) || e[3], more: !!sjDetail(e), year: String(e[1]) };
                 });
                 slides.push({ cls: 'sj-k-fakta', icon: '🧠', chip: '1 hari 1 fakta', head: SJ_HEADS[t.dayNum % SJ_HEADS.length], title: '', text: SEJARAH_FAKTA[sjFactIndex(t.dayNum)], year: '' });
-                return slides;
+                let extra = [];
+                try { extra = typeof window.BerandaSlides === 'function' ? (window.BerandaSlides() || []).slice(0, 2) : []; } catch (e) { extra = []; }
+                return extra.concat(slides);
             }
-            function sjGo(i) {
+            function sjDots() { document.querySelectorAll('#sj-dots .sj-dot').forEach((d, k) => d.classList.toggle('on', k === sjIdx)); }
+            function sjGo(i, instant) {
                 const tr = document.getElementById('sj-track');
                 if (!tr || !sjTotal) return;
                 sjIdx = (i + sjTotal) % sjTotal;
-                tr.style.transform = 'translateX(-' + (sjIdx * 100) + '%)';
-                document.querySelectorAll('#sj-dots .sj-dot').forEach((d, k) => d.classList.toggle('on', k === sjIdx));
+                const calm = instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                tr.scrollTo({ left: sjIdx * tr.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+                sjDots();
             }
+            function sjCloseModal() {
+                const m = document.getElementById('sj-modal');
+                if (m) m.classList.remove('on');
+                document.body.style.overflow = '';
+                sjRestart();
+            }
+            window.sjOpen = (i) => {
+                const s = sjCache[i];
+                if (!s) return;
+                let m = document.getElementById('sj-modal');
+                if (!m) {
+                    m = document.createElement('div');
+                    m.id = 'sj-modal'; m.className = 'sj-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+                    document.body.appendChild(m);
+                    m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-sj-close]')) sjCloseModal(); });
+                    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sjCloseModal(); });
+                }
+                const paras = String(s.text || '').split(/\n+/).map((p) => '<p>' + escapeHtml(p) + '</p>').join('');
+                m.innerHTML = '<div class="sj-modal-box ' + s.cls + '"><button type="button" class="sj-modal-x" data-sj-close aria-label="Tutup">&times;</button>' +
+                    '<span class="sj-chip">' + s.icon + ' ' + escapeHtml(s.chip) + '</span>' +
+                    '<div class="sj-head">' + escapeHtml(s.head) + '</div>' + (s.title ? '<div class="sj-title">' + escapeHtml(s.title) + '</div>' : '') +
+                    '<div class="sj-modal-text">' + paras + '</div>' +
+                    '<div class="sj-modal-note">Ringkasan untuk belajar. Cek lagi di buku pelajaran atau tanyakan ke guru ya.</div></div>';
+                m.classList.add('on'); document.body.style.overflow = 'hidden'; sjStop();
+            };
             window.sjMove = (dir) => { sjGo(sjIdx + dir); sjRestart(); };
             window.sjDot = (i) => { sjGo(i); sjRestart(); };
             function sjStop() { if (sjTimer) { clearInterval(sjTimer); sjTimer = null; } }
             function sjRestart() {
                 sjStop();
-                if (sjTotal > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) sjTimer = setInterval(() => sjGo(sjIdx + 1), 8000);
+                if (sjTotal > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) sjTimer = setInterval(() => sjGo(sjIdx + 1), 10000);
             }
             function renderSejarahBanner() {
                 const box = document.getElementById('sejarah-banner');
                 const tr = document.getElementById('sj-track');
                 if (!box || !tr) return;
                 const slides = sjSlides();
+                sjCache = slides;
                 sjTotal = slides.length;
-                tr.innerHTML = slides.map((s) =>
+                tr.innerHTML = slides.map((s, idx) =>
                     '<div class="sj-slide ' + s.cls + '">' +
                     (s.year ? '<div class="sj-year">' + escapeHtml(s.year) + '</div>' : '') +
                     '<span class="sj-chip">' + s.icon + ' ' + escapeHtml(s.chip) + '</span>' +
                     '<div class="sj-head">' + escapeHtml(s.head) + '</div>' +
                     (s.title ? '<div class="sj-title">' + escapeHtml(s.title) + '</div>' : '') +
-                    '<div class="sj-text">' + escapeHtml(s.text) + '</div></div>').join('');
+                    '<div class="sj-text">' + escapeHtml(s.text) + '</div>' +
+                    (s.more || String(s.text || '').length > 150 ? '<button type="button" class="sj-more" onclick="window.sjOpen(' + idx + ')">Baca selengkapnya &rsaquo;</button>' : '') +
+                    (s.go ? '<button type="button" class="sj-more" onclick="window.switchSiswaTab(\'' + s.go + '\')">' + escapeHtml(s.goLabel || 'Buka') + ' &rsaquo;</button>' : '') +
+                    '</div>').join('');
                 document.getElementById('sj-dots').innerHTML = slides.map((_, i) => '<button type="button" class="sj-dot' + (i === 0 ? ' on' : '') + '" onclick="window.sjDot(' + i + ')" aria-label="Slide ' + (i + 1) + '"></button>').join('');
                 box.querySelectorAll('.sj-nav').forEach((b) => { b.style.display = sjTotal > 1 ? '' : 'none'; });
                 if (!box.dataset.bound) {
                     box.dataset.bound = '1';
-                    box.addEventListener('touchstart', (e) => { sjTouchX = e.touches[0].clientX; sjStop(); }, { passive: true });
-                    box.addEventListener('touchend', (e) => {
-                        if (sjTouchX === null) return;
-                        const dx = e.changedTouches[0].clientX - sjTouchX;
-                        sjTouchX = null;
-                        if (Math.abs(dx) > 40) sjGo(sjIdx + (dx < 0 ? 1 : -1));
-                        sjRestart();
+                    let sjScrollT = null;
+                    tr.addEventListener('scroll', () => {
+                        clearTimeout(sjScrollT);
+                        sjScrollT = setTimeout(() => {
+                            const k = Math.round(tr.scrollLeft / (tr.clientWidth || 1));
+                            if (k !== sjIdx && k >= 0 && k < sjTotal) { sjIdx = k; sjDots(); }
+                        }, 60);
                     }, { passive: true });
+                    box.addEventListener('touchstart', sjStop, { passive: true });
+                    box.addEventListener('touchend', () => { setTimeout(sjRestart, 6000); }, { passive: true });
                     box.addEventListener('mouseenter', sjStop);
                     box.addEventListener('mouseleave', sjRestart);
                 }
-                sjGo(0);
+                sjGo(0, true);
                 sjRestart();
             }
 

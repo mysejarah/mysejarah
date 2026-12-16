@@ -367,7 +367,7 @@
                 const sel = document.getElementById('ann-target');
                 if (sel && sel.getAttribute('data-built') !== '1') {
                     sel.innerHTML = '<option value="ALL">Semua siswa</option><option value="X">Semua kelas X</option><option value="XI">Semua kelas XI</option><option value="SISWA">Siswa tertentu (pilih nama)...</option>' +
-                        state.classes.filter((c) => c.jenjang === 'X' || c.jenjang === 'XI').map((c) => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
+                        classesSorted(state.classes.filter((c) => c.jenjang === 'X' || c.jenjang === 'XI')).map((c) => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
                     sel.setAttribute('data-built', '1');
                 }
                 const anns = Array.isArray(state.announcements) ? state.announcements : [];

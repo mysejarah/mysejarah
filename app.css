@@ -165,8 +165,9 @@
 
         /* ===== Banner "Hari ini dalam sejarah" ===== */
         .sj-banner { position: relative; overflow: hidden; border-radius: 1.5rem; color: #fff; box-shadow: 0 14px 30px -16px rgba(120, 53, 15, 0.7); touch-action: pan-y; }
-        .sj-track { display: flex; transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.3, 1); }
-        .sj-slide { min-width: 100%; position: relative; padding: 1.25rem 3rem 2.3rem 3rem; min-height: 12rem; display: flex; flex-direction: column; justify-content: center; gap: 0.4rem; overflow: hidden; background: linear-gradient(125deg, var(--sj-a), var(--sj-b)); }
+        .sj-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .sj-track::-webkit-scrollbar { display: none; }
+        .sj-slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; min-width: 100%; position: relative; padding: 1.25rem 3rem 2.3rem 3rem; min-height: 12rem; display: flex; flex-direction: column; justify-content: center; gap: 0.4rem; overflow: hidden; background: linear-gradient(125deg, var(--sj-a), var(--sj-b)); }
         .sj-slide > * { position: relative; z-index: 1; }
         .sj-slide::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.18), transparent 55%); z-index: 0; }
         .sj-slide .sj-year { position: absolute; right: 0.75rem; bottom: -0.9rem; font-size: 5.5rem; font-weight: 900; line-height: 1; letter-spacing: -0.04em; opacity: 0.17; z-index: 0; pointer-events: none; }
@@ -185,4 +186,17 @@
         .sj-dot { width: 0.45rem; height: 0.45rem; border-radius: 99px; background: rgba(255, 255, 255, 0.45); transition: all 0.3s; padding: 0; }
         .sj-dot.on { width: 1.4rem; background: #fff; }
         @media (max-width: 639.98px) { .sj-slide { padding: 1rem 2.6rem 2.2rem 2.6rem; min-height: 11.5rem; } .sj-slide .sj-year { font-size: 4.2rem; } .sj-head { font-size: 1rem; } }
-        @media (prefers-reduced-motion: reduce) { .sj-track { transition: none; } }
+
+
+        /* ---- Banner Beranda: slide tambahan, tombol, dan jendela baca selengkapnya ---- */
+        .sj-k-info { --sj-a: #1e3a8a; --sj-b: #0e7490; }
+        .sj-k-tugas { --sj-a: #9a3412; --sj-b: #be123c; }
+        .sj-slide .sj-text { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+        .sj-more { align-self: flex-start; margin-top: 0.4rem; padding: 0.4rem 0.95rem; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.22); color: #fff; font-size: 0.72rem; font-weight: 900; cursor: pointer; }
+        .sj-more:hover { background: rgba(255, 255, 255, 0.34); }
+        .sj-modal { position: fixed; inset: 0; z-index: 99998; display: none; align-items: center; justify-content: center; padding: 1rem; background: rgba(0, 0, 0, 0.6); }
+        .sj-modal.on { display: flex; }
+        .sj-modal-box { position: relative; width: 100%; max-width: 30rem; max-height: 85vh; overflow-y: auto; border-radius: 1.4rem; padding: 1.3rem 1.2rem 1.1rem; color: #fff; background: linear-gradient(135deg, var(--sj-a, #7c2d12), var(--sj-b, #b45309)); display: flex; flex-direction: column; gap: 0.5rem; }
+        .sj-modal-x { position: absolute; top: 0.5rem; right: 0.6rem; width: 2.4rem; height: 2.4rem; border: 0; border-radius: 99px; background: rgba(255, 255, 255, 0.2); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+        .sj-modal-text p { margin: 0 0 0.5rem; font-size: 0.9rem; line-height: 1.7; font-weight: 600; }
+        .sj-modal-note { font-size: 0.66rem; font-weight: 700; opacity: 0.8; }
