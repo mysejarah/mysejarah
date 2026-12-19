@@ -100,6 +100,7 @@
                 removedSeedBooks: {},
                 libraryVideos: {},
                 driveCfg: {},
+                libraryTerms: {},
                 weights: { tugas: 30, uts: 35, uas: 35 },
                 activeSession: null
             };
@@ -222,6 +223,7 @@
                         removedSeedBooks: state.removedSeedBooks,
                         libraryVideos: state.libraryVideos,
                         driveCfg: state.driveCfg,
+                        libraryTerms: state.libraryTerms,
                         weights: state.weights,
                         theme: document.documentElement.getAttribute('data-theme') || 'history'
                     });
@@ -294,6 +296,7 @@
                     if (data.removedSeedBooks && typeof data.removedSeedBooks === 'object') state.removedSeedBooks = data.removedSeedBooks;
                     if (data.libraryVideos && typeof data.libraryVideos === 'object') state.libraryVideos = data.libraryVideos;
                     if (data.driveCfg && typeof data.driveCfg === 'object') state.driveCfg = data.driveCfg;
+                    if (data.libraryTerms && typeof data.libraryTerms === 'object') state.libraryTerms = data.libraryTerms;
                     if (data.weights && typeof data.weights === 'object') state.weights = data.weights;
                     if (data.theme && !fromCloud) window.changeTheme(String(data.theme), false);
 
@@ -322,6 +325,7 @@
                         if (!data.removedSeedBooks) state.removedSeedBooks = {};
                         if (!data.libraryVideos) state.libraryVideos = {};
                         if (!data.driveCfg) state.driveCfg = {};
+                        if (!data.libraryTerms) state.libraryTerms = {};
                         if (!data.weights) state.weights = { tugas: 30, uts: 35, uas: 35 };
                         if (!data.guruPinHash) state.guruPinHash = null;
                         if (!data.guruPin) state.guruPin = null;
@@ -358,7 +362,7 @@
                 }
             }
 
-            const SYNC_MAP_KEYS = ['students', 'attendance', 'grades', 'submissions', 'gameProgress', 'dailyClaimed', 'studentBadges', 'studentPhotos', 'gradeColumnsByClass', 'katrol', 'finalGrades', 'publishNilai', 'schedule', 'diversiLog', 'waContacted', 'libraryContent', 'libraryEvents', 'removedSeedBooks', 'libraryVideos', 'driveCfg'];
+            const SYNC_MAP_KEYS = ['students', 'attendance', 'grades', 'submissions', 'gameProgress', 'dailyClaimed', 'studentBadges', 'studentPhotos', 'gradeColumnsByClass', 'katrol', 'finalGrades', 'publishNilai', 'schedule', 'diversiLog', 'waContacted', 'libraryContent', 'libraryEvents', 'removedSeedBooks', 'libraryVideos', 'driveCfg', 'libraryTerms'];
 
             function buildSyncPayload() {
                 return {
@@ -399,6 +403,7 @@
                     removedSeedBooks: state.removedSeedBooks,
                     libraryVideos: state.libraryVideos,
                     driveCfg: state.driveCfg,
+                    libraryTerms: state.libraryTerms,
                     weights: state.weights
                 };
             }

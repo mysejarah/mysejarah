@@ -226,6 +226,7 @@
     }
 
     const ICONS = {
+        kamus: '<svg class="pd-cat-ico" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="6" width="40" height="52" rx="5" fill="#7c2d12"/><rect x="17" y="6" width="31" height="48" rx="3" fill="#f3dfa8"/><text x="32" y="37" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="22" fill="#7c2d12">Aa</text></svg>',
         video: '<svg class="pd-cat-ico" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="4" width="28" height="56" rx="6" fill="#7c2d12"/><rect x="22" y="10" width="20" height="40" rx="2" fill="#f3dfa8"/><path d="M29 22 L29 38 L41 30Z" fill="#9a3412"/><circle cx="32" cy="55" r="2" fill="#f3dfa8"/></svg>',
         atlas: '<svg class="pd-cat-ico" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#f3dfa8" stroke="#7c2d12" stroke-width="3"/><path d="M8 32H56M32 8C22 20 22 44 32 56M32 8C42 20 42 44 32 56" stroke="#7c2d12" stroke-width="2.5" fill="none"/><circle cx="43" cy="24" r="4.5" fill="#c8102e"/></svg>',
         multimedia: '<svg class="pd-cat-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 14 Q20 8 32 16 L32 54 Q20 46 6 52Z" fill="#9a3412"/><path d="M58 14 Q44 8 32 16 L32 54 Q44 46 58 52Z" fill="#c2652b"/><path d="M10 16 Q20 12 30 18 L30 50 Q20 44 10 48Z" fill="#fdf1d6"/><path d="M54 16 Q44 12 34 18 L34 50 Q44 44 54 48Z" fill="#fbe7b6"/><g stroke="#b78a3c" stroke-width="1.6" stroke-linecap="round"><path d="M14 24 Q20 22 26 25"/><path d="M14 31 Q20 29 26 32"/><path d="M38 25 Q44 22 50 24"/><path d="M38 32 Q44 29 50 31"/></g></svg>',
@@ -241,6 +242,7 @@
     const CATS = [
         { id: 'video', title: 'Video Sejarah', desc: 'Tonton video singkat, geser seperti di media sosial.', live: false, ext: true, soon: 'Video Sejarah akan segera hadir.' },
         { id: 'multimedia', title: 'Novel & Bacaan', desc: 'Novel dan buku bab, dapat poin membaca.', live: true },
+        { id: 'kamus', title: 'Kamus Sejarah', desc: 'Cari arti istilah sejarah.', live: false, ext: true, soon: 'Kamus Sejarah akan segera hadir.' },
         { id: 'timeline', title: 'Garis Waktu', desc: 'Peristiwa berurutan dari masa ke masa.', live: false, ext: true, soon: 'Garis Waktu akan segera hadir.' },
         { id: 'peta', title: 'Peta', desc: 'Cari tempat terjadinya peristiwa.', live: false, ext: true, soon: 'Peta akan segera hadir.' },
         { id: 'atlas', title: 'Atlas Sejarah', desc: 'Geser tahun, lihat kerajaan pada masanya.', live: false, ext: true, soon: 'Atlas Sejarah akan segera hadir.' }
@@ -249,7 +251,7 @@
     // Tahap C: kartu Timeline & Peta aktif bila modul perpustakaan-timeline.js termuat
     function isLive(c) { return !!(c.live || (c.ext && window.PerpusTahapC)); }
     function countLabel(c) {
-        if (c.ext && window.PerpusTahapC) return window.PerpusTahapC.count(c.id) + ({ peta: ' lokasi', video: ' video', atlas: ' kerajaan' }[c.id] || ' peristiwa');
+        if (c.ext && window.PerpusTahapC) return window.PerpusTahapC.count(c.id) + ({ peta: ' lokasi', video: ' video', atlas: ' kerajaan', kamus: ' istilah' }[c.id] || ' peristiwa');
         return countFor(c.id) + ' konten';
     }
 
@@ -1051,12 +1053,14 @@
                 root.querySelectorAll('[data-pd-new]').forEach((b) => b.addEventListener('click', () => openEditor(b.getAttribute('data-pd-new'), null)));
                 if (window.PerpusVideo && window.PerpusVideo.mountTeacher) window.PerpusVideo.mountTeacher(root);
                 if (window.PerpusTahapC && window.PerpusTahapC.mountTeacher) window.PerpusTahapC.mountTeacher(root);
+                if (window.PerpusKamus && window.PerpusKamus.mountTeacher) window.PerpusKamus.mountTeacher(root);
                 if (window.PerpusStudio && window.PerpusStudio.mount) window.PerpusStudio.mount(root);
             }
             updateTeacherCats();
             renderManager();
             if (window.PerpusVideo && window.PerpusVideo.refreshTeacher) window.PerpusVideo.refreshTeacher();
             if (window.PerpusTahapC && window.PerpusTahapC.refreshTeacher) window.PerpusTahapC.refreshTeacher();
+            if (window.PerpusKamus && window.PerpusKamus.refreshTeacher) window.PerpusKamus.refreshTeacher();
         } catch (e) { if (window.console) console.warn('PerpusDigital:', e); }
     }
 

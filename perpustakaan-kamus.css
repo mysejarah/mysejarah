@@ -1,0 +1,58 @@
+/* ==========================================================
+   KAMUS SEJARAH - gaya (awalan "pk-")
+   ========================================================== */
+.pk-wrap { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.4rem; color: var(--text-main); }
+.pk-head { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: flex-end; justify-content: space-between; }
+.pk-head h3 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 1.3rem; font-weight: 800; }
+.pk-head p { margin: 0.15rem 0 0; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+.pk-tabs { display: flex; gap: 0.4rem; }
+.pk-tab { padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid var(--border-color); background: var(--pill-bg); color: var(--text-main); font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+.pk-tab.on { background: var(--pd-brown, #7c2d12); color: #fff; border-color: transparent; }
+.pk-search { position: relative; display: flex; align-items: center; }
+.pk-search svg { position: absolute; left: 0.95rem; color: var(--text-muted); pointer-events: none; }
+.pk-search input { width: 100%; padding: 0.8rem 1rem 0.8rem 2.6rem; border-radius: 999px; border: 2px solid var(--border-color); background: var(--input-bg, var(--bg-card)); color: var(--text-main); font-size: 0.9rem; font-weight: 700; }
+.pk-search input:focus { outline: none; border-color: var(--pd-gold, #c9962b); box-shadow: 0 0 0 3px rgba(201, 150, 43, 0.25); }
+.pk-today { padding: 0.8rem 1rem; border-radius: 1.1rem; background: linear-gradient(135deg, #7c2d12, #b45309); color: #fff; display: flex; flex-direction: column; gap: 0.2rem; }
+.pk-tl { font-size: 0.66rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.9; }
+.pk-today b { font-family: Georgia, 'Times New Roman', serif; font-size: 1.15rem; }
+.pk-today p { margin: 0; font-size: 0.8rem; line-height: 1.5; font-weight: 600; }
+.pk-link { align-self: flex-start; margin-top: 0.3rem; padding: 0.4rem 0.9rem; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.24); color: #fff; font-size: 0.72rem; font-weight: 900; cursor: pointer; }
+.pk-az { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.pk-l { width: 2rem; height: 2rem; border-radius: 0.6rem; border: 1px solid var(--border-color); background: var(--pill-bg); color: var(--text-main); font-size: 0.74rem; font-weight: 900; cursor: pointer; }
+.pk-l[disabled] { opacity: 0.35; cursor: default; }
+.pk-l.on { background: var(--pd-gold, #c9962b); color: #2b1a0e; border-color: transparent; }
+.pk-cnt { font-size: 0.72rem; font-weight: 800; color: var(--text-muted); }
+.pk-lh { margin: 0.6rem 0 0.3rem; font-family: Georgia, 'Times New Roman', serif; font-size: 1.3rem; font-weight: 900; color: var(--pd-brown, #7c2d12); }
+.pk-item { border: 1px solid var(--border-color); border-radius: 1rem; background: var(--bg-card); margin-bottom: 0.5rem; overflow: hidden; }
+.pk-item.hit { border-color: var(--pd-gold, #c9962b); box-shadow: 0 0 0 3px rgba(201, 150, 43, 0.35); }
+.pk-q { width: 100%; text-align: left; border: 0; background: transparent; color: inherit; padding: 0.8rem 1rem; cursor: pointer; display: flex; flex-direction: column; gap: 0.25rem; }
+.pk-row { display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; align-items: center; justify-content: space-between; }
+.pk-term { font-family: Georgia, 'Times New Roman', serif; font-size: 1.02rem; font-weight: 800; }
+.pk-cat { font-size: 0.6rem; font-weight: 900; padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--pill-bg); border: 1px solid var(--border-color); color: var(--text-muted); }
+.pk-brief { font-size: 0.82rem; line-height: 1.5; font-weight: 600; }
+.pk-more { padding: 0 1rem 0.9rem; border-top: 1px dashed var(--border-color); }
+.pk-more[hidden] { display: none; }
+.pk-more p { margin: 0.6rem 0 0; font-size: 0.82rem; line-height: 1.65; }
+.pk-more .pk-ex { color: var(--text-main); }
+.pk-more .pk-al { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
+.pk-seebox { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; margin-top: 0.7rem; }
+.pk-seebox span { font-size: 0.7rem; font-weight: 900; color: var(--text-muted); }
+.pk-see { padding: 0.3rem 0.75rem; border-radius: 999px; border: 1px solid var(--pd-gold, #c9962b); background: var(--pill-bg); color: var(--pd-brown, #7c2d12); font-size: 0.72rem; font-weight: 900; cursor: pointer; }
+.pk-qcard { border: 1px solid var(--border-color); border-radius: 1.2rem; padding: 1rem 1.1rem; background: var(--bg-card); display: flex; flex-direction: column; gap: 0.7rem; }
+.pk-qn { font-size: 0.72rem; font-weight: 900; color: var(--text-muted); }
+.pk-qt { margin: 0; font-size: 1rem; line-height: 1.5; font-weight: 700; }
+.pk-opts { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+.pk-opt { padding: 0.75rem 0.9rem; border-radius: 0.9rem; border: 2px solid var(--border-color); background: var(--pill-bg); color: var(--text-main); font-size: 0.82rem; line-height: 1.45; font-weight: 700; text-align: left; cursor: pointer; }
+.pk-opt.good { border-color: #059669; background: #ecfdf5; color: #065f46; }
+.pk-opt.bad { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+.pk-fb { font-size: 0.8rem; line-height: 1.6; padding: 0.7rem 0.85rem; border-radius: 0.9rem; background: #fffbeb; border: 1px solid #fde68a; color: #78350f; }
+.pk-fb[hidden] { display: none; }
+.pk-go { margin-top: 0.6rem; padding: 0.6rem 1.1rem; border-radius: 999px; border: 0; background: var(--pd-brown, #7c2d12); color: #fff; font-size: 0.78rem; font-weight: 900; cursor: pointer; }
+.pk-score { font-family: Georgia, 'Times New Roman', serif; font-size: 3rem; font-weight: 900; color: var(--pd-brown, #7c2d12); text-align: center; }
+.pk-qend { align-items: center; text-align: center; }
+.pk-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.8rem; }
+@media (max-width: 520px) { .pk-g2 { grid-template-columns: 1fr; } }
+.pk-mq { width: 100%; margin: 0.5rem 0; padding: 0.6rem 0.9rem; border-radius: 999px; border: 1px solid var(--border-color); background: var(--input-bg, var(--bg-card)); color: var(--text-main); font-size: 0.8rem; font-weight: 700; }
+.pk-mgr { margin-top: 1rem; }
+[data-pk-dict] { display: flex; flex-direction: column; gap: 0.8rem; }
+[data-pk-dict][hidden], [data-pk-quiz][hidden] { display: none; }

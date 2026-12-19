@@ -86,6 +86,7 @@
     function count(cat) {
         if (cat === 'video') return window.PerpusVideo ? window.PerpusVideo.count() : 0;
         if (cat === 'atlas') return window.PerpusAtlas ? window.PerpusAtlas.count() : 0;
+        if (cat === 'kamus') return window.PerpusKamus ? window.PerpusKamus.count() : 0;
         var v = visible();
         return cat === 'peta' ? v.filter(function (e) { return e.lat !== null; }).length : v.length;
     }
@@ -113,6 +114,7 @@
     function renderStudent(cat, box, ctx) {
         if (cat === 'video') { if (window.PerpusVideo) window.PerpusVideo.renderStudent(box, ctx); return; }
         if (cat === 'atlas') { if (window.PerpusAtlas) window.PerpusAtlas.render(box); return; }
+        if (cat === 'kamus') { if (window.PerpusKamus) window.PerpusKamus.renderStudent(box); return; }
         var sig = sigOf(cat) + '|' + S.period + '|' + S.q + '|' + S.focus;
         if (box.getAttribute('data-pt-sig') === sig && box.firstChild) { fixMapSize(); return; }
         box.setAttribute('data-pt-sig', sig);
